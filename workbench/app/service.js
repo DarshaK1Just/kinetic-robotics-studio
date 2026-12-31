@@ -1,3 +1,4 @@
+import { mountHumanoid, mountQuadruped } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -455,6 +456,7 @@ export function service(scene, task) {
     if (human) {
       cyl(world, panel, 0, 0.074, 0, 0.914, 0.148);
       cyl(world, accent, 0, 0.151, 0, 0.91, 0.021);
+      var standInStart = rig.children.length;
       box(rig, panel, 0, 1.012, 0, 0.417, 0.293, 0.29, 0.092);
       box(rig, white, 0, 1.354, 0, 0.524, 0.5, 0.317, 0.102);
       cyl(rig, black, 0, 1.636, 0, 0.097, 0.204);
@@ -476,9 +478,12 @@ export function service(scene, task) {
         for (let i = 0; i < 4; i++)
           box(elbow, white, (i - 1.5) * 0.028, -0.517, 0, 0.022, 0.108, 0.031, 0.009);
       }
+      mountHumanoid(scene, rig, hands, 0.151, rig.children.slice(standInStart));
     } else {
-      box(rig, accent, 0, 0.684, 0, 0.984, 0.268, 0.435, 0.096);
-      box(rig, panel, 0, 0.819, 0, 0.693, 0.095, 0.412, 0.035);
+      const chassis = [
+        box(rig, accent, 0, 0.684, 0, 0.984, 0.268, 0.435, 0.096),
+        box(rig, panel, 0, 0.819, 0, 0.693, 0.095, 0.412, 0.035),
+      ];
       camera(rig, 0.461, 0.72, 0, 0.965).rotation.y = PI / 2;
       cyl(rig, silver, 0, 0.921, 0, 0.118, 0.137);
       cyl(rig, black, 0, 0.98, 0, 0.127, 0.078);
@@ -494,6 +499,7 @@ export function service(scene, task) {
           }
           box(knee, rubber, 0, -0.388, 0, 0.101, 0.078, 0.086, 0.03);
         }
+      mountQuadruped(scene, rig, legs, 0.672, [...chassis, ...legs.map(({ hip }) => hip)]);
     }
     update = (t, reach, offset) => {
       const v = curve(t, 0.04, 0.96);

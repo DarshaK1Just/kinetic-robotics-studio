@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Box,ArrowRight,ArrowUpRight,SlidersHorizontal,Search,ChevronLeft,ChevronRight,LayoutGrid,List,Factory,Truck,HardHat,Wheat,HeartPulse,Printer,Layers,ChevronDown,X} from 'lucide-react';
 import {renderCards} from './previews';
+import Hero from './hero';
 
 const sectors=[['All sectors',Layers],['Manufacturing',Factory],['Logistics',Truck],['Printing',Printer],['Construction',HardHat],['Agriculture',Wheat],['Healthcare',HeartPulse]];
 const defaults={q:'',sector:'',robot:'',group:'',sort:'Featured',size:12,page:1,layout:'grid'};
@@ -53,10 +54,11 @@ export default function Catalog({cases,open,home}){
  const simple=sectors.some(([s])=>s===f.sector)||!f.sector;
  const busy=f.robot||f.group||f.q||f.sector||f.sort!=='Featured';
  return <>
- {home&&<section className="cover">
- <div className="coverCopy"><span><Box size={17}/> Featured simulation</span><h1>Robotic welding</h1>
- <p>Guide the torch along a steel seam, adjust its travel, and inspect the weld from any angle.</p>
- <div><button className="primary" onClick={()=>open(cases[0])}><Box size={18}/>Open simulation</button>
+ {home&&<section className="cover live">
+ <Hero/>
+ <div className="coverCopy"><span><Box size={17}/> Live 3D · Unitree G1</span><h1>Robots at work, before you buy them</h1>
+ <p>Open a full-screen workcell, move the machine yourself and plan the deployment.</p>
+ <div><button className="primary" onClick={()=>open(cases[0])}><Box size={18}/>Open welding cell</button>
  <button className="outline" onClick={()=>open(cases[0],'Parts & integration')}>View parts <ArrowRight size={16}/></button></div></div>
  </section>}
  <section ref={library} className="library">

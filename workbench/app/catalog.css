@@ -66,3 +66,9 @@
  .scene .sceneHint{font-size:10px;gap:12px;text-align:right}.sceneHint span{white-space:nowrap}
 }
 @media(max-width:520px){.collection.grid{grid-template-columns:1fr}.cover button{padding-inline:9px;font-size:12px}.cover h1{font-size:31px}}
+.cover.live{position:relative;overflow:hidden;background:radial-gradient(90% 120% at 74% 100%,#2b1c14 0,#14161a 58%);min-height:min(78vh,720px)}
+.cover.live .heroStage{position:absolute;inset:0}
+.cover.live .heroStage canvas{display:block}
+.cover.live .coverCopy{position:relative;z-index:1;pointer-events:none;max-width:520px}
+.cover.live .coverCopy button{pointer-events:auto}
+@media(max-width:760px){.cover.live{min-height:620px;display:flex;align-items:flex-end}.cover.live .heroStage{bottom:200px}}

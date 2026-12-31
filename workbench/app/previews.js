@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {buildScene,disposeScene} from './models';
+import {robotsReady} from './robot-models';
 const cache=new Map();
 export function renderCards(parent,items){
  const queue=[...parent.querySelectorAll('canvas')].map((canvas,i)=>({canvas,task:items[i]}));
@@ -9,7 +10,7 @@ export function renderCards(parent,items){
   if(!frame)frame=requestAnimationFrame(next);
  },{rootMargin:'250px'});
  queue.forEach(item=>observer.observe(item.canvas));
- function next(){
+ async function next(){
   frame=null;
   const item=queue.find(x=>x.visible&&!x.done);
   if(!item)return;
@@ -32,7 +33,7 @@ export function renderCards(parent,items){
     const light=new T.DirectionalLight(0xfff0dd,2.7);light.position.set(-2,6,4);light.castShadow=true;
     const rim=new T.DirectionalLight(0xafd9ff,2.45);rim.position.set(2,4,-5);
     scene.add(light,rim,new T.HemisphereLight(0xffffff,0x656677,1.4));
-    const animate=buildScene(scene,task);animate(.34+(task.order%7)*.055,false,{reach:1,offset:0});
+    const animate=buildScene(scene,task);await robotsReady();await new Promise(r=>setTimeout(r));animate(.34+(task.order%7)*.055,false,{reach:1,offset:0});
     renderer.render(scene,camera);
     const stored=document.createElement('canvas');stored.width=640;stored.height=360;
     stored.getContext('2d').drawImage(renderer.domElement,0,0);

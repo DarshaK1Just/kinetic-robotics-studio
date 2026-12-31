@@ -1,6 +1,7 @@
 // Industrial demonstrators use metres and a normalized, reversible process clock.
 // Each row selects a tool, trajectory, workpiece and fixture for its process.
 import * as T from 'three';
+import { mountArm, mountQuadruped } from './robot-models';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const processes = {
@@ -495,6 +496,7 @@ function carrier(scene, task, recipe, tools) {
       }
     headHeight = -0.084;
   } else if (walking) {
+    const standInStart = mobile.children.length;
     box(mobile, C.orange, 0, 0.64, 0, 0.87, 0.293, 0.44, 0.093);
     box(mobile, C.rubber, 0.39, 0.65, 0.006, 0.15, 0.21, 0.31, 0.032);
     for (const x of [-1, 1])
@@ -507,6 +509,7 @@ function carrier(scene, task, recipe, tools) {
         box(knee, C.rubber, 0, -0.345, 0, 0.123, 0.074, 0.093, 0.022);
         legs.push({ leg, knee, x, z });
       }
+    mountQuadruped(scene, mobile, legs.map(({ leg, knee }) => ({ hip: leg, knee })), 0.665, mobile.children.slice(standInStart));
     headHeight = 0.96;
   } else {
     box(mobile, C.rubber, 0, 0.185, 0, 1.13, 0.246, 0.74, 0.058);
@@ -621,7 +624,9 @@ function manipulator(scene, tools) {
       box(segment, C.alloy, length * 0.43, 0.205, 0, 0.066, 0.211, 0.124);
     }
   }
+  const aim = mountArm(scene, scene, [0, -0.06, -1.13], [swivel, ...base.children.filter((o) => o !== swivel && o.position.y > 0.3)]);
   return (x, y, z) => {
+    aim(x, y, z);
     const r = Math.hypot(x, z + 1.13),
       dy = y - 0.983;
     const elbow = -Math.acos(

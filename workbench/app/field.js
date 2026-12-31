@@ -1,3 +1,4 @@
+import { mountQuadruped } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -494,6 +495,7 @@ export function field(scene, task) {
       mount.position.y = -0.147;
     }
   } else if (walking) {
+    const standInStart = body.children.length;
     box(body, orange, 0, 0, 0, 0.854, 0.286, 0.347, 0.084);
     box(body, dark, 0, 0.135, 0, 0.507, 0.09, 0.313, 0.029);
     for (const x of [-0.31, 0.31])
@@ -507,6 +509,7 @@ export function field(scene, task) {
         }
         cyl(knee, black, 0, -0.317, 0, 0.052, 0.097, 'z');
       }
+    mountQuadruped(scene, body, legs, 0, body.children.slice(standInStart));
     mount.position.set(0.22, 0.29, 0);
     box(body, black, 0.22, 0.213, 0, 0.13, 0.15, 0.136);
   } else {

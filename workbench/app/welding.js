@@ -1,3 +1,4 @@
+import { mountArm } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -164,6 +165,7 @@ export function welding(scene) {
     ],
     0.044,
   );
+  const torchStart = wrist.children.length;
   cyl(wrist, graphite, 0, -0.19, 0, 0.1, 0.164);
   cyl(wrist, steel, 0, -0.282, 0, 0.09, 0.035);
   cyl(wrist, rubber, 0, -0.354, 0, 0.082, 0.116);
@@ -180,6 +182,11 @@ export function welding(scene) {
   cyl(wrist, copper, 0, -0.46, 0, 0.042, 0.11, 0.06);
   cyl(wrist, steel, 0, -0.549, 0, 0.028, 0.07, 0.041);
   cyl(wrist, copper, 0, -0.59, 0, 0.009, 0.032);
+  // Keep only the torch from the stand-in arm; the KUKA carries it.
+  const torch = new Set(wrist.children.slice(torchStart));
+  const standIn = [];
+  base.traverse((o) => { if (o.isMesh || o.isLine) standIn.push(o); });
+  const aim = mountArm(scene, scene, [-1, -0.174, 0], standIn.filter((o) => !torch.has(o)));
   const bed = joint(scene, 1, 0, 0);
   for (const x of [-0.85, 0.85])
     for (const z of [-0.46, 0.46]) {
@@ -262,6 +269,8 @@ export function welding(scene) {
     shoulder.rotation.z = a;
     elbow.rotation.z = b;
     wrist.rotation.z = -a - b;
+    // The flange sits just behind the torch, which stays on the wrist point.
+    aim(x, 0.925 + 0.606 + lift - 0.15, z);
     bead.scale.x = Math.max(0.0001, 1.36 * reach * progress);
     bead.position.x = 0.32 + progress * reach * 0.68;
     arc.position.x = x;

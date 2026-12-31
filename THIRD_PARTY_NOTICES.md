@@ -28,3 +28,7 @@ License). License texts are in `src/vendor/*-LICENSE` and embedded in the
 page under `third-party-licenses`. Field guide imagery is AI-generated editorial
 illustration. It does not depict or authenticate any named deployment. The
 workcell animation uses programmatic geometry and inverse kinematics.
+
+## Robot models
+
+`workbench/public/robots/` holds simplified GLB conversions of the Unitree G1, Unitree Go2, Universal Robots UR5e and KUKA LBR iiwa 14 models from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie). Each licence sits beside its model. Trademarks belong to their owners; no endorsement is implied. Regenerate with `node scripts/convert-robots.mjs <menagerie checkout>` from `workbench/`.

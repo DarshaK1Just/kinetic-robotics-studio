@@ -13,6 +13,11 @@ export function describe(task){
  return specifications[task.family](task);
 }
 export function buildScene(scene,task){
+ const animate=build(scene,task);
+ // Real robot joints are posed after each step of the underlying motion.
+ return (...args)=>{animate(...args);scene.userData.syncs?.forEach(sync=>sync());};
+}
+function build(scene,task){
  if(task.key==='0-0')return welding(scene);
  if(task.key==='50-0')return warehouse(scene);
  if(task.group==='Flatbed UV printing')return press(scene);
