@@ -299,7 +299,7 @@ export default function Studio({ groups, profiles, sourcing }) {
         <nav aria-label="Workbench">
           {phases.map((p) => (
             <button key={p} aria-current={p === page ? 'page' : undefined} onClick={() => navigate(p)}>
-              {p}
+              {p === 'Studio' ? 'Simulation Lab' : p}
             </button>
           ))}
         </nav>

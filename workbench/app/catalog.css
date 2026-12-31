@@ -72,3 +72,27 @@
 .cover.live .coverCopy{position:relative;z-index:1;pointer-events:none;max-width:520px}
 .cover.live .coverCopy button{pointer-events:auto}
 @media(max-width:760px){.cover.live{min-height:620px;display:flex;align-items:flex-end}.cover.live .heroStage{bottom:200px}}
+.hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid #ffffff14;min-height:clamp(420px,38vw,540px);background:#0b0c0e;display:flex;align-items:center;margin-bottom:34px}
+.heroPhoto{position:absolute;inset:0;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 7s ease-out}
+.heroPhoto.on{opacity:1;transform:scale(1)}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#060708f2,#060708b0 34%,transparent 66%)}
+.heroCopy{position:relative;z-index:1;padding:clamp(24px,4vw,54px);max-width:620px;animation:heroIn .7s ease both}
+@keyframes heroIn{from{opacity:0;translate:0 16px}}
+.heroCopy>span{display:flex;gap:8px;align-items:center;font-size:12px;color:#ff814b;font-weight:660;text-transform:uppercase;letter-spacing:.12em}
+.heroCopy h1{font-size:clamp(38px,4.6vw,68px);letter-spacing:-.045em;line-height:1.06;margin:16px 0;color:#fff}
+.heroCopy p{font-size:clamp(15px,1.3vw,19px);color:#d1d2d6;line-height:1.55;max-width:26em}
+.heroCopy>div{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.heroCopy button{display:flex;gap:8px;align-items:center;height:46px;padding:0 20px;border-radius:9px}
+.heroCopy .outline{color:#fff;border:1px solid #ffffff40;background:#111317a0;backdrop-filter:blur(12px)}
+.heroDots{position:absolute;z-index:1;left:clamp(24px,4vw,54px);bottom:24px;display:flex;gap:8px}
+.heroDots button{width:26px;height:3px;padding:0;border:0;border-radius:2px;background:#ffffff45;cursor:pointer;transition:width .3s,background .3s}
+.heroDots button[aria-current]{width:46px;background:#ff6b2c}
+.heroArrows{position:absolute;z-index:1;right:24px;bottom:20px;display:flex;gap:10px}
+.heroArrows button{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff2e;background:#15171bb8;color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.collection.grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.collection.grid a{transition:transform .25s,border-color .25s,box-shadow .25s}
+.collection.grid a:hover{transform:translateY(-5px);border-color:#ff6b2c80;box-shadow:0 18px 40px #0009}
+.collection .thumb{overflow:hidden;position:relative}
+.collection .thumb .photo{position:absolute;inset:0;transition:scale .5s ease}
+.collection a:hover .thumb .photo{scale:1.08}
+@media(prefers-reduced-motion:reduce){.heroPhoto,.collection .thumb .photo{transition:none}}

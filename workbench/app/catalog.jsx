@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Box,ArrowRight,ArrowUpRight,SlidersHorizontal,Search,ChevronLeft,ChevronRight,LayoutGrid,List,Factory,Truck,HardHat,Wheat,HeartPulse,Printer,Layers,ChevronDown,X} from 'lucide-react';
-import {renderCards} from './previews';
+import {photoFor,photoStyle} from './photos';
 import Hero from './hero';
 
 const sectors=[['All sectors',Layers],['Manufacturing',Factory],['Logistics',Truck],['Printing',Printer],['Construction',HardHat],['Agriculture',Wheat],['Healthcare',HeartPulse]];
@@ -24,7 +24,7 @@ function distribute(items){
 }
 export default function Catalog({cases,open,home}){
  const [f,set]=useState(defaults),[more,toggle]=useState(false);
- const library=useRef(null),cards=useRef(null);
+ const library=useRef(null);
  useEffect(()=>{
    const read=()=>{
     const params=Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''));
@@ -48,19 +48,12 @@ export default function Catalog({cases,open,home}){
  },[cases,f.q,f.sector,f.robot,f.group,f.sort]);
  const total=Math.max(1,Math.ceil(items.length/f.size)),page=Math.min(total,f.page),first=(page-1)*f.size;
  const visible=useMemo(()=>items.slice(first,first+f.size),[items,first,f.size]);
- useEffect(()=>{if(f.layout==='grid'&&cards.current)return renderCards(cards.current,visible);},[visible,f.layout]);
  const go=n=>{update({page:n});library.current.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
  const pick=(label,key,options,empty)=> <label>{label}<select value={f[key]} onChange={e=>update({[key]:e.target.value,...(['sector','robot'].includes(key)?{group:''}:{})})}>{empty&&<option value="">{empty}</option>}{options.map(o=><option key={o}>{o}</option>)}</select></label>;
  const simple=sectors.some(([s])=>s===f.sector)||!f.sector;
  const busy=f.robot||f.group||f.q||f.sector||f.sort!=='Featured';
  return <>
- {home&&<section className="cover live">
- <Hero/>
- <div className="coverCopy"><span><Box size={17}/> Live 3D · Unitree G1</span><h1>Robots at work, before you buy them</h1>
- <p>Open a full-screen workcell, move the machine yourself and plan the deployment.</p>
- <div><button className="primary" onClick={()=>open(cases[0])}><Box size={18}/>Open welding cell</button>
- <button className="outline" onClick={()=>open(cases[0],'Parts & integration')}>View parts <ArrowRight size={16}/></button></div></div>
- </section>}
+ {home&&<Hero cases={cases} open={open}/>}
  <section ref={library} className="library">
  <div className="libTop"><h2>Simulation library <span aria-live="polite">{items.length.toLocaleString('en-US')}</span></h2>
  <div className="searchTools"><label><Search size={17}/><input type="search" placeholder="Search simulations..." aria-label="Search applications" value={f.q} onChange={e=>update({q:e.target.value})}/></label>
@@ -70,8 +63,8 @@ export default function Catalog({cases,open,home}){
  <label className={!simple?'on':''}>{simple?'More':f.sector}<ChevronDown size={14}/><select aria-label="Sector" value={f.sector} onChange={e=>update({sector:e.target.value,group:''})}><option value="">All sectors</option>{choices(cases.map(c=>c.sector)).map(s=><option key={s}>{s}</option>)}</select></label></div>
  {more&&<div className="libFilters">{pick('Robot type','robot',choices(cases.map(c=>c.robot)),'All robot types')}{pick('Process','group',choices(cases.filter(c=>(!f.sector||c.sector===f.sector)&&(!f.robot||c.robot===f.robot)).map(c=>c.group)),'All processes')}{pick('Sort','sort',['Featured','A–Z','Z–A'])}</div>}
  {busy&&<button className="clearAll" onClick={()=>update(defaults)}><X size={14}/>Clear filters</button>}
- <div ref={cards} className={'collection '+f.layout}>{visible.map(c=><a key={c.key} href={'#/studio/'+c.key} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();open(c);}}}>
- {f.layout==='grid'&&<div className="thumb"><canvas width="640" height="360" aria-hidden="true"/><Box size={18}/></div>}
+ <div className={'collection '+f.layout}>{visible.map(c=><a key={c.key} href={'#/studio/'+c.key} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();open(c);}}}>
+ {f.layout==='grid'&&<div className="thumb"><div className="photo" style={photoStyle(...photoFor(c))}/><Box size={18}/></div>}
  <div><small>{c.sector} · {c.robot}</small><strong>{c.title}</strong><span>{c.group}</span></div><ArrowUpRight size={17}/></a>)}</div>
  {!items.length&&<p className="empty">No matching simulations. Choose another process or clear your filters.</p>}
  <div className="pages"><span>{items.length?first+1:0}–{first+visible.length} of {items.length.toLocaleString('en-US')}</span>

@@ -103,7 +103,7 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
       current.current.onOffset(Math.max(-.4,Math.min(.4,start.offset+limit)));
     });
     canvas.addEventListener('lostpointercapture',()=>{start=null;});
-    let shown = current.current.t, frame, last = 0;
+    let shown = current.current.t, frame, last = 0, opened = 0;
     const lean = new T.Vector2();
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const paint = () => {
@@ -118,6 +118,9 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
       const target = current.current.t;
       shown = still.matches || Math.abs(target - shown) > 0.5 ? target : shown + (target - shown) * step;
       controls.update();
+      opened ||= now;
+      // The camera glides in from a wider, higher viewpoint when a cell opens.
+      const arrive = still.matches ? 0 : Math.pow(1 - Math.min(1, (now - opened) / 1800), 3);
       // Parallax is applied for this frame only, so orbit state is never disturbed.
       if (!still.matches) lean.lerp(pointer, step * 0.5);
       const home = camera.position.clone();
@@ -125,6 +128,11 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
         .applyAxisAngle(camera.up, -lean.x * 0.14)
         .add(controls.target);
       camera.position.y += lean.y * 0.45;
+      camera.position.sub(controls.target)
+        .applyAxisAngle(camera.up, arrive * 0.9)
+        .multiplyScalar(1 + arrive * 0.55)
+        .add(controls.target);
+      camera.position.y += arrive * 1.6;
       camera.lookAt(controls.target);
       paint();
       camera.position.copy(home);
