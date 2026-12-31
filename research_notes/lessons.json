@@ -1,0 +1,182 @@
+[
+  {
+    "title": "Choose a compatible simulator",
+    "level": "Beginner",
+    "concept": "ROS 2 lets robot programs exchange data. Gazebo models the physical world. Their releases need to match.",
+    "exercise": "For the bundled native labs, use Ubuntu 24.04, ROS 2 Jazzy and Gazebo Harmonic. A new Ubuntu 26.04 setup can use Lyrical and Jetty. Follow the linked installation guide, then source ROS in each terminal.",
+    "check": "Run echo $ROS_DISTRO and gz sim --versions. Expect jazzy with Gazebo Sim 8, or lyrical with Sim 10.",
+    "url": "https://gazebosim.org/docs/latest/ros_installation/",
+    "source": "Gazebo compatibility guide"
+  },
+  {
+    "title": "Predict a falling cube",
+    "level": "Beginner",
+    "concept": "A simulator draws a visual shape and computes contact using collision geometry. The two can disagree.",
+    "exercise": "From the project root, run gz sim -r native-labs/13_gazebo_world.sdf. Pause after the cube settles. Inspect its position and compare it with the size in the file.",
+    "check": "The 10 cm cube should rest with its center near 5 cm above the floor. Explain why the center is above zero.",
+    "url": "https://gazebosim.org/docs/harmonic/sdf_worlds/",
+    "source": "Gazebo world tutorial"
+  },
+  {
+    "title": "Turn wheel speed into motion",
+    "level": "Beginner",
+    "concept": "A differential drive steers by changing the relative speed of two wheels. Equal forward speeds move the base straight.",
+    "exercise": "For a 4 cm wheel radius and a target of 0.20 m/s, divide speed by radius. Review wheel_speeds in native-labs/10_control_math.py, then run python3 -B native-labs/17_fault_tests.py.",
+    "check": "Both wheels need 5 radians per second. In a turn on the spot, the two speeds have opposite signs.",
+    "url": "https://gazebosim.org/docs/latest/moving_robot/",
+    "source": "Gazebo differential drive"
+  },
+  {
+    "title": "Read a ROS 2 message",
+    "level": "Beginner",
+    "concept": "A node is a running program in the ROS graph. A topic is a named stream of typed messages.",
+    "exercise": "In a Jazzy terminal, run python3 native-labs/15_ros_talker.py. In a second sourced terminal run ros2 topic echo /labbook/status. Stop each with Ctrl+C.",
+    "check": "Look for bench_ready and an increasing sequence number. The example publishes twice per second.",
+    "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html",
+    "source": "ROS 2 topics"
+  },
+  {
+    "title": "Choose a topic, service or action",
+    "level": "Beginner",
+    "concept": "Topics carry streams. Services answer short requests. Actions report progress on longer goals and support cancellation.",
+    "exercise": "Sort three tasks into interface types. A camera streams frames, a tool reports its serial number on request, and a robot carries a package to another room.",
+    "check": "Use a topic for the camera, a service for the lookup and an action for delivery. Explain how a caller would cancel the last goal.",
+    "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions/Understanding-ROS2-Actions.html",
+    "source": "ROS 2 actions"
+  },
+  {
+    "title": "Replay a short experiment",
+    "level": "Beginner",
+    "concept": "A bag saves messages so you can inspect the same events more than once. Replaying commands can move connected machines.",
+    "exercise": "In an isolated ROS graph, start the status node again. Run ros2 bag record -o status_demo /labbook/status for ten seconds. Stop both processes, start the topic echo, then run ros2 bag play status_demo.",
+    "check": "Check ros2 bag info status_demo. The recorded topic should contain roughly 20 messages. The original sequence should reappear without the publisher.",
+    "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html",
+    "source": "ROS 2 bag tutorial"
+  },
+  {
+    "title": "Locate the camera in space",
+    "level": "Intermediate",
+    "concept": "The same point has different coordinates in a camera, on a moving base and on a map. The tf2 library tracks these relationships over time.",
+    "exercise": "Read the fixed joint in native-labs/14_robot.urdf. Transform a point at (0.50, 0, 0) metres in camera_link into base_link using this file’s zero rotation and translation.",
+    "check": "The result is (0.58, 0, 0.06) metres. This example describes a mount only. It has no working camera sensor.",
+    "url": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html",
+    "source": "ROS 2 tf2"
+  },
+  {
+    "title": "Build a mobile base",
+    "level": "Intermediate",
+    "concept": "A link is a rigid body. A joint defines how two bodies move relative to one another. Mass, inertia and collision shapes affect simulation.",
+    "exercise": "Build the two-wheel example in the Gazebo tutorial. Inspect the axle directions, wheel radius and separation. Enable collision visualization and compare the wheels with the floor.",
+    "check": "Both wheel axes line up. No wheel starts embedded in the chassis or floor. A straight drive command should produce little yaw.",
+    "url": "https://gazebosim.org/docs/latest/building_robot/",
+    "source": "Gazebo robot model"
+  },
+  {
+    "title": "Measure a wall with lidar",
+    "level": "Intermediate",
+    "concept": "Lidar estimates distances along rays. The distance is measured from the sensor, which may sit ahead of the base origin.",
+    "exercise": "Follow the Gazebo sensor example. Put a flat wall perpendicular to the central ray, one metre from the sensor. Move the wall half a metre farther away.",
+    "check": "The center reading should grow by about 0.5 m. Check the sensor frame and range limits before blaming the planner.",
+    "url": "https://gazebosim.org/docs/latest/sensors/",
+    "source": "Gazebo sensors"
+  },
+  {
+    "title": "Connect Gazebo to ROS 2",
+    "level": "Intermediate",
+    "concept": "Gazebo Transport and ROS 2 use different messaging systems. A bridge translates supported message types between them.",
+    "exercise": "Use the ros_gz_bridge YAML example to bridge a simulated lidar scan from Gazebo to ROS. Set GZ_TO_ROS, gz.msgs.LaserScan and sensor_msgs/msg/LaserScan. Match the simulator topic name.",
+    "check": "Inspect the ROS topic with ros2 topic echo. Move the simulated wall and confirm that the reported distance changes.",
+    "url": "https://gazebosim.org/docs/latest/ros2_integration/",
+    "source": "Gazebo ROS 2 bridge"
+  },
+  {
+    "title": "Diagnose a silent sensor",
+    "level": "Intermediate",
+    "concept": "Quality of service defines how publishers offer data and how subscribers request it. Incompatible settings can block delivery even with the correct topic name.",
+    "exercise": "Inspect a test scan with ros2 topic info /scan --verbose. Suppose its publisher offers best effort and a subscriber requests reliable delivery. Predict what happens, then try a best-effort subscriber.",
+    "check": "The reliable request cannot be met. Matching best effort should restore the stream when the remaining policies and message types agree.",
+    "url": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html",
+    "source": "ROS 2 quality of service"
+  },
+  {
+    "title": "Trace the controller loop",
+    "level": "Intermediate",
+    "concept": "A controller reads state and computes commands. The ros2_control controller manager matches its requested interfaces to the available hardware or simulator.",
+    "exercise": "Start the Jazzy DiffBot example with its demo hardware. Run ros2 control list_controllers and ros2 control list_hardware_interfaces. Trace one wheel from the command interface to the measured state.",
+    "check": "Identify the active drive controller, the joint state broadcaster and the wheel interfaces claimed by the drive controller.",
+    "url": "https://control.ros.org/jazzy/doc/ros2_control_demos/example_2/doc/userdoc.html",
+    "source": "ros2_control DiffBot"
+  },
+  {
+    "title": "Navigate a warehouse aisle",
+    "level": "Intermediate",
+    "concept": "Localization estimates where the robot is. A planner selects a route and a controller follows it while responding to observations.",
+    "exercise": "Start the Jazzy Nav2 simulation. In RViz set the initial pose to match Gazebo, then select a goal across the map. Cancel a second trip halfway through.",
+    "check": "Compare the estimated pose with the simulated pose. Record whether the first goal succeeded and verify that the canceled trip stops advancing.",
+    "url": "https://docs.nav2.org/jazzy/getting_started/quickstart/quickstart/",
+    "source": "Nav2 quickstart"
+  },
+  {
+    "title": "Plan a pick and place",
+    "level": "Advanced",
+    "concept": "A grasp changes the collision scene. A planner must account for the carried object as well as the bare arm.",
+    "exercise": "In the MoveIt Task Constructor simulation, inspect approach, close, attach, lift, place and detach. Add a virtual obstruction above the object, then plan again.",
+    "check": "Inspect the stage where the original path becomes invalid. A different collision-free path or a rejected plan is acceptable.",
+    "url": "https://moveit.picknik.ai/main/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.html",
+    "source": "MoveIt Task Constructor"
+  },
+  {
+    "title": "Check a demonstration dataset",
+    "level": "Advanced",
+    "concept": "Imitation learning fits a policy to examples of observations and actions. Adjacent frames from the same run make a deceptively easy test set.",
+    "exercise": "Use a public LeRobot dataset viewer to inspect two full episodes. Identify image timestamps, state, actions and task labels. Reserve complete episodes from a changed scene for evaluation.",
+    "check": "No episode ID crosses the train and evaluation split. Flag missing observations and identify whether an action means position, velocity or a change in pose.",
+    "url": "https://github.com/huggingface/lerobot",
+    "source": "Hugging Face LeRobot"
+  },
+  {
+    "title": "Challenge a vision-language-action model",
+    "level": "Advanced",
+    "concept": "A vision-language-action model can turn an image and instruction into proposed robot actions. A plausible action can still target the wrong object.",
+    "exercise": "Design a simulated pick test with a red cup, a blue cup and a red distractor. Vary the instruction, obscure the requested cup and add a case where it is missing. Compare against a simple scripted baseline.",
+    "check": "Score correct selections, wrong picks and abstentions separately. Require an independent permission check before motion and a safe fallback when the target is unclear.",
+    "url": "https://openvla.github.io/",
+    "source": "OpenVLA research"
+  },
+  {
+    "title": "Measure the simulation gap",
+    "level": "Advanced",
+    "concept": "Domain randomization varies training scenes so a model depends less on one virtual appearance. It leaves transfer to a particular site an open question.",
+    "exercise": "Test a detector on fixed and randomized lighting, textures and camera positions. Hold out a small, authorized real-image set from the target site. Freeze the model before scoring.",
+    "check": "Report localization error and missed detections separately for simulation and real images. Inspect the worst cases and state which conditions remain untested.",
+    "url": "https://arxiv.org/abs/1703.06907",
+    "source": "Tobin et al. on domain randomization"
+  },
+  {
+    "title": "Coordinate two robot fleets",
+    "level": "Advanced",
+    "concept": "A site can assign jobs across fleets and coordinate shared routes through adapters. Each local controller still has to respond to nearby hazards.",
+    "exercise": "In an Open-RMF multi-fleet demo, submit two jobs whose paths share a narrow passage. Compare the route schedule with the actual crossing order. Delay one simulated vehicle.",
+    "check": "Record waiting time, completion order and any stalled job. Propose a timeout, a place to wait and the person who owns an unresolved conflict.",
+    "url": "https://github.com/open-rmf/rmf_demos",
+    "source": "Open-RMF demonstrations"
+  },
+  {
+    "title": "Test a failed sensor",
+    "level": "Advanced",
+    "concept": "Nav2 Collision Monitor can limit motion from sensor observations. It provides no hard real-time safety certification.",
+    "exercise": "In simulation only, configure a slowdown zone, a stop zone and a positive source timeout. Move a virtual obstacle through each zone, then interrupt the scan stream. Compare incoming and outgoing velocity messages.",
+    "check": "Check reduced speed, zero output on the stop condition and a stop on stale data. Measure delay. Keep this result separate from physical stopping-distance validation.",
+    "url": "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/collision_monitor/configuring_collision_monitor_node/",
+    "source": "Nav2 Collision Monitor"
+  },
+  {
+    "title": "Decide whether a pilot can start",
+    "level": "Advanced",
+    "concept": "A workcell includes the tool, load, people and neighboring equipment. Clearing a jam or restarting after maintenance may create hazards missed in normal operation.",
+    "exercise": "For a simulated packing cell, list normal work, intervention and restart. For each, name the exposed person, hazard, safeguard, required evidence and authorized reviewer. Add a blocked restart test and a rollback plan.",
+    "check": "Keep the pilot on hold while any critical safeguard is unverified. A qualified site team must assess real equipment and applicable local requirements.",
+    "url": "https://www.osha.gov/otm/section-4-safety-hazards/chapter-4",
+    "source": "OSHA industrial robot safety"
+  }
+]

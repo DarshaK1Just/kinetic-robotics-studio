@@ -36,6 +36,10 @@ jobs:
           node --check src/labs.js
           node --check src/scene.js
           node --check src/dashboard.js
+          node --check src/atlas.js
+          node --check src/handoff.js
+          node --check src/workcell.js
+          python3 native-labs/17_fault_tests.py
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET

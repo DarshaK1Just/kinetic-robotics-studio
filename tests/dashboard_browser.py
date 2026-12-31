@@ -3,6 +3,7 @@ Uses set_content because this environment blocks browser navigation to localhost
 This checks in-page state plus JSON restoration, not origin-based reload persistence.
 """
 from pathlib import Path
+from shutil import which
 import json
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,11 +19,12 @@ def check(name,fn):
         results.append({'name':name,'status':'failed','detail':str(e)[:450]})
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+    browser=p.chromium.launch(headless=True,executable_path=which('chromium') or which('google-chrome'),args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1440,'height':1024},accept_downloads=True)
     page.set_default_timeout(5000)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_content((ROOT/'index.html').read_text(),wait_until='domcontentloaded')
+    page.evaluate("location.hash='/home'")
     page.wait_for_timeout(450)
     def go(path):
         page.evaluate('(r)=>location.hash=r',path);page.wait_for_timeout(150)
@@ -87,7 +89,9 @@ with sync_playwright() as p:
     check('Wrong conceptual prediction does not pass despite current below limit',lambda:page.locator('#ks-challenge-feedback.is-retry').count()==1)
     page.click('[data-ks=timer-duration][data-value="25"]')
     check('Focus duration changes to 25 minutes',lambda:page.locator('#ks-timer-display').inner_text()=='25:00')
-    page.click('[data-ks=timer-toggle]');page.wait_for_timeout(1200)
+    page.click('[data-ks=timer-toggle]')
+    # The display rounds up to whole seconds on a 500 ms polling interval.
+    page.wait_for_function("document.querySelector('#ks-timer-display').textContent !== '25:00'",timeout=2500)
     check('Focus timer advances based on its deadline',lambda:page.locator('#ks-timer-display').inner_text()!='25:00')
     page.click('[data-ks=timer-toggle]');before=page.locator('#ks-timer-display').inner_text();page.wait_for_timeout(1100)
     check('Pausing the focus timer freezes remaining time',lambda:page.locator('#ks-timer-display').inner_text()==before)

@@ -1,4 +1,5 @@
 from pathlib import Path
+from shutil import which
 import json
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,7 +13,7 @@ def check(name,fn):
   results.append({'name':name,'status':'passed','detail':value})
  except Exception as e:results.append({'name':name,'status':'failed','detail':str(e)[:500]})
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ b=p.chromium.launch(executable_path=which('chromium') or which('google-chrome'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=b.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
  page.set_default_timeout(5000)
  page.on('pageerror',lambda e:errors.append(str(e)))

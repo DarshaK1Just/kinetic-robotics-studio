@@ -1,0 +1,162 @@
+[
+  {
+    "name": "Agility Robotics",
+    "region": "United States",
+    "sector": "Logistics",
+    "status": "Commercial deployment",
+    "description": "In 2024 GXO signed a multi-year service agreement for Digit. At the SPANX site, the humanoid transfers totes from mobile robots to a conveyor.",
+    "lesson": "Check tote position and reserve a free conveyor slot before releasing the load.",
+    "url": "https://investors.gxo.com/news-releases/news-release-details/gxo-signs-industry-first-multi-year-agreement-agility-robotics/",
+    "source": "GXO · June 2024"
+  },
+  {
+    "name": "Figure AI",
+    "region": "United States",
+    "sector": "Automotive",
+    "status": "Production pilot",
+    "description": "BMW reports that Figure 02 moved over 90,000 sheet-metal components at Spartanburg during a ten-month pilot in 2025. It positioned parts for welding.",
+    "lesson": "Measure placement errors and recovery time at the fixture. A robot supporting a line does only part of the work.",
+    "url": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0455876EN_GB/bmw-group-to-deploy-humanoid-robots-in-production-in-germany-for-the-first-time?language=en_GB",
+    "source": "BMW Group · February 2026"
+  },
+  {
+    "name": "Boston Dynamics",
+    "region": "North America and Europe",
+    "sector": "Logistics",
+    "status": "Commercial deployment",
+    "description": "DHL used Stretch for unloading cartons in North America in 2023 and later in Europe. Its 2025 agreement for 1,000 more units described a plan.",
+    "lesson": "Measure sustained unload rate across damaged boxes, conveyor stoppages and trailer changes.",
+    "url": "https://group.dhl.com/en/media-relations/press-releases/2025/dhl-group-signs-mou-with-boston-dynamics-and-accelerates-cross-business-automation-strategy.html",
+    "source": "DHL Group · May 2025"
+  },
+  {
+    "name": "Amazon Robotics",
+    "region": "Global",
+    "sector": "Warehousing",
+    "status": "Operator report",
+    "description": "Amazon announced its millionth robot in June 2025 across a network of over 300 facilities. DeepFleet coordinates robot travel to reduce congestion.",
+    "lesson": "Count time waiting at intersections and docks alongside individual robot speed.",
+    "url": "https://www.aboutamazon.com/news/operations/amazon-million-robots-ai-foundation-model",
+    "source": "Amazon · June 2025"
+  },
+  {
+    "name": "Dusty Robotics",
+    "region": "United States",
+    "sector": "Construction",
+    "status": "Customer case study",
+    "description": "At Kaiser Roseville, McCarthy used FieldPrinter to mark walls and service locations on the slab from coordinated digital drawings.",
+    "lesson": "Require a revision check and survey control points before printing. A clean print can still show yesterday’s plan.",
+    "url": "https://www.dustyrobotics.com/customers/mccarthy-kaiser-hospital",
+    "source": "Dusty Robotics · McCarthy case study"
+  },
+  {
+    "name": "Built Robotics",
+    "region": "United States",
+    "sector": "Solar energy",
+    "status": "Product specification",
+    "description": "Built describes an RPD 35 that surveys, distributes and drives solar piles. If a pile resists too much, the system flags the location for review.",
+    "lesson": "Track unresolved piles against the site plan before the next contractor starts work.",
+    "url": "https://www.builtrobotics.com/solutions/solar-piling",
+    "source": "Built Robotics · RPD 35"
+  },
+  {
+    "name": "Carbon Robotics",
+    "region": "North America, Europe and Australia",
+    "sector": "Agriculture",
+    "status": "Vendor report",
+    "description": "Carbon reports over 100 growers using its commercial laser weeding implement. A separate autonomous vehicle shown in 2021 was a demonstration.",
+    "lesson": "Record crop damage and escapes by field condition. Distinguish an automated implement from a self-driving tractor.",
+    "url": "https://carbonrobotics.com/laserweeder/",
+    "source": "Carbon Robotics · LaserWeeder"
+  },
+  {
+    "name": "Lely",
+    "region": "Australia",
+    "sector": "Dairy farming",
+    "status": "Customer case study",
+    "description": "The Rushton farm in northern Victoria retrofitted an existing dairy with four Astronaut A5 robots for roughly 300 Jersey cows.",
+    "lesson": "Plan animal flow, cleaning and staff response to missed milkings around the retrofit.",
+    "url": "https://www.lely.com/au/about-lely/news/newsletter-november-20252/",
+    "source": "Lely · Rushton family"
+  },
+  {
+    "name": "ANYbotics",
+    "region": "Norway",
+    "sector": "Industrial inspection",
+    "status": "Deployment in progress",
+    "description": "At Northern Lights, Equinor integrated ANYmal with its Flotilla fleet software and digital twin for CO₂ monitoring. Work on automatic anomaly reporting continued in June 2025.",
+    "lesson": "Give every reading an asset ID, timestamp and sensor status. Route uncertain readings to the operator.",
+    "url": "https://www.anybotics.com/news/equinor-deploys-anymal-at-northern-lights-ccs-facility/",
+    "source": "ANYbotics · June 2025"
+  },
+  {
+    "name": "Saildrone",
+    "region": "Atlantic Ocean",
+    "sector": "Ocean science",
+    "status": "Research mission",
+    "description": "NOAA and Saildrone pilots steered a surface vessel into Hurricane Sam’s eyewall in September 2021 to capture weather and ocean measurements.",
+    "lesson": "Separate strategic guidance from local control. Store readings with time and position through link outages.",
+    "url": "https://www.pmel.noaa.gov/edd/news-story/when-saildrone-met-hurricane-sam/",
+    "source": "NOAA PMEL · October 2021"
+  },
+  {
+    "name": "Rio Tinto",
+    "region": "Australia",
+    "sector": "Mining and rail",
+    "status": "Operator report",
+    "description": "AutoHaul delivered iron ore over 280 km in 2018. Rio Tinto reports its Pilbara network became fully operational in June 2019. Human controllers set routes.",
+    "lesson": "Record who assigned the route and which onboard system controlled each segment.",
+    "url": "https://www.riotinto.com/en/news/stories/how-did-worlds-biggest-robot",
+    "source": "Rio Tinto · AutoHaul"
+  },
+  {
+    "name": "Waymo",
+    "region": "United States",
+    "sector": "Passenger transport",
+    "status": "Operator report",
+    "description": "In May 2025 Waymo reported over 250,000 paid weekly trips across Phoenix, San Francisco, Los Angeles and Austin.",
+    "lesson": "Report performance by service area, road type and weather. Trip volume alone says little about rare failures.",
+    "url": "https://waymo.com/blog/2025/05/scaling-our-fleet-through-us-manufacturing/",
+    "source": "Waymo · May 2025"
+  },
+  {
+    "name": "Diligent Robotics",
+    "region": "United States",
+    "sector": "Hospital logistics",
+    "status": "Product specification",
+    "description": "Moxi transports supplies and other items between hospital departments, taking on support tasks away from direct patient care.",
+    "lesson": "Verify the receiving department and custody transfer. Send failed handoffs back to a staffed queue.",
+    "url": "https://www.diligentrobots.com/moxi",
+    "source": "Diligent Robotics · Moxi"
+  },
+  {
+    "name": "Physical Intelligence",
+    "region": "United States",
+    "sector": "Home robotics",
+    "status": "Research demonstration",
+    "description": "The π0.5 team tested mobile manipulators on chores in unfamiliar homes. It reports mistakes in both deciding what to do and executing movements.",
+    "lesson": "Score object selection separately from grasp success. Ambiguous belongings should trigger a question.",
+    "url": "https://www.pi.website/blog/pi05",
+    "source": "Physical Intelligence · π0.5"
+  },
+  {
+    "name": "Google DeepMind",
+    "region": "United Kingdom and United States",
+    "sector": "Robot learning",
+    "status": "Research demonstration",
+    "description": "Gemini Robotics On-Device was adapted from the ALOHA platform to a pair of Franka arms and the Apollo humanoid. Demonstrations included belt assembly.",
+    "lesson": "Retest each robot, payload and tool combination. Model transfer alone cannot establish safe motion.",
+    "url": "https://deepmind.google/blog/gemini-robotics-on-device-brings-ai-to-local-robotic-devices/",
+    "source": "Google DeepMind · Gemini Robotics On-Device"
+  },
+  {
+    "name": "Intrinsic",
+    "region": "United States",
+    "sector": "Machining",
+    "status": "Development partnership",
+    "description": "Intrinsic and Trinity Robotics Automation describe a joint effort to simplify robotic CNC machine tending for workshops with changing batches.",
+    "lesson": "Test setup time on a new part family and measure rejected parts after each changeover.",
+    "url": "https://www.intrinsic.ai/blog/posts/intrinsic-and-trinity-robotics-automation-are-collaborating-on-intelligent-cnc-machine-tending-solutions",
+    "source": "Intrinsic · Trinity Robotics Automation"
+  }
+]

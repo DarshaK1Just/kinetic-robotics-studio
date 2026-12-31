@@ -3,7 +3,40 @@
 Interactive robotics learning platform with lessons, staged projects, numerical
 experiments, editable code, a hardware gallery, and curated simulator resources.
 
-![Kinetic Studio preview](docs/preview.png)
+![Kinetic field guide](docs/field-guide.png)
+
+## Robotics field guide
+
+Open `index.html` directly, or start the loopback server below. The field guide,
+illustrations, 3D workcell, research report, lesson text and native lab downloads
+are embedded. External references require internet. The original workshop is at
+`#/home` and keeps its existing storage key. The field guide stores bookmarks
+and completion separately in `kinetic-field-v1` on the current browser origin.
+
+| Route | What to try |
+| --- | --- |
+| `#/explore` | Search 1,500 proposed tasks across 30 sectors. Press `/` to search, filter by robot, or bookmark a case. |
+| `#/courses` | Follow 20 exercises from ROS 2 messaging and Gazebo through navigation, manipulation, and field validation. Download the ZIP for source files. |
+| `#/lab` | Rotate the camera, scrub the transfer or block the destination. A 2D fallback is available without WebGL 2. |
+| `#/research` | Compare 27 source-linked profiles, including 11 from China. Check the evidence label before drawing conclusions. |
+| `#/report` | Read [Robotics beyond 2032](reports/Robotics%20beyond%202032.md) with linked sources, implementation exercises and pilot economics. |
+| `#/outlook` | Reconcile a disputed handoff and stress-test staffing under a hypothetical million-robot scenario. |
+
+**Evidence boundaries.** The catalog contains manually authored application
+concepts, not 1,500 verified deployments. Each family of ten related tasks shares
+a proposed workflow, sensor, exception response and metric. Images illustrate
+sectors. Profiles distinguish deployments from pilots, specifications and
+research. The 100× capability assumption is a scenario, not a forecast. All
+browser exercises are educational models and cannot control a robot.
+
+**Editing.** Catalog families live in `research_notes/{industrial,field,service}.json`.
+Each task's deep link uses file order, group order, and position. Preserve those
+positions when revising a title. Profile data is in `china.json` and `world.json`.
+The two comparative US entries in the China notes are excluded in favor of
+the global profiles. The lesson sequence is in `lessons.json`. The standard
+library build helper `src/atlas_build.py` bundles the report and native files.
+Run `python3 build.py` after edits. Optional end-to-end checks use Playwright
+and Chrome or Chromium via `python3 tests/atlas_browser.py`.
 
 ## Dashboard redesign
 

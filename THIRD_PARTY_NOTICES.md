@@ -19,3 +19,12 @@ The three bundled silent teaching clips and conceptual robot are original
 programmatic illustrations/computations. They are not passed off as real product
 photographs or native simulator captures. Images within referenced third-party
 projects may carry different terms from repository code.
+
+## Robotics field guide
+
+The standalone build includes Three.js r160 (MIT), a selection of Lucide icons
+(ISC and upstream notices), and the Inter variable Latin font (SIL Open Font
+License). License texts are in `src/vendor/*-LICENSE` and embedded in the
+page under `third-party-licenses`. Field guide imagery is AI-generated editorial
+illustration. It does not depict or authenticate any named deployment. The
+workcell animation uses programmatic geometry and inverse kinematics.

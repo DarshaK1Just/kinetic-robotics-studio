@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Galbot × CATL",
+    "region": "China",
+    "sector": "Battery manufacturing",
+    "status": "Operator report",
+    "description": "In June 2026 CATL reported Galbot S1 working on module and battery pack lines. A wider service network was still a plan.",
+    "lesson": "Measure good parts per staffed hour and time to replace a worn joint. A payload rating says little about either.",
+    "url": "https://www.catl.com/en/news/6881.html",
+    "source": "CATL"
+  },
+  {
+    "name": "UBTECH × Zeekr",
+    "region": "China",
+    "sector": "Automotive logistics",
+    "status": "Factory trial",
+    "description": "UBTECH describes three weeks of Walker S Lite training at a single tote-loading station in a Zeekr warehouse.",
+    "lesson": "Test a shifted tote and a late shuttle. The station needs a defined way to refuse a bad handoff.",
+    "url": "https://www.ubtrobot.com/en/humanoid/solutions/industry",
+    "source": "UBTECH"
+  },
+  {
+    "name": "Yangshan Phase IV",
+    "region": "China",
+    "sector": "Ports",
+    "status": "Operating site",
+    "description": "Shanghai reported in August 2026 that a digital twin coordinated 155 guided vehicles and 150 cranes. Automated and conventional trucks use separate levels.",
+    "lesson": "Before adding perception software, check whether changing the traffic layout removes a conflict entirely.",
+    "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260814/f4427a05be154fc4957a5f62d67d6f2e.html",
+    "source": "Shanghai municipal government"
+  },
+  {
+    "name": "AGIBOT World",
+    "region": "China",
+    "sector": "Robot learning",
+    "status": "Research dataset",
+    "description": "An October 2026 dataset varies the initial state of a task. To leave three full bottles in a minibar, the robot must count what is already there.",
+    "lesson": "Keep the desired end state fixed. Test full, empty, mixed and already-correct starting conditions.",
+    "url": "https://www.agibot.com/news/newsroom/post-129",
+    "source": "AGIBOT"
+  },
+  {
+    "name": "Meituan Drone",
+    "region": "China",
+    "sector": "Aerial delivery",
+    "status": "Operator report",
+    "description": "Meituan reported 65 routes and over 740,000 cumulative commercial orders by November 2025 across cities including Shenzhen and Shanghai.",
+    "lesson": "Compare completed orders per usable route-hour, including weather cancellations and transfer delays.",
+    "url": "https://www.meituan.com/news/NN260106200001758",
+    "source": "Meituan · Chinese"
+  },
+  {
+    "name": "Geek+ × Vipshop",
+    "region": "China",
+    "sector": "Warehousing",
+    "status": "Vendor case study",
+    "description": "Geek+ describes a South China site that went live in 2016 with 121 robots bringing racks to people across 6,000 square metres.",
+    "lesson": "Count station idle time as well as travel time. Faster robots cannot clear an overloaded picking station.",
+    "url": "https://www.geekplus.com/cn/casestudychinese/%E5%94%AF%E5%93%81%E4%BC%9A%E5%BC%95%E5%85%A5%E8%B4%A7%E5%88%B0%E4%BA%BA%E7%9A%84%E6%8B%A3%E9%80%89%E6%96%B9%E5%BC%8F%E6%8F%90%E9%AB%98%E6%8B%A3%E8%B4%A7%E6%95%88%E7%8E%87%E8%BF%913%E5%80%8D",
+    "source": "Geek+ · Chinese"
+  },
+  {
+    "name": "Baidu Apollo Go",
+    "region": "China",
+    "sector": "Urban mobility",
+    "status": "Operator report",
+    "description": "Baidu reported driverless rides in Shenzhen in Q3 2026 and separately described testing on Hong Kong’s Airport Island.",
+    "lesson": "Track approval, service area and intervention rate by location. One city’s operating history cannot qualify another.",
+    "url": "https://ir.baidu.com/news-releases/news-release-details/baidu-announces-third-quarter-2026-results",
+    "source": "Baidu investor relations"
+  },
+  {
+    "name": "Ruiqing × Shijingshan",
+    "region": "China",
+    "sector": "Training infrastructure",
+    "status": "Training centre",
+    "description": "In April 2025 Beijing documented over 100 humanoids in a shared centre with mock workshops and furnished rooms. The district supplied venues and funding.",
+    "lesson": "Reserve unfamiliar rooms for evaluation. A training run in a furnished room is weak evidence for unsupervised home use.",
+    "url": "https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202504/t20250415_4065696.html?v%3Djt=",
+    "source": "Beijing municipal government"
+  },
+  {
+    "name": "Unitree G1",
+    "region": "China",
+    "sector": "Humanoid platforms",
+    "status": "Product specification",
+    "description": "Unitree distinguishes hardware configurations, calls for safe separation and warns that some example functions remain under development.",
+    "lesson": "Before purchasing, require the exact model, software access, support terms and a repeatable acceptance test.",
+    "url": "https://www.unitree.com/g1/",
+    "source": "Unitree"
+  },
+  {
+    "name": "JD Logistics Kunshan",
+    "region": "China",
+    "sector": "Parcel sorting",
+    "status": "Operator report",
+    "description": "JD describes 10,000 sorting robots and more than 80 lines at its Kunshan hub. Its reported peak exceeds 4.5 million parcels a day.",
+    "lesson": "Run peak and ordinary shifts separately. Record recirculation, blocked chutes and manual exceptions.",
+    "url": "https://corporate.jd.com/news/jd-coms-jd-logistics-unveils-worlds-largest-intelligent-logistics-park-with-integrated-warehousing-and-sorting-capabilities/",
+    "source": "JD.com"
+  },
+  {
+    "name": "Shenzhen suppliers",
+    "region": "China",
+    "sector": "Components",
+    "status": "Industry survey",
+    "description": "In April 2025 Shenzhen highlighted local suppliers for hands, optics, joint motors, reducers and machine vision, including Leadshine and Orbbec.",
+    "lesson": "Qualify a second source by testing thermal limits, backlash and calibration after replacement.",
+    "url": "https://www.sz.gov.cn/en_szgov/business/news/content/post_12148975.html",
+    "source": "Shenzhen municipal government"
+  },
+  {
+    "name": "Figure × BMW",
+    "region": "United States",
+    "sector": "Automotive production",
+    "status": "Completed pilot",
+    "description": "BMW says Figure 02 positioned more than 90,000 sheet-metal parts in about 1,250 operating hours during a 2025 Spartanburg pilot.",
+    "lesson": "Define the operation precisely. Placing a part for welding is only one step in building a car.",
+    "url": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0455876EN_GB/bmw-group-to-deploy-humanoid-robots-in-production-in-germany-for-the-first-time?language=en_GB",
+    "source": "BMW Group"
+  },
+  {
+    "name": "Amazon Robotics",
+    "region": "Global",
+    "sector": "Fulfilment",
+    "status": "Operator report",
+    "description": "Amazon reported deploying its millionth robot in June 2025 across a network of more than 300 facilities and introduced DeepFleet for traffic coordination.",
+    "lesson": "Measure time spent waiting at intersections. A modest improvement across a large fleet can outweigh a faster individual robot.",
+    "url": "https://www.aboutamazon.com/news/operations/amazon-million-robots-ai-foundation-model",
+    "source": "Amazon"
+  }
+]
