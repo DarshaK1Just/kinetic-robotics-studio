@@ -500,7 +500,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                   <div className="cellChoices">
                     {featured.map(({ item, label, slug }) => (
                       <button key={slug} aria-pressed={active.key === item.key} onClick={() => open(item)}>
-                        <img src={'/' + slug + '.webp'} alt="" />
+                        <img src={'./' + slug + '.webp'} alt="" />
                         <span>
                           <small>{item.sector}</small>
                           <strong>{label}</strong>

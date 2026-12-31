@@ -54,13 +54,23 @@ jobs:
         run: python3 build.py --output dist/index.html
       - name: Check production page
         run: python3 scripts/check_site.py dist
-      - name: Disable Jekyll processing
-        run: touch dist/.nojekyll
+      - name: Build the workbench for the Pages address
+        working-directory: workbench
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          npm ci
+          npm run build
+          bash pages.sh
+      - name: Keep the field guide at /field-guide.html and disable Jekyll
+        run: |
+          cp dist/index.html workbench/out/field-guide.html
+          touch workbench/out/.nojekyll
       - name: Publish build artifact for deployment
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: workbench/out
 
   deploy:
     if: github.event_name != 'pull_request'
