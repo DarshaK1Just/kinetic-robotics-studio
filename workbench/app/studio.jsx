@@ -6,15 +6,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   Box,
-  Building2,
   Check,
   ChevronDown,
   CircleHelp,
-  ClipboardList,
-  Code2,
   Crosshair,
   Factory,
-  Layers3,
   Pause,
   Play,
   Plus,
@@ -89,7 +85,7 @@ export default function Studio({ groups, profiles, sourcing }) {
     [loaded, setLoaded] = useState(false),
     [flash, setFlash] = useState('');
   const [running, setRunning] = useState(false),
-    [position, seek] = useState(0.28),
+    [position, seek] = useState(0.47),
     [fault, setFault] = useState(false),
     [speed, setSpeed] = useState(1);
   const [view, setView] = useState('orbit'),
@@ -100,8 +96,32 @@ export default function Studio({ groups, profiles, sourcing }) {
     spec = sectorSpec[active.sector];
   const project = projects[active.key] || initial;
   const duration = project.cycleSeconds || rates[active.robot],
-    stages = scenes[active.robot];
-  const stage = Math.min(4, Math.floor(position * 5));
+    stages = /weld/i.test(active.group)
+      ? ['Approach fixture', 'Start arc', 'Trace seam', 'Finish pass', 'Retract torch']
+      : active.group === 'Flatbed UV printing'
+        ? ['Register stock', 'Print upper bands', 'Advance colour pass', 'Print lower bands', 'Park carriage']
+        : active.group === 'Warehouse replenishment'
+          ? ['Check load', 'Leave dock', 'Transit', 'Align rollers', 'Deliver carton']
+          : scenes[active.robot];
+  const featured = [
+    ['Manufacturing', 'Arm', 'Robotic welding', 'weld'],
+    ['Logistics', 'Mobile robot', 'Warehouse transfer', 'warehouse'],
+    ['Printing', 'Gantry', 'Flatbed printing', 'press'],
+  ].map(([sector, robot, label, slug]) => ({
+    item: cases.find(
+      (c) =>
+        c.sector === sector && c.robot === robot && (slug !== 'press' || c.group === 'Flatbed UV printing'),
+    ),
+    label,
+    slug,
+  }));
+
+  const phaseStarts = /weld/i.test(active.group)
+    ? [0, 0.23, 0.34, 0.65, 0.76]
+    : active.group === 'Flatbed UV printing'
+      ? [0, 0.08, 0.35, 0.62, 0.88]
+      : [0, 0.2, 0.4, 0.6, 0.8];
+  const stage = phaseStarts.findLastIndex((start) => position >= start);
   const hold = fault && position >= 0.58 && position < 1;
   useEffect(() => {
     try {
@@ -162,7 +182,7 @@ export default function Studio({ groups, profiles, sourcing }) {
       ),
     [cases, query, sector, robot],
   );
-  const parts = equipment[active.robot];
+  const parts = active.parts || equipment[active.robot];
   const vendors = sourcing.filter((x) => x.robots.includes(active.robot));
   const checklist = [
     'Representative sample lot verified',
@@ -175,14 +195,19 @@ export default function Studio({ groups, profiles, sourcing }) {
   function navigate(next) {
     setPage(next);
     setFlash('');
-    window.scrollTo(0, 0);
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   }
   function open(c) {
     setSelected(c.key);
+    setView('orbit');
+    setCapture(0);
     setTab('Simulation');
     setFault(false);
     setRunning(false);
-    seek(0.28);
+    seek(0.47);
     navigate('Studio');
   }
   function change(key, value) {
@@ -260,20 +285,15 @@ export default function Studio({ groups, profiles, sourcing }) {
     setRobot('All robot types');
     navigate('Applications');
   }
-  function controllerTab() {
-    setTab('Controller');
-    navigate('Studio');
-  }
   const stageState = hold ? 'Held' : position >= 1 ? 'Cycle complete' : running ? 'Running' : 'Paused';
-  const bestList =
-    active.sector === 'Manufacturing'
-      ? ['Logistics', 'Automotive', 'Electronics', 'Healthcare']
-      : ['Manufacturing', 'Logistics', 'Agriculture', 'Energy'];
   return (
     <>
       <header className="top">
         <button className="wordmark" onClick={() => navigate('Studio')}>
-          <span className="mark">K</span>Kinetic <span className="division">Workbench</span>
+          <svg width="34" height="32" viewBox="0 0 38 36" fill="#ff6935" aria-hidden="true">
+            <path d="M6 2H16L10 34H0Z M27 2H38L22 18L33 34H21L11 18Z" />
+          </svg>
+          Kinetic
         </button>
         <nav aria-label="Workbench">
           {phases.map((p) => (
@@ -288,62 +308,7 @@ export default function Studio({ groups, profiles, sourcing }) {
         </button>
       </header>
       <div className="shell">
-        <aside className="rail">
-          <button className="railFind" onClick={() => catalogChoice('All sectors')}>
-            <Search size={17} /> Find an application
-          </button>
-          <div className="railLabel">Current project</div>
-          <button className="selectedProject" onClick={() => navigate('Studio')}>
-            <span className="projectGlyph">
-              <Factory size={17} />
-            </span>
-            <span>
-              {project.site || active.sector}
-              <small>{active.group}</small>
-            </span>
-            <ArrowRight size={14} />
-          </button>
-          <div className="railLabel">Project tools</div>
-          <button
-            onClick={() => {
-              setTab('Simulation');
-              navigate('Studio');
-            }}
-          >
-            <Box size={17} /> Workcell
-          </button>
-          <button
-            onClick={() => {
-              setTab('Parts & integration');
-              navigate('Studio');
-            }}
-          >
-            <Layers3 size={17} /> Equipment
-          </button>
-          <button onClick={controllerTab}>
-            <Code2 size={17} /> Controller
-          </button>
-          <button onClick={() => navigate('Sourcing')}>
-            <Building2 size={17} /> Suppliers
-          </button>
-          <button onClick={() => navigate('Project plan')}>
-            <ClipboardList size={17} /> Site &amp; quote
-          </button>
-          <div className="railLabel">Browse sectors</div>
-          {bestList.map((s) => (
-            <button key={s} onClick={() => catalogChoice(s)}>
-              <ArrowUpRight size={15} />
-              {s}
-            </button>
-          ))}
-          <button onClick={() => catalogChoice('All sectors')}>
-            <Plus size={15} /> All {sectors.length} sectors
-          </button>
-          <a className="old" href="./field-guide.html">
-            <ArrowUpRight size={15} /> Original learning studio
-          </a>
-        </aside>
-        <main>
+        <main key={page}>
           {flash && (
             <div className="notice" role="status">
               {flash}
@@ -363,9 +328,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                 <div>
                   <h1>{active.title}</h1>
                   <p>
-                    {active.group}
-                    <span> / </span>
-                    {active.robot}
+                    {active.group} · {active.robot}
                   </p>
                 </div>
                 <button className="outline" onClick={() => navigate('Project plan')}>
@@ -380,7 +343,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                 ))}
               </div>
               {tab === 'Simulation' && (
-                <div className="workarea">
+                <div className="workarea" key={selected}>
                   <section className="viewportCard">
                     <div className="sceneHeader">
                       <span>
@@ -418,7 +381,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                         </button>
                       </div>
                       <div className="sceneHint">
-                        <span>{active.sector}</span>Drag to orbit
+                        <span>{stages[stage]}</span>Drag to orbit
                       </div>
                     </div>
                     <div className="transport">
@@ -481,13 +444,14 @@ export default function Studio({ groups, profiles, sourcing }) {
                       <label className="fault">
                         <input
                           type="checkbox"
+                          aria-label="Inject blocked station"
                           checked={fault}
                           onChange={(e) => {
                             setFault(e.target.checked);
                             if (e.target.checked && position > 0.58) seek(0.58);
                           }}
                         />{' '}
-                        Inject blocked station
+                        Block station
                       </label>
                     </div>
                     <div className="steps">
@@ -498,7 +462,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                           aria-current={stage === i ? 'step' : undefined}
                           onClick={() => {
                             setRunning(false);
-                            seek(Math.min(0.02 + i / 5, fault ? 0.58 : 1));
+                            seek(Math.min(phaseStarts[i] + 0.01, fault ? 0.58 : 1));
                           }}
                         >
                           <span>{i + 1}</span>
@@ -510,9 +474,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                     <div className={hold ? 'hold info' : 'info'}>
                       {hold ? <TriangleAlert size={16} /> : <CircleHelp size={16} />}
                       <p>
-                        {hold
-                          ? active.stop
-                          : 'Concept simulation. Check cycle time, process physics and constraints during the site study.'}
+                        {hold ? active.stop : 'Illustrative motion. Confirm timing and clearances on site.'}
                       </p>
                     </div>
                   </aside>
@@ -541,6 +503,28 @@ export default function Studio({ groups, profiles, sourcing }) {
                     <strong className="metricLabel">{spec.focus}</strong>
                   </div>
                 </div>
+              )}
+              {tab === 'Simulation' && (
+                <section className="switchCell">
+                  <div>
+                    <h2>Explore workcells</h2>
+                    <button onClick={() => catalogChoice('All sectors')}>
+                      All applications <ArrowRight size={15} />
+                    </button>
+                  </div>
+                  <div className="cellChoices">
+                    {featured.map(({ item, label, slug }) => (
+                      <button key={slug} aria-pressed={active.key === item.key} onClick={() => open(item)}>
+                        <img src={'/' + slug + '.webp'} alt="" />
+                        <span>
+                          <small>{item.sector}</small>
+                          <strong>{label}</strong>
+                        </span>
+                        <ArrowUpRight size={17} />
+                      </button>
+                    ))}
+                  </div>
+                </section>
               )}
               {tab === 'Parts & integration' && (
                 <section className="panel">
@@ -977,6 +961,12 @@ export default function Studio({ groups, profiles, sourcing }) {
               )}
             </>
           )}
+          <footer className="studioFoot">
+            <span>Kinetic Robotics Studio</span>
+            <a href="./field-guide.html">
+              Original learning studio <ArrowUpRight size={15} />
+            </a>
+          </footer>
         </main>
       </div>
     </>

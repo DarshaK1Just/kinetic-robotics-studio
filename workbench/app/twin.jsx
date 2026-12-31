@@ -1,9 +1,13 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { welding } from './welding';
+import { warehouse } from './warehouse';
+import { press } from './press';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const colors = { white: 0xc8d5d5, mint: 0x62e6b6, dark: 0x2c383d, blue: 0x416974, amber: 0xe09a60 };
+const colors = { white: 0xc8d5d5, mint: 0xff6725, dark: 0x2c383d, blue: 0x555d68, amber: 0xe09a60 };
 const lerp = T.MathUtils.lerp;
 const ease = (x) => T.MathUtils.smoothstep(x, 0, 1);
 const segment = (t, a, b) => ease((t - a) / (b - a));
@@ -86,7 +90,7 @@ function machine(scene, robot, sector, group) {
   box(scene, 'blue', 0, 0.56, -1.85, 8, 0.05, 0.055);
   const beam = new T.Mesh(
     new T.CylinderGeometry(0.028, 0.075, 1, 12),
-    new T.MeshBasicMaterial({ color: 0x76ffcf, transparent: true, opacity: 0.7 }),
+    new T.MeshBasicMaterial({ color: 0xff8a48, transparent: true, opacity: 0.7 }),
   );
   scene.add(beam);
   function makeLink(parent, length, width, y) {
@@ -231,10 +235,6 @@ function machine(scene, robot, sector, group) {
   };
 }
 
-function seamTarget(group) {
-  return /weld/i.test(group) ? 0.67 : 0;
-}
-
 export default function Twin({ robot, sector, group, t, fault, view, capture }) {
   const host = useRef(null),
     model = useRef(null),
@@ -252,31 +252,54 @@ export default function Twin({ robot, sector, group, t, fault, view, capture }) 
     element.append(canvas);
     const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x172225);
+    renderer.setClearColor(0x14161a);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene();
-    scene.fog = new T.Fog(0x172225, 14, 31);
+    scene.fog = new T.Fog(0x14161a, 14, 31);
     const camera = new T.PerspectiveCamera(35, 1, 0.1, 40);
-    camera.position.set(5.35, 4.15, 7.1);
+    const weld = robot === 'Arm' && /weld/i.test(group);
+    const mobile = group === 'Warehouse replenishment';
+    const printer = group === 'Flatbed UV printing';
+    const home = weld
+      ? [2.44, 2.42, 4.64]
+      : mobile
+        ? [4, 3.5, 6.8]
+        : printer
+          ? [3.5, 3.7, 6.2]
+          : [5.35, 4.15, 7.1];
+    camera.position.set(...home);
+    const env = new RoomEnvironment();
+    const pmrem = new T.PMREMGenerator(renderer);
+    const reflections = pmrem.fromScene(env, 0.04);
+    scene.environment = reflections.texture;
+    scene.environmentIntensity = 0.33;
+    env.dispose();
+    pmrem.dispose();
     const controls = new OrbitControls(camera, canvas);
-    controls.target.set(seamTarget(group), 0.94, 0);
+    controls.target.set(weld ? 0.22 : 0, weld ? 1.17 : 0.9, 0);
     controls.enableZoom = false;
     canvas.style.touchAction = 'pan-y';
     controls.minDistance = 4;
     controls.maxDistance = 19;
     controls.maxPolarAngle = Math.PI / 2.04;
     controls.update();
-    const light = new T.DirectionalLight(0xfff0d6, 3.35);
+    const light = new T.DirectionalLight(0xfff0d6, 2.25);
     light.position.set(-2, 7, 5);
     light.castShadow = true;
     Object.assign(light.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 0.1, far: 20 });
     light.shadow.mapSize.set(2048, 2048);
-    light.shadow.normalBias = 0.025;
-    const rim = new T.DirectionalLight(0xb1edff, 2.1);
+    light.shadow.normalBias = 0.007;
+    const rim = new T.DirectionalLight(0xb1d4ff, 1.65);
     rim.position.set(1, 4, -5);
-    scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x69858b, 1.65));
-    const animate = machine(scene, robot, sector, group);
+    scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x73757d, 0.71));
+    const animate = weld
+      ? welding(scene)
+      : mobile
+        ? warehouse(scene)
+        : printer
+          ? press(scene)
+          : machine(scene, robot, sector, group);
     const draw = () => {
       animate(current.current.t, current.current.fault);
       renderer.render(scene, camera);
@@ -284,18 +307,35 @@ export default function Twin({ robot, sector, group, t, fault, view, capture }) 
     const resize = new ResizeObserver(() => {
       if (!element.clientWidth || !element.clientHeight) return;
       camera.aspect = element.clientWidth / element.clientHeight;
+      camera.fov =
+        (2 *
+          Math.atan(Math.tan((35 * Math.PI) / 360) * Math.max(1, (weld ? 1.49 : 1.5) / camera.aspect)) *
+          180) /
+        Math.PI;
       camera.updateProjectionMatrix();
       renderer.setSize(element.clientWidth, element.clientHeight);
       draw();
     });
     resize.observe(element);
     controls.addEventListener('change', draw);
+    let cameraFrame;
     model.current = {
       draw,
       view: (mode) => {
-        camera.position.set(...(mode === 'top' ? [0, 10, 0.015] : [5.35, 4.15, 7.1]));
-        controls.update();
-        draw();
+        cancelAnimationFrame(cameraFrame);
+        const target = new T.Vector3(...(mode === 'top' ? [0, weld ? 8 : 10, 0.015] : home));
+        const start = camera.position.clone(),
+          began = performance.now();
+        if (start.distanceTo(target) < 0.001) return;
+        function move(now) {
+          const u = matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 1
+            : Math.min(1, (now - began) / 530);
+          camera.position.lerpVectors(start, target, T.MathUtils.smootherstep(u, 0, 1));
+          controls.update();
+          if (u < 1) cameraFrame = requestAnimationFrame(move);
+        }
+        cameraFrame = requestAnimationFrame(move);
       },
       capture: () => {
         const pixels = renderer.getPixelRatio(),
@@ -324,13 +364,16 @@ export default function Twin({ robot, sector, group, t, fault, view, capture }) 
     draw();
     return () => {
       resize.disconnect();
+      cancelAnimationFrame(cameraFrame);
       controls.dispose();
+      reflections.dispose();
       const geo = new Set(),
         mat = new Set();
       scene.traverse((x) => {
         if (x.geometry) geo.add(x.geometry);
         if (x.material) mat.add(x.material);
       });
+      for (const m of mat) m.map?.dispose();
       for (const x of [...geo, ...mat]) x.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -344,8 +387,10 @@ export default function Twin({ robot, sector, group, t, fault, view, capture }) 
   useEffect(() => {
     model.current?.view(view);
   }, [view]);
+  const lastCapture = useRef(capture);
   useEffect(() => {
-    if (capture) model.current?.capture();
+    if (capture !== lastCapture.current && capture > 0) model.current?.capture();
+    lastCapture.current = capture;
   }, [capture]);
   return (
     <div ref={host} className="twin" role="img" aria-label={robot + ' process preview for ' + sector}>

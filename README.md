@@ -7,7 +7,7 @@ experiments, editable code, a hardware gallery, and curated simulator resources.
 
 ## Automation Workbench
 
-The Next.js and Three.js [Workbench](workbench/README.md) connects 3,000 application
+The Next.js and Three.js [Workbench](workbench/README.md) connects 3,001 application
 concepts with process simulations, suppliers, quotations, site planning, and
 acceptance. Run the Workbench from the `workbench/` directory. The original
 standalone field guide is documented below.

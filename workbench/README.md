@@ -14,9 +14,13 @@ npm run preview
 
 Open http://127.0.0.1:8770. This serves the exported Next.js site from `out/`. For edits, use `npm run dev`. The build copies the original standalone learning studio to `field-guide.html`.
 
+## Featured simulations
+
+In Studio, choose a workcell below the timeline. The welding arm traces a clamped joint, the mobile robot delivers a carton to a roller conveyor, and the flatbed gantry prints a panel in passes. Drag to orbit or switch to overhead view. Use the timeline to inspect any point in a cycle. Block the station to hold the simulation, then clear it and press Play to resume.
+
 ## What the data covers
 
-- 3,000 distinct application concepts across 30 sectors, organized into 150 operating patterns. Related task titles share a workcell archetype, inputs, procedure, stop condition and metric.
+- 3,001 distinct application concepts across 30 sectors, organized into 151 operating patterns. Related task titles share a workcell archetype, inputs, procedure, stop condition and metric.
 - 30 linked supplier and integration profiles. Price, coverage, availability and technical compatibility depend on a supplier's current written quote.
 - Nine robot archetypes with real-time Three.js animation, time scrubbing, an obstruction exercise and 3840 × 2160 render export. The simulations visualize operating sequences. Forces, process quality, braking, and production timing require a suitable engineering simulation and site verification.
 - An executable offline Python task controller and a browser Q-learning experiment. The controller replays task observations and logs its decision state. No hardware adapter is attached.
