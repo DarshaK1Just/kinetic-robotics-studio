@@ -21,7 +21,10 @@ import {
   X,
 } from 'lucide-react';
 import Twin from './twin';
-import { equipment, rates, scenes, sectorSpec } from './specs';
+import {rates,sectorSpec} from './specs';
+import {describe} from './models';
+import Catalog from './catalog';
+import './catalog.css';
 import { modules } from './learning';
 import LearningLab from './policy';
 
@@ -38,7 +41,7 @@ const initial = {
   visitDate: '',
   quotes: [],
 };
-const phases = ['Studio', 'Applications', 'Sourcing', 'Project plan', 'Learning'];
+const phases = ['Home','Studio', 'Applications', 'Sourcing', 'Project plan', 'Learning'];
 const stageTabs = ['Simulation', 'Parts & integration', 'Controller', 'Acceptance'];
 const fmt = new Intl.NumberFormat('en');
 function saveFile(name, body, type) {
@@ -52,7 +55,7 @@ function downloadJson(name, data) {
   saveFile(name, JSON.stringify(data, null, 2), 'application/json');
 }
 function usecases(groups) {
-  return groups.flatMap((g, gi) => g.tasks.map((title, ti) => ({ key: gi + '-' + ti, title, ...g })));
+  return groups.flatMap((g, gi) => g.tasks.map((title, ti) => ({ key: gi + '-' + ti, title, ...g,order:g.group==='Flatbed UV printing'?-1:ti*5+gi%5,index:[title,g.group,g.sector,g.robot,g.sensor].join(' ').toLowerCase() })));
 }
 function Ext({ href, children }) {
   return (
@@ -73,14 +76,13 @@ function SectionHead({ title, children }) {
 
 export default function Studio({ groups, profiles, sourcing }) {
   const cases = useMemo(() => usecases(groups), [groups]);
-  const sectors = [...new Set(groups.map((g) => g.sector))];
+
   const [selected, setSelected] = useState(cases[0].key),
-    [page, setPage] = useState('Studio'),
+    [page, setPage] = useState('Home'),
     [tab, setTab] = useState('Simulation');
-  const [sector, setSector] = useState('All sectors'),
-    [robot, setRobot] = useState('All robot types'),
-    [query, setQuery] = useState(''),
-    [offset, setOffset] = useState(0);
+  const [tool,setTool]=useState('Jog');
+  const [settings,setSettings]=useState({reach:1,offset:0});
+  const [returnURL,setReturnURL]=useState('#/home');
   const [projects, setProjects] = useState({}),
     [loaded, setLoaded] = useState(false),
     [flash, setFlash] = useState('');
@@ -95,14 +97,8 @@ export default function Studio({ groups, profiles, sourcing }) {
   const active = cases.find((c) => c.key === selected) || cases[0],
     spec = sectorSpec[active.sector];
   const project = projects[active.key] || initial;
-  const duration = project.cycleSeconds || rates[active.robot],
-    stages = /weld/i.test(active.group)
-      ? ['Approach fixture', 'Start arc', 'Trace seam', 'Finish pass', 'Retract torch']
-      : active.group === 'Flatbed UV printing'
-        ? ['Register stock', 'Print upper bands', 'Advance colour pass', 'Print lower bands', 'Park carriage']
-        : active.group === 'Warehouse replenishment'
-          ? ['Check load', 'Leave dock', 'Transit', 'Align rollers', 'Deliver carton']
-          : scenes[active.robot];
+  const duration = project.cycleSeconds || rates[active.robot];
+  const {parts,stages,operation}=useMemo(()=>describe(active),[active]);
   const featured = [
     ['Manufacturing', 'Arm', 'Robotic welding', 'weld'],
     ['Logistics', 'Mobile robot', 'Warehouse transfer', 'warehouse'],
@@ -116,7 +112,7 @@ export default function Studio({ groups, profiles, sourcing }) {
     slug,
   }));
 
-  const phaseStarts = /weld/i.test(active.group)
+  const phaseStarts = active.key==='0-0'
     ? [0, 0.23, 0.34, 0.65, 0.76]
     : active.group === 'Flatbed UV printing'
       ? [0, 0.08, 0.35, 0.62, 0.88]
@@ -147,13 +143,23 @@ export default function Studio({ groups, profiles, sourcing }) {
         setFlash('Local storage is unavailable. Export the project to keep a copy.');
       }
   }, [loaded, selected, projects]);
+  // Each workcell runs as soon as it opens, unless the visitor asks for reduced motion.
+  useEffect(() => {
+    if (page !== 'Studio' || tab !== 'Simulation') return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    seek(0);
+    setRunning(true);
+  }, [page, tab, active.key]);
   useEffect(() => {
     if (!running) return;
     let handle,
       last = 0;
     const tick = (now) => {
       const delta = last ? Math.min(120, now - last) : 0;
-      seek((current) => Math.min(fault ? 0.58 : 1, current + (delta / 1000 / duration) * speed));
+      seek((current) => {
+        const next = current + (delta / 1000 / duration) * speed;
+        return fault ? Math.min(0.58, next) : next % 1;
+      });
       last = now;
       handle = requestAnimationFrame(tick);
     };
@@ -166,23 +172,6 @@ export default function Studio({ groups, profiles, sourcing }) {
   useEffect(() => {
     if (page !== 'Studio' || tab !== 'Simulation') setRunning(false);
   }, [page, tab]);
-  const filtered = useMemo(
-    () =>
-      cases.filter(
-        (x) =>
-          (sector === 'All sectors' || x.sector === sector) &&
-          (robot === 'All robot types' || x.robot === robot) &&
-          query
-            .trim()
-            .toLowerCase()
-            .split(/\s+/)
-            .every((word) =>
-              (x.title + ' ' + x.group + ' ' + x.sector + ' ' + x.robot).toLowerCase().includes(word),
-            ),
-      ),
-    [cases, query, sector, robot],
-  );
-  const parts = active.parts || equipment[active.robot];
   const vendors = sourcing.filter((x) => x.robots.includes(active.robot));
   const checklist = [
     'Representative sample lot verified',
@@ -192,23 +181,35 @@ export default function Studio({ groups, profiles, sourcing }) {
     'Factory acceptance evidence signed',
     'Site acceptance and support handover signed',
   ];
-  function navigate(next) {
-    setPage(next);
-    setFlash('');
-    window.scrollTo({
-      top: 0,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
+  function restore(){
+    const [route,id]=location.hash.slice(2).split('?')[0].split('/');
+    const next=phases.find(name=>name.toLowerCase().replace(' ','-')===route)||'Home';
+    if(id&&cases.some(c=>c.key===id))setSelected(id);
+    setPage(next);setFlash('');setRunning(false);setView('orbit');setTool('Jog');
+    setSettings({reach:1,offset:0});setFault(false);seek(.47);setTab('Simulation');
+    requestAnimationFrame(()=>window.scrollTo({top:history.state?.y||0,behavior:'instant'}));
   }
-  function open(c) {
-    setSelected(c.key);
-    setView('orbit');
-    setCapture(0);
-    setTab('Simulation');
-    setFault(false);
-    setRunning(false);
-    seek(0.47);
-    navigate('Studio');
+  useEffect(()=>{
+    history.scrollRestoration='manual';restore();
+    window.addEventListener('popstate',restore);
+    return ()=>window.removeEventListener('popstate',restore);
+  },[cases]);
+  function routeTo(url){
+    history.replaceState({y:scrollY},'',location.href);
+    history.pushState({},'',url);
+    restore();
+  }
+  function navigate(next){
+    if(next==='Studio')return open(active);
+    routeTo('#/'+next.toLowerCase().replace(' ','-'));
+  }
+  function open(c,nextTab='Simulation'){
+    if(page==='Home'||page==='Applications')setReturnURL(location.hash||'#/home');
+    routeTo('#/studio/'+c.key);
+    setTab(nextTab);
+  }
+  function jog(value){
+    setRunning(false);seek(Math.max(0,Math.min(fault?.58:1,value)));
   }
   function change(key, value) {
     setProjects((current) => ({
@@ -238,6 +239,7 @@ export default function Studio({ groups, profiles, sourcing }) {
     proposedSiteVisit: project.visitDate,
     quotes: project.quotes,
     requiredParts: parts,
+    simulation: {operation,...settings},
     siteSurvey: spec.survey,
     acceptance: spec.accept,
     signedChecks: project.checks,
@@ -278,18 +280,14 @@ export default function Studio({ groups, profiles, sourcing }) {
     );
     setFlash('RFQ downloaded.');
   }
-  function catalogChoice(value) {
-    setSector(value);
-    setOffset(0);
-    setQuery('');
-    setRobot('All robot types');
-    navigate('Applications');
+  function catalogChoice(value){
+    routeTo('#/applications'+(value==='All sectors'?'':'?sector='+encodeURIComponent(value)));
   }
   const stageState = hold ? 'Held' : position >= 1 ? 'Cycle complete' : running ? 'Running' : 'Paused';
   return (
     <>
       <header className="top">
-        <button className="wordmark" onClick={() => navigate('Studio')}>
+        <button className="wordmark" onClick={() => navigate('Home')}>
           <svg width="34" height="32" viewBox="0 0 38 36" fill="#ff6935" aria-hidden="true">
             <path d="M6 2H16L10 34H0Z M27 2H38L22 18L33 34H21L11 18Z" />
           </svg>
@@ -317,10 +315,11 @@ export default function Studio({ groups, profiles, sourcing }) {
               </button>
             </div>
           )}
+          {(page==='Home'||page==='Applications')&&<Catalog cases={cases} home={page==='Home'} open={open}/>}
           {page === 'Studio' && (
             <>
               <div className="breadcrumb">
-                <button onClick={() => catalogChoice('All sectors')}>Applications</button>
+                <button onClick={()=>routeTo(returnURL)}>Simulation library</button>
                 <span>/</span>
                 <button onClick={() => catalogChoice(active.sector)}>{active.sector}</button>
               </div>
@@ -356,15 +355,13 @@ export default function Studio({ groups, profiles, sourcing }) {
                     </div>
                     <div className="scene">
                       <Twin
-                        robot={active.robot}
-                        sector={active.sector}
-                        group={active.group}
+                        task={active} tool={tool} onJog={jog} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
                         t={position}
                         fault={fault}
                         view={view}
                         capture={capture}
                       />
-                      <div className="sceneTools">
+                      <div className="toolModes">{['Jog','Orbit'].map(m=><button key={m} aria-pressed={tool===m} onClick={()=>setTool(m)}>{m}</button>)}</div><div className="sceneTools">
                         <button
                           title="Switch overhead view"
                           aria-label="Switch overhead view"
@@ -381,13 +378,13 @@ export default function Studio({ groups, profiles, sourcing }) {
                         </button>
                       </div>
                       <div className="sceneHint">
-                        <span>{stages[stage]}</span>Drag to orbit
+                        <span>{stages[stage]}</span>{tool==='Orbit'?'Drag to orbit':'Drag horizontally to move · vertically to adjust'}
                       </div>
                     </div>
                     <div className="transport">
                       <button
                         className="play"
-                        aria-label={running ? 'Pause simulation' : 'Play simulation'}
+                        aria-label={running ? 'Pause simulation' : 'Run simulation'}
                         disabled={hold}
                         onClick={() => {
                           if (position >= 1) seek(0);
@@ -429,9 +426,9 @@ export default function Studio({ groups, profiles, sourcing }) {
                     </div>
                     <div className="subInspect">
                       <label>
-                        Playback speed
+                        Cycle speed
                         <select
-                          aria-label="Playback speed"
+                          aria-label="Cycle speed"
                           value={speed}
                           onChange={(e) => setSpeed(Number(e.target.value))}
                         >
@@ -454,7 +451,13 @@ export default function Studio({ groups, profiles, sourcing }) {
                         Block station
                       </label>
                     </div>
-                    <div className="steps">
+                    <div className="tuning">
+                    <label>{active.key==='0-0'?'Seam length':active.key==='50-0'?'Approach distance':active.group==='Flatbed UV printing'?'Image width':'Travel scale'}<output>{Math.round(settings.reach*100)}%</output>
+                    <input type="range" min=".7" max={active.key==='0-0'||active.group==='Flatbed UV printing'?1:1.2} step=".01" value={settings.reach} onChange={e=>setSettings({...settings,reach:+e.target.value})}/></label>
+                    <label>{active.key==='0-0'?'Torch lift':active.key==='50-0'?'Approach offset':active.group==='Flatbed UV printing'?'Feed offset':'Path offset'}<output>{settings.offset.toFixed(2)}</output>
+                    <input type="range" min="-.4" max=".4" step=".01" value={settings.offset} onChange={e=>setSettings({...settings,offset:+e.target.value})}/></label>
+                    <button onClick={()=>setSettings({reach:1,offset:0})}>Reset adjustments</button>
+                    </div><div className="steps">
                       <h3>Process sequence</h3>
                       {stages.map((s, i) => (
                         <button
@@ -593,101 +596,6 @@ export default function Studio({ groups, profiles, sourcing }) {
                   </button>
                 </section>
               )}
-            </>
-          )}
-          {page === 'Applications' && (
-            <>
-              <div className="heading">
-                <div>
-                  <h1>Applications</h1>
-                  <p>
-                    {fmt.format(cases.length)} application concepts across {sectors.length} sectors
-                  </p>
-                </div>
-              </div>
-              <div className="filters">
-                <a className="external" href="./catalog-evidence.md" download>
-                  Catalog evidence <ArrowDownToLine size={14} />
-                </a>
-                <label className="find">
-                  <Search size={17} />
-                  <input
-                    aria-label="Search applications"
-                    placeholder="Search a task, robot or process"
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setOffset(0);
-                    }}
-                  />
-                </label>
-                <select
-                  aria-label="Sector"
-                  value={sector}
-                  onChange={(e) => {
-                    setSector(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  {['All sectors', ...sectors].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Robot type"
-                  value={robot}
-                  onChange={(e) => {
-                    setRobot(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  {['All robot types', ...Object.keys(equipment)].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="records">
-                <div className="tableHead">
-                  <strong>Application</strong>
-                  <strong>Sector</strong>
-                  <strong>Robot</strong>
-                  <span />
-                </div>
-                {filtered.slice(offset, offset + 12).map((c) => (
-                  <button className="record" key={c.key} onClick={() => open(c)}>
-                    <span>
-                      <strong>{c.title}</strong>
-                      <small>{c.group}</small>
-                    </span>
-                    <span>{c.sector}</span>
-                    <span>{c.robot}</span>
-                    <ArrowRight size={16} />
-                  </button>
-                ))}
-                {!filtered.length && (
-                  <p className="empty">No matches. Try a broader term or change the sector.</p>
-                )}
-                <div className="pager">
-                  <span>
-                    {filtered.length ? offset + 1 : 0}–{Math.min(offset + 12, filtered.length)} of{' '}
-                    {fmt.format(filtered.length)}
-                  </span>
-                  <button
-                    aria-label="Previous page"
-                    disabled={offset === 0}
-                    onClick={() => setOffset(offset - 12)}
-                  >
-                    <ArrowLeft size={16} />
-                  </button>
-                  <button
-                    aria-label="Next page"
-                    disabled={offset + 12 >= filtered.length}
-                    onClick={() => setOffset(offset + 12)}
-                  >
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </div>
             </>
           )}
           {page === 'Sourcing' && (

@@ -136,23 +136,23 @@ export function press(scene) {
   const light = attach(head, new T.PointLight(0x679dff, 0.12, 0.56), 0, 1.17, 0.066);
   const mix = T.MathUtils.lerp;
   const ramp = (v) => T.MathUtils.smootherstep(v, 0, 1);
-  return (t, fault) => {
+  return (t, fault, {reach=1,offset=0}={}) => {
     const progress = T.MathUtils.clamp((t - 0.08) / 0.8, 0, 1) * rows;
     const active = Math.min(rows - 1, Math.floor(progress));
     const f = progress - active;
     const travel = ramp(f / 0.84);
     const carriage = (active % 2 ? 1 : -1) * (width / 2 + 0.095) * (1 - 2 * travel);
     const index = active + Math.min(rows - 1 - active, ramp((f - 0.84) / 0.16));
-    head.position.x = carriage;
-    bridge.position.z = mix(depth / 2 - (index + 0.5) * swath, -1.13, ramp((t - 0.88) / 0.12));
+    head.position.x = carriage*reach;
+    bridge.position.z = offset*.17 + mix(depth / 2 - (index + 0.5) * swath, -1.13, ramp((t - 0.88) / 0.12));
     light.visible = t > 0.08 && t < 0.88 && f < 0.84 && !(fault && t >= 0.58);
     led.color.setHex(fault ? 0xff4316 : 0x8fd3ff);
     passes.forEach((row, i) => {
       const partial = T.MathUtils.clamp(0.5 + carriage / width, 0, 1);
       const length = i < active ? 1 : i > active ? 0 : i % 2 ? 1 - partial : partial;
-      row.visible = length > 0;
-      row.scale.x = width * length;
-      row.position.x = ((i % 2 ? 1 : -1) * (width - row.scale.x)) / 2;
+      row.visible = length > 0; row.position.z = depth / 2 - (i+.5)*swath + offset*.17;
+      row.scale.x = width * reach * length;
+      row.position.x = ((i % 2 ? 1 : -1) * (width*reach - row.scale.x)) / 2;
       const uv = row.geometry.getAttribute('uv');
       const left = i % 2 ? 1 - length : 0;
       for (let j = 0; j < 4; j++) uv.setX(j, left + (j % 2) * length);

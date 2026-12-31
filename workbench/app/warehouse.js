@@ -180,8 +180,9 @@ export function warehouse(scene) {
   const start = -1.86,
     dock = 0.76;
   const smooth = (t, a, b) => T.MathUtils.smootherstep(t, a, b);
-  return (t, fault) => {
-    const x = T.MathUtils.lerp(start, dock, smooth(t, 0.035, 0.68));
+  return (t, fault, {reach=1,offset=0}={}) => {
+    const x = T.MathUtils.lerp(dock + (start-dock)*reach, dock, smooth(t, 0.035, 0.68));
+    robot.position.z=load.position.z=offset*(1-smooth(t,.1,.66));
     robot.position.x = x;
     wheels.forEach((wheel) => {
       wheel.rotation.z = -(x - start) / wheelRadius;

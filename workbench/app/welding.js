@@ -247,10 +247,10 @@ export function welding(scene) {
   );
   streaks.frustumCulled = false;
   const smooth = (t, a, b) => T.MathUtils.smootherstep(t, a, b);
-  return (t, fault) => {
+  return (t, fault, {reach=1,offset=0}={}) => {
     const progress = smooth(t, 0.23, 0.76),
-      x = 0.32 + progress * 1.36 - 0.58 * smooth(t, 0.76, 0.99);
-    const lift = 0.61 * (1 - smooth(t, 0.02, 0.23) + smooth(t, 0.76, 0.94));
+      x = 0.32 + progress * reach * 1.36 - 0.58 * smooth(t, 0.76, 0.99);
+    const lift = (0.61+offset*.4) * (1 - smooth(t, 0.02, 0.23) + smooth(t, 0.76, 0.94));
     const z = 0.46 * lift,
       dy = 0.925 + 0.606 + lift - 0.87,
       r = Math.hypot(x + 1.0, z);
@@ -262,8 +262,8 @@ export function welding(scene) {
     shoulder.rotation.z = a;
     elbow.rotation.z = b;
     wrist.rotation.z = -a - b;
-    bead.scale.x = Math.max(0.0001, 1.36 * progress);
-    bead.position.x = 0.32 + progress * 0.68;
+    bead.scale.x = Math.max(0.0001, 1.36 * reach * progress);
+    bead.position.x = 0.32 + progress * reach * 0.68;
     arc.position.x = x;
     arc.position.y = 0.928;
     arc.visible = t >= 0.23 && t < 0.76 && !(fault && t >= 0.58);
