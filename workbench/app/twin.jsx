@@ -18,15 +18,18 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
   useEffect(() => {
     const element = host.current,
       canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
+    const context = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
     if (!context) {
       element.dataset.fallback = 'true';
       return;
     }
     element.dataset.fallback = 'false';
     element.append(canvas);
-    const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // If the graphics driver resets, say so instead of leaving an empty stage.
+    canvas.addEventListener('webglcontextlost', () => { element.dataset.fallback = 'true'; });
+    canvas.addEventListener('webglcontextrestored', () => { element.dataset.fallback = 'false'; });
+    const renderer = new T.WebGLRenderer({ canvas, context });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setClearColor(0x14161a);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -69,7 +72,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     light.position.set(-2, 7, 5);
     light.castShadow = true;
     Object.assign(light.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 0.1, far: 20 });
-    light.shadow.mapSize.set(4096, 4096);
+    light.shadow.mapSize.set(2048, 2048);
     light.shadow.radius = 4;
     light.shadow.normalBias = 0.007;
     const [, glow, backdrop] = paletteFor(task.sector);
@@ -84,7 +87,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     else scene.background = new T.Color(backdrop);
     if (scene.fog) scene.fog.color.setHex(backdrop);
     // Multisampled HDR target so contact shading and glow keep clean edges.
-    const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
+    const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 2 }));
     composer.addPass(new RenderPass(scene, camera));
     const occlusion = new GTAOPass(scene, camera, 1, 1);
     occlusion.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 0.6, scale: 1.1 });
@@ -325,8 +328,8 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
   return (
     <div ref={host} className="twin" role="img" aria-label={task.title+' interactive 3D workcell'}>
       <span>
-        WebGL 2 is required for the interactive 3D view. The timeline and process controls are still
-        available.
+        3D graphics are not available in this browser right now. Restart the browser and reload this
+        page. The process steps and controls still work.
       </span>
     </div>
   );

@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/field-guide.html", "destination": "/field-guide" }]
+}
