@@ -1,0 +1,87 @@
+// Scanned lighting, surfaces and props from Poly Haven (CC0), layered over the
+// code-built scene. Browser only: the scene still works if a file fails to load.
+import * as T from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const base = 'polyhaven/';
+// [asset, x, y, z, turn, scale]
+const looks = {
+  // The theatre keeps its plain seamless floor; a worn texture would be wrong there.
+  theatre: { env: 'surgery', strength: 1.15, props: [] },
+  welding: {
+    env: 'empty_warehouse_01', strength: 0.8, floor: 'concrete_floor_worn_001', tile: 3,
+    props: [
+      ['metal_tool_chest', -2.15, 0, -1.25, 0.6, 1],
+      ['Barrel_01', 2.55, 0, -1.35, 0, 1],
+      ['Barrel_01', 3.15, 0, -0.95, 1.9, 1],
+      ['cardboard_box_01', -2.7, 0, 0.35, 0.5, 1],
+      // This model is authored ten times life size; the pipes are centred on zero.
+      ['steel_frame_shelves_01', 3.3, 0, -2.5, -0.25, 0.1],
+      ['modular_industrial_pipes_01', 0.6, 1, -3.3, 0, 1],
+      ['Drill_01', -2.15, 0.65, -1.2, 0.9, 1],
+    ],
+  },
+};
+const lookFor = task =>
+  task.key === '0-0' ? looks.welding
+  : task.sector === 'Healthcare' && task.robot === 'Assisted device' && /surg|examin|scope|patient|light/i.test(task.title) ? looks.theatre
+  : null;
+
+export function applyAssets(scene, task, onReady) {
+  const look = lookFor(task);
+  if (!look) return () => {};
+  let gone = false;
+  const owned = [];
+  const keep = thing => (owned.push(thing), thing);
+
+  new HDRLoader().load(base + look.env + '/env.hdr', map => {
+    if (gone) return map.dispose();
+    map.mapping = T.EquirectangularReflectionMapping;
+    scene.environment = keep(map);
+    scene.environmentIntensity = look.strength;
+    onReady?.();
+  });
+
+  // Find the large flat ground meshes before any prop is added.
+  const floors = [], size = new T.Vector3(), bounds = new T.Box3();
+  scene.updateMatrixWorld(true);
+  scene.traverse(mesh => {
+    if (!mesh.isMesh || mesh.isInstancedMesh) return;
+    bounds.setFromObject(mesh).getSize(size);
+    if (size.x >= 8 && size.z >= 8 && size.y <= 0.4 && bounds.max.y <= 0.12) floors.push([mesh, size.x, size.z]);
+  });
+  const loader = new T.TextureLoader();
+  const load = name => loader.loadAsync(base + look.floor + '/' + name + '.jpg');
+  if (look.floor) Promise.all(['color', 'normal', 'rough'].map(load)).then(maps => {
+    if (gone) return maps.forEach(map => map.dispose());
+    maps[0].colorSpace = T.SRGBColorSpace;
+    for (const [mesh, x, z] of floors) {
+      const [map, normalMap, roughnessMap] = maps.map(source => {
+        const texture = keep(source.clone());
+        texture.wrapS = texture.wrapT = T.RepeatWrapping;
+        texture.repeat.set(x / look.tile, z / look.tile);
+        texture.anisotropy = 8;
+        return texture;
+      });
+      mesh.material = keep(new T.MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, metalness: 0 }));
+    }
+  }).catch(() => {});
+
+  const gltf = new GLTFLoader();
+  for (const [id, x, y, z, turn, scale] of look.props) {
+    gltf.loadAsync(base + id + '/model.gltf').then(({ scene: model }) => {
+      if (gone) return;
+      model.position.set(x, y, z);
+      model.rotation.y = turn;
+      model.scale.setScalar(scale);
+      model.userData.label = id.replace(/_0\d$/, '').replace(/_/g, ' ').toLowerCase();
+      model.traverse(part => { if (part.isMesh) part.castShadow = part.receiveShadow = true; });
+      scene.add(model);
+    }).catch(() => {});
+  }
+  return () => {
+    gone = true;
+    owned.forEach(thing => thing.dispose());
+  };
+}

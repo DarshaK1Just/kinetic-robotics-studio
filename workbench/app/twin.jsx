@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {buildScene,disposeScene} from './models';
+import {applyAssets} from './assets';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -77,6 +78,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     rim.position.set(1, 4, -5);
     scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x3a3c44, 0.38));
     const animate=buildScene(scene,task);
+    const releaseAssets=applyAssets(scene,task);
     // The builders set their own sky; tint it for the industry.
     if (scene.background?.isColor) scene.background.setHex(backdrop);
     else scene.background = new T.Color(backdrop);
@@ -303,6 +305,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
       cancelAnimationFrame(cameraFrame);
       controls.dispose();
       reflections.dispose();
+      releaseAssets();
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();
