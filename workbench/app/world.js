@@ -2,6 +2,134 @@
 // working area so it never crosses the robot's path or the default camera.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { paletteFor } from './palette';
+
+// Swap the builders' orange paint and lights for the industry's own colours.
+function repaint(scene, [paint, light]) {
+  const hsl = {};
+  const isOrange = color => {
+    color.getHSL(hsl, T.SRGBColorSpace);
+    return hsl.h > 0.02 && hsl.h < 0.09 && hsl.s > 0.65 && hsl.l > 0.32 && hsl.l < 0.7;
+  };
+  scene.traverse(mesh => {
+    for (const material of [mesh.material].flat()) {
+      if (!material?.color) continue;
+      if (material.emissive && isOrange(material.emissive)) material.emissive.setHex(light);
+      if (isOrange(material.color)) material.color.setHex(paint);
+    }
+  });
+}
+
+// A draped operating theatre. The head sits behind the anaesthesia screen, as in
+// a real theatre, so no mannequin face is shown.
+function theatre(k, scene) {
+  const root = new T.Group();
+  root.userData.label = 'Draped patient and theatre equipment';
+  scene.add(root);
+  const cloth = new T.MeshStandardMaterial({ color: 0x17606b, roughness: 0.96, metalness: 0, side: T.DoubleSide });
+  const sheet = new T.PlaneGeometry(2.5, 1.2, 160, 80);
+  sheet.rotateX(-Math.PI / 2);
+  const bump = (v, centre, width) => Math.exp(-(((v - centre) / width) ** 2));
+  const at = sheet.attributes.position;
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i), z = at.getZ(i);
+    const chest = 0.36 * bump(x, -0.45, 0.42) * bump(z, 0, 0.27);
+    const hips = 0.25 * bump(x, 0.08, 0.3) * bump(z, 0, 0.25);
+    const legs = 0.2 * T.MathUtils.smoothstep(x, 0.05, 0.4) * (bump(z, -0.11, 0.085) + bump(z, 0.11, 0.085)) * (1 - 0.35 * T.MathUtils.smoothstep(x, 0.5, 1.1));
+    const feet = 0.15 * bump(x, 1.04, 0.09) * bump(z, 0, 0.19);
+    const folds = 0.008 * Math.sin(x * 17 + z * 9) * Math.sin(z * 23 - x * 5) + 0.004 * Math.sin(x * 41) * Math.sin(z * 37);
+    const hang = Math.max(0, Math.abs(z) - 0.45);
+    at.setY(i, 0.705 + Math.max(chest, hips, legs + feet) + folds - hang * 2.4 + hang * 0.3 * Math.sin(x * 26));
+    at.setZ(i, z + 0.2 + Math.sign(z) * hang * 0.06 * Math.sin(x * 26));
+  }
+  sheet.computeVertexNormals();
+  k.add(root, sheet, cloth, 0.05, 0, 0);
+  // operative window in the drape
+  const frame = k.mat(0xd8e4e8, 0.6);
+  for (const [w, d, x, z] of [[0.34, 0.02, -0.02, 0.09], [0.34, 0.02, -0.02, 0.31], [0.02, 0.22, -0.18, 0.2], [0.02, 0.22, 0.14, 0.2]]) k.box(root, frame, w, 0.012, d, x, 1.0, z, 0.004);
+  // anaesthesia screen and its posts
+  k.box(root, cloth, 0.035, 0.42, 1.05, -1.42, 1.09, 0.2, 0.015);
+  for (const z of [-0.36, 0.76]) k.cyl(root, k.mat(0xc9ced4, 0.2, 0.9), 0.018, 0.75, -1.42, 1.02, z);
+  // two surgical lamps on jointed arms
+  const steel = k.mat(0xd5dae0, 0.25, 0.8), shell = k.mat(0xf1f4f6, 0.35, 0.1);
+  const glow = k.mat(0xffffff, 0.3, 0, { emissive: 0xfff4dc, emissiveIntensity: 1.1 });
+  k.cyl(root, steel, 0.05, 2.7, 0.3, 1.35, -1.55);
+  for (const [x, y, z, lean] of [[-0.75, 2.2, -0.2, 0.3], [0.85, 2.4, -0.35, -0.28]]) {
+    const from = new T.Vector3(0.3, 2.68, -1.55), to = new T.Vector3(x, y + 0.14, z);
+    const arm = k.cyl(root, steel, 0.026, from.distanceTo(to), 0, 0, 0);
+    arm.position.copy(from).add(to).multiplyScalar(0.5);
+    arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize());
+    const head = new T.Group();
+    head.position.set(x, y, z);
+    head.rotation.set(0.35, 0, lean);
+    root.add(head);
+    k.cyl(head, shell, 0.27, 0.09, 0, 0, 0, 0.17);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 6) * Math.PI * 2, r = i === 6 ? 0 : 0.16;
+      k.cyl(head, glow, 0.052, 0.012, Math.cos(a) * r, -0.049, Math.sin(a) * r);
+    }
+    k.cyl(head, steel, 0.025, 0.14, 0, 0.1, 0);
+  }
+  // vital signs monitor with a live trace
+  const screen = typeof document === 'undefined' ? null : document.createElement('canvas');
+  const pen = screen?.getContext('2d');
+  let map = null;
+  if (pen) {
+    screen.width = 384;
+    screen.height = 256;
+    map = new T.CanvasTexture(screen);
+    map.colorSpace = T.SRGBColorSpace;
+  }
+  const stand = new T.Group();
+  stand.position.set(-2.35, 0, -0.55);
+  stand.rotation.y = 0.5;
+  stand.userData.label = 'Vital signs monitor';
+  root.add(stand);
+  k.cyl(stand, steel, 0.03, 1.35, 0, 0.68, 0);
+  k.cyl(stand, steel, 0.24, 0.05, 0, 0.03, 0);
+  k.box(stand, k.mat(0x22272e, 0.4), 0.72, 0.5, 0.09, 0, 1.55, 0, 0.03);
+  const face = new T.Mesh(new T.PlaneGeometry(0.66, 0.44), new T.MeshBasicMaterial({ map, color: map ? 0xffffff : 0x07251c, toneMapped: false }));
+  face.position.set(0, 1.55, 0.048);
+  stand.add(face);
+  let last = 0;
+  face.onBeforeRender = () => {
+    const now = performance.now();
+    if (!pen || now - last < 60) return;
+    last = now;
+    pen.fillStyle = '#04141a';
+    pen.fillRect(0, 0, 384, 256);
+    const rows = [['#3dff88', 'HR 72', 62], ['#37c6ff', 'SpO2 98', 140], ['#ffd34d', 'RESP 14', 214]];
+    rows.forEach(([colour, text, y], row) => {
+      pen.strokeStyle = pen.fillStyle = colour;
+      pen.lineWidth = 3;
+      pen.beginPath();
+      for (let x = 0; x <= 250; x += 3) {
+        const phase = ((x + now * 0.09) % 110) / 110;
+        const wave = row === 0
+          ? -34 * bump(phase, 0.32, 0.018) + 12 * bump(phase, 0.36, 0.02) - 7 * bump(phase, 0.55, 0.05)
+          : -18 * Math.max(0, Math.sin(phase * Math.PI * (row === 1 ? 2 : 1))) ** 2;
+        if (x) pen.lineTo(x + 8, y + wave);
+        else pen.moveTo(x + 8, y + wave);
+      }
+      pen.stroke();
+      pen.font = '600 26px system-ui';
+      pen.fillText(text, 268, y);
+    });
+    map.needsUpdate = true;
+  };
+  // instrument trolley
+  const cart = new T.Group();
+  cart.position.set(2.45, 0, 0.35);
+  cart.userData.label = 'Sterile instrument trolley';
+  root.add(cart);
+  for (const y of [0.45, 0.86]) k.box(cart, steel, 0.62, 0.03, 0.46, 0, y, 0);
+  for (const x of [-0.29, 0.29]) for (const z of [-0.2, 0.2]) {
+    k.cyl(cart, steel, 0.015, 0.86, x, 0.45, z);
+    k.ball(cart, k.mat(0x20242a, 0.6), 0.035, x, 0.035, z);
+  }
+  k.box(cart, cloth, 0.58, 0.012, 0.42, 0, 0.882, 0, 0.004);
+  for (let i = 0; i < 6; i++) k.box(cart, steel, 0.035, 0.014, 0.26 - (i % 3) * 0.04, -0.2 + i * 0.08, 0.897, 0, 0.006);
+}
 
 function kit(root) {
   const cache = new Map();
@@ -326,7 +454,7 @@ const floors = {
   wood: ['Home', 'Hospitality', 'Education', 'Accessibility'],
   asphalt: ['Construction', 'Rail', 'Aviation', 'Utilities', 'Maritime', 'Public spaces', 'Energy'],
 };
-const finishes = { soil: '#55442f', tile: '#6f7782', wood: '#6a4a31', asphalt: '#34373c', concrete: '#474b52' };
+const finishes = { soil: '#55442f', tile: '#4d5560', wood: '#6a4a31', asphalt: '#34373c', concrete: '#474b52' };
 
 function floorTexture(kind) {
   const size = 512, canvas = document.createElement('canvas');
@@ -421,4 +549,7 @@ export function dressWorld(scene, task) {
     parts[name](k, g);
   });
   if (!water) stage(k, task);
+  repaint(scene, paletteFor(task.sector));
+  if (task.sector === 'Healthcare' && task.robot === 'Assisted device' && /surg|examin|scope|patient|light/i.test(task.title))
+    theatre(k, scene);
 }

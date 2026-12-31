@@ -1,4 +1,5 @@
 'use client';
+import {paletteFor} from './palette';
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -29,7 +30,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 0.98;
     const scene = new T.Scene();
     scene.fog = new T.Fog(0x14161a, 14, 31);
     const camera = new T.PerspectiveCamera(35, 1, 0.1, 40);
@@ -44,13 +45,13 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
           ? [3.5, 3.7, 6.2]
           : [4,3.5,6.8];
     // Stand a little further back on the full-screen stage so the whole cell stays in frame.
-    for (const [i, origin] of [weld ? 0.22 : 0, weld ? 1.17 : 0.9, 0].entries()) home[i] = origin + (home[i] - origin) * 1.22;
+    for (const [i, origin] of [weld ? 0.22 : 0, weld ? 1.17 : 0.9, 0].entries()) home[i] = origin + (home[i] - origin) * (i === 1 ? 0.92 : 1.04);
     camera.position.set(...home);
     const env = new RoomEnvironment();
     const pmrem = new T.PMREMGenerator(renderer);
     const reflections = pmrem.fromScene(env, 0.04);
     scene.environment = reflections.texture;
-    scene.environmentIntensity = 0.33;
+    scene.environmentIntensity = 0.44;
     env.dispose();
     pmrem.dispose();
     const controls = new OrbitControls(camera, canvas);
@@ -63,17 +64,23 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     controls.maxDistance = 19;
     controls.maxPolarAngle = Math.PI / 2.04;
     controls.update();
-    const light = new T.DirectionalLight(0xfff0d6, 2.25);
+    const light = new T.DirectionalLight(0xfff0d6, 2.45);
     light.position.set(-2, 7, 5);
     light.castShadow = true;
     Object.assign(light.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 0.1, far: 20 });
     light.shadow.mapSize.set(4096, 4096);
     light.shadow.radius = 4;
     light.shadow.normalBias = 0.007;
-    const rim = new T.DirectionalLight(0xb1d4ff, 1.65);
+    const [, glow, backdrop] = paletteFor(task.sector);
+    scene.fog.color.setHex(backdrop);
+    const rim = new T.DirectionalLight(glow, 1.9);
     rim.position.set(1, 4, -5);
-    scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x73757d, 0.71));
+    scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x3a3c44, 0.38));
     const animate=buildScene(scene,task);
+    // The builders set their own sky; tint it for the industry.
+    if (scene.background?.isColor) scene.background.setHex(backdrop);
+    else scene.background = new T.Color(backdrop);
+    if (scene.fog) scene.fog.color.setHex(backdrop);
     // Multisampled HDR target so contact shading and glow keep clean edges.
     const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
@@ -109,6 +116,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     cone.visible = false;
     scene.add(cone);
     const home0 = controls.target.clone();
+    const up = new T.Vector3(0, 1, 0);
     let hovered = null, focus = null, drop = 0;
     const pick = e => {
       const box = canvas.getBoundingClientRect();
@@ -184,6 +192,10 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
       if (focus && reach > 4.2) camera.position.lerp(controls.target, step * 0.05);
       else if (!focus && reach < 7.2 && controls.target.distanceTo(home0) > 0.03)
         camera.position.sub(controls.target).multiplyScalar(1 + step * 0.05).add(controls.target);
+      // A slow drift shows depth; it stops while the person is interacting.
+      if (!start && !hovered && !focus) {
+        camera.position.sub(controls.target).applyAxisAngle(up, Math.cos(now / 5200) * step * 0.018).add(controls.target);
+      }
       controls.update();
       const target3 = hovered ?? focus;
       outline.visible = Boolean(target3);

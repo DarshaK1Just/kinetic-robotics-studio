@@ -495,7 +495,7 @@ export function service(scene, task) {
     // Only material handling gets a slatted conveyor; other work has a flat top.
     if (['pick', 'sort', 'dose'].includes(mode))
       for (let i = -9; i <= 9; i++) box(world, silver, i * 0.211, 0.681, 0, 0.195, 0.012, 1.36);
-    else box(world, task.sector === 'Healthcare' ? white : tan, 0, 0.681, 0, 3.96, 0.012, 1.44);
+    else box(world, task.sector === 'Healthcare' ? panel : tan, 0, 0.681, 0, 3.96, 0.012, 1.44);
     const bridge = ['inspect', 'stage', 'sort', 'desk', 'display'].includes(mode);
     const tool = root(rig);
     let move;
@@ -564,13 +564,6 @@ export function service(scene, task) {
       } else {
         box(load, silver, 0, 0.035, 0, 0.42, 0.035, 0.05, 0.015);
         box(load, black, -0.13, 0.04, 0, 0.16, 0.055, 0.07, 0.02);
-      }
-      if (task.sector === 'Healthcare' && /surg|examin|scope|patient|clinic|light/.test(title)) {
-        const drape = material(0x2f8f8a, 0.05, 0.9);
-        box(world, drape, 0.12, 0.8, 0.36, 1.75, 0.23, 0.5, 0.11);
-        box(world, drape, -0.45, 0.9, 0.36, 0.55, 0.14, 0.46, 0.07);
-        mesh(world, new T.SphereGeometry(0.16, 24, 18), material(0xc9987a, 0.02, 0.8), -0.98, 0.87, 0.36);
-        box(world, white, -0.98, 0.72, 0.36, 0.44, 0.07, 0.44, 0.03);
       }
     }
     const height = {
