@@ -12,13 +12,13 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffset,t,fault,view,capture}){
+export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,onOffset,t,fault,view,capture}){
  const {group}=task,host=useRef(null),model=useRef(null),current=useRef();
  current.current={t,fault,settings,tool,onJog,onOffset,onRelease,onBlock};
   useEffect(() => {
     const element = host.current,
       canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+    const context = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
     if (!context) {
       element.dataset.fallback = 'true';
       return;
@@ -95,6 +95,28 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     composer.addPass(occlusion);
     composer.addPass(new UnrealBloomPass(new T.Vector2(1, 1), 0.32, 0.45, 0.92));
     composer.addPass(new OutputPass());
+    // Ambient occlusion draws the whole scene again, so it is off unless a frame
+    // has time to spare; bloom and resolution are dropped if frames run slowly.
+    occlusion.enabled = false;
+    const bloom = composer.passes[2];
+    let tier = 0, count = 0, since = 0;
+    const tune = now => {
+      if (!since) since = now;
+      if (++count < 45) return;
+      const average = (now - since) / count;
+      count = 0;
+      since = now;
+      if (average < 24 || tier > 1 || document.hidden) return;
+      if (++tier === 1) {
+        renderer.setPixelRatio(1);
+        composer.setPixelRatio(1);
+        composer.renderTarget1.samples = composer.renderTarget2.samples = 0;
+        composer.renderTarget1.dispose();
+        composer.renderTarget2.dispose();
+      } else {
+        bloom.enabled = false;
+      }
+    };
     const pointer = new T.Vector2();
     canvas.addEventListener('pointermove', e => {
       const box = canvas.getBoundingClientRect();
@@ -155,7 +177,7 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
     let start;
     canvas.addEventListener('pointerdown', e => {
       if (!e.isPrimary) return;
-      start = { x: e.clientX, y: e.clientY, t: current.current.t, offset: current.current.settings.offset, dragged: false };
+      start = { x: e.clientX, y: e.clientY, t: clock.current, offset: current.current.settings.offset, dragged: false };
     });
     canvas.addEventListener('pointermove', e => {
       if (!e.isPrimary) return;
@@ -188,7 +210,8 @@ export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffse
       frame = requestAnimationFrame(loop);
       const step = 1 - Math.pow(0.001, Math.min(100, now - last) / 400);
       last = now;
-      const target = current.current.t;
+      const target = clock.current;
+      tune(now);
       shown = still.matches || Math.abs(target - shown) > 0.5 ? target : shown + (target - shown) * step;
       // Ease the view toward whatever was tapped, and back again.
       const goal = focus ? new T.Box3().setFromObject(focus).getCenter(new T.Vector3()) : home0;

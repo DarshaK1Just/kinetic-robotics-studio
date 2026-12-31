@@ -48,3 +48,7 @@ body:has(main.immersive){overflow:hidden}
 .immersive .inspector>*{flex:none}
 @media(max-width:960px){.immersive .toolModes{left:80px}.immersive .sceneTools{left:214px}}
 .immersive .inspector dl.brief{grid-template-columns:minmax(0,1fr)}
+/* Blurring a moving 3D picture costs a full pass every frame, so panels are solid. */
+.immersive *{backdrop-filter:none!important}
+.immersive .inspector,.immersive .tabs,.immersive .toolModes,.immersive .sceneTools button,.immersive .transport{background-color:#17191df2}
+header.top{backdrop-filter:none!important;background-color:#0d0e11}

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -90,9 +90,15 @@ export default function Studio({ groups, profiles, sourcing }) {
     [loaded, setLoaded] = useState(false),
     [flash, setFlash] = useState('');
   const [running, setRunning] = useState(false),
-    [position, seek] = useState(0.47),
+    [position, setPosition] = useState(0.47),
     [fault, setFault] = useState(false),
     [speed, setSpeed] = useState(1);
+  // Current point in the cycle; updated every frame without re-rendering the page.
+  const clock = useRef(position);
+  const seek = (value) => {
+    clock.current = typeof value === 'function' ? value(clock.current) : value;
+    setPosition(clock.current);
+  };
   const [view, setView] = useState('orbit'),
     [capture, setCapture] = useState(0),
     [sourcingScope, setSourcingScope] = useState('Current robot');
@@ -157,12 +163,14 @@ export default function Studio({ groups, profiles, sourcing }) {
     if (!running) return;
     let handle,
       last = 0;
+    const step = (value) => phaseStarts.findLastIndex((start) => value >= start) + (fault && value >= 0.58 ? 100 : 0);
     const tick = (now) => {
       const delta = last ? Math.min(120, now - last) : 0;
-      seek((current) => {
-        const next = current + (delta / 1000 / duration) * speed;
-        return fault ? Math.min(0.58, next) : next % 1;
-      });
+      const previous = clock.current;
+      let next = previous + (delta / 1000 / duration) * speed;
+      next = fault ? Math.min(0.58, next) : next % 1;
+      clock.current = next;
+      if (step(next) !== step(previous)) setPosition(next);
       last = now;
       handle = requestAnimationFrame(tick);
     };
@@ -358,7 +366,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                     </div>
                     <div className="scene">
                       <Twin
-                        task={active} tool={tool} onJog={jog} onRelease={()=>setRunning(true)} onBlock={value=>{setFault(value);if(value&&position>0.58)seek(0.3);setRunning(true);}} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
+                        task={active} clock={clock} tool={tool} onJog={jog} onRelease={()=>setRunning(true)} onBlock={value=>{setFault(value);if(value&&position>0.58)seek(0.3);setRunning(true);}} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
                         t={position}
                         fault={fault}
                         view={view}
