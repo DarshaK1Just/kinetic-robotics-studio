@@ -5,6 +5,13 @@ experiments, editable code, a hardware gallery, and curated simulator resources.
 
 ![Kinetic field guide](docs/field-guide.png)
 
+## Automation Workbench
+
+The Next.js and Three.js [Workbench](workbench/README.md) connects 3,000 application
+concepts with process simulations, suppliers, quotations, site planning, and
+acceptance. Run the Workbench from the `workbench/` directory. The original
+standalone field guide is documented below.
+
 ## Robotics field guide
 
 Open `index.html` directly, or start the loopback server below. The field guide,

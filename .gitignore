@@ -25,3 +25,5 @@ test-results/
 
 # Local browser screenshots and test fixtures
 qa/
+
+/workbench/public/field-guide.html

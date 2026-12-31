@@ -1,0 +1,312 @@
+[
+  {
+    "name": "Universal Robots UR20",
+    "category": "Arm and controls",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "Six-axis cobot with manufacturer payload curves and integration documentation.",
+    "verify": "Quote effective payload with the tool, adapter, cables and part installed. Check the center of gravity and programmed duty.",
+    "url": "https://www.universal-robots.com/manuals/EN/TechSheets/UR20_techsheet_pdf_online/UR20_techsheet_en.pdf"
+  },
+  {
+    "name": "FANUC CRX series",
+    "category": "Arm and controls",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "Collaborative arm family with several reach and payload configurations.",
+    "verify": "Request the proposed controller, supported fieldbus and service response for your plant. Demonstrate the cycle with the proposed tool.",
+    "url": "https://www.fanuc.co.jp/en/product/robot/f_r_collabo.html"
+  },
+  {
+    "name": "KUKA KR CYBERTECH",
+    "category": "Arm and controls",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "Industrial robot family for handling and process applications.",
+    "verify": "Verify reach and load at the farthest process point. Ask for dress-pack drawings and dependencies on external axes.",
+    "url": "https://www.kuka.com/en-us/products/robotics-systems/industrial-robots/kr-cybertech/"
+  },
+  {
+    "name": "Epson GX4",
+    "category": "Arm and controls",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "SCARA option for short-stroke assembly and handling.",
+    "verify": "Prove insertion and clearance with the actual stack height and end-effector inertia.",
+    "url": "https://epson.com/For-Work/Robots/SCARA/GX4-SCARA-Robot---350mm/p/RGX4-A351SSTSD"
+  },
+  {
+    "name": "Customizable Festo handling systems",
+    "category": "Gantry and motion",
+    "robots": [
+      "Gantry"
+    ],
+    "offer": "Standard and custom Cartesian handling systems with integrated drive options.",
+    "verify": "Quote stroke, carriage loads, cable routing and maintenance access. Ask about deflection over the longest span.",
+    "url": "https://www.festo.com/us/en/e/solutions/collaborative-engineering/handling-systems-id_4462"
+  },
+  {
+    "name": "Bosch Rexroth Smart Function Kit",
+    "category": "Gantry and motion",
+    "robots": [
+      "Gantry"
+    ],
+    "offer": "Mechatronic packages for positioning and handling.",
+    "verify": "Request a mechanical sizing report and confirm fieldbus, guarding and horizontal or vertical axis braking assumptions.",
+    "url": "https://www.boschrexroth.com/en/ca/blog/smart-mechatronics-make-it-simple/"
+  },
+  {
+    "name": "OnRobot RG2",
+    "category": "End effectors",
+    "robots": [
+      "Arm",
+      "Gantry"
+    ],
+    "offer": "Adjustable two-finger gripper with grip feedback.",
+    "verify": "Provide minimum and maximum dimensions, surface and fragility to the integrator. Request jaw drawings and retention-test results.",
+    "url": "https://onrobot.com/en/products/rg2-finger-gripper"
+  },
+  {
+    "name": "Robotiq adaptive grippers",
+    "category": "End effectors",
+    "robots": [
+      "Arm",
+      "Humanoid"
+    ],
+    "offer": "Adaptive gripping products and supported wrist integration kits.",
+    "verify": "Confirm the exact flange, supply voltage, control interface and approved tool weight. Run a part-retention test across variants.",
+    "url": "https://robotiq.com/products/adaptive-grippers"
+  },
+  {
+    "name": "Schmalz FXP",
+    "category": "End effectors",
+    "robots": [
+      "Arm",
+      "Gantry"
+    ],
+    "offer": "Area vacuum gripper for compatible surfaces.",
+    "verify": "Send porous, dusty or wrinkled samples. Verify vacuum recovery, compressed-air usage and hold behavior on power loss.",
+    "url": "https://media.schmalz.com/MAM_Library/Dokumente/Datenblatt_Produktfamilie/0_/052/05270/883ad71786fe_Datasheet_Area%20Gripping%20Systems%20FXP_en-EN.pdf"
+  },
+  {
+    "name": "ATI Axia force/torque",
+    "category": "Force sensing",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "Multi-axis wrist load sensing with model-specific integration documentation.",
+    "verify": "Validate the range at the configured tool-center point and prove overload margin under expected accelerations.",
+    "url": "https://www.ati-ia.com/app_content/Documents/9610-05-FANUC-Ready%20Axia130.pdf"
+  },
+  {
+    "name": "Cognex In-Sight 2800",
+    "category": "Machine vision",
+    "robots": [
+      "Arm",
+      "Gantry"
+    ],
+    "offer": "Image-based inspection system for applications such as presence and quality checks.",
+    "verify": "Submit a labeled set of production images, including acceptable variation and known defects. Agree false-reject and escape thresholds.",
+    "url": "https://docs.cognex.com/is-usp_2520/EN/IS2800_Reference_Manual.pdf"
+  },
+  {
+    "name": "Zivid 2 Plus",
+    "category": "Machine vision",
+    "robots": [
+      "Arm",
+      "Gantry"
+    ],
+    "offer": "Industrial 3D camera family for robot guidance.",
+    "verify": "Test real cycle lighting, black or glossy objects, motion blur, working distance and calibration drift after servicing.",
+    "url": "https://www.zivid.com/zivid-2-plus"
+  },
+  {
+    "name": "SICK microScan3",
+    "category": "Protective sensing",
+    "robots": [
+      "Mobile robot",
+      "Arm",
+      "Gantry"
+    ],
+    "offer": "Safety laser scanner family with protective fields and model-specific interfaces.",
+    "verify": "Have the integrator validate protective-field geometry, system response time and stopping distance for the proposed cell or vehicle.",
+    "url": "https://www.sick.com/media/familyoverview/7/57/657/familyOverview_microScan3_g295657_en.pdf"
+  },
+  {
+    "name": "MiR250",
+    "category": "Indoor transport",
+    "robots": [
+      "Mobile robot"
+    ],
+    "offer": "Indoor AMR platform with configurable load-handling equipment.",
+    "verify": "Prove docking and clearance with the top module fitted. Quote chargers, fleet licenses and site integration separately.",
+    "url": "https://mobile-industrial-robots.com/products/robots/mir250/"
+  },
+  {
+    "name": "OTTO 1500",
+    "category": "Indoor transport",
+    "robots": [
+      "Mobile robot"
+    ],
+    "offer": "Heavy-load autonomous material handling platform.",
+    "verify": "Test load geometry, transfer stand alignment, production aisle crossings and charging capacity over a full shift.",
+    "url": "https://ottomotors.com/1500/"
+  },
+  {
+    "name": "Clearpath Husky A300",
+    "category": "Outdoor platforms",
+    "robots": [
+      "Field robot",
+      "Mobile robot"
+    ],
+    "offer": "Uncrewed ground vehicle platform for development and custom payloads.",
+    "verify": "Ask for slope, surface, ingress and thermal limits at the proposed payload and duty cycle. Verify local manual recovery.",
+    "url": "https://clearpathrobotics.com/husky-a300-unmanned-ground-vehicle-robot/"
+  },
+  {
+    "name": "Carbon Robotics LaserWeeder",
+    "category": "Agricultural equipment",
+    "robots": [
+      "Field robot"
+    ],
+    "offer": "Cultivation equipment that uses vision-guided weed treatment.",
+    "verify": "Request representative field results for row geometry, crop stage, weed mix and travel rate. Confirm dealer and seasonal service coverage.",
+    "url": "https://carbonrobotics.com/laserweeder/"
+  },
+  {
+    "name": "Lely Astronaut",
+    "category": "Agricultural equipment",
+    "robots": [
+      "Arm"
+    ],
+    "offer": "Automatic milking equipment and herd workflow tooling.",
+    "verify": "Have the dealer document retrofit layout, animal flow expectations, sanitation consumables and local service availability.",
+    "url": "https://www.lely.com/solutions/milking/astronaut/"
+  },
+  {
+    "name": "ANYbotics ANYmal X",
+    "category": "Legged inspection",
+    "robots": [
+      "Quadruped"
+    ],
+    "offer": "Industrial legged inspection platform offered for certain hazardous environments.",
+    "verify": "Check the exact hazardous-area accreditation and sensor package with the site owner. Test route coverage with realistic obstructions.",
+    "url": "https://www.anybotics.com/robotics/anymal-x/"
+  },
+  {
+    "name": "ANYbotics ANYmal",
+    "category": "Legged inspection",
+    "robots": [
+      "Quadruped"
+    ],
+    "offer": "Mobile inspection platform for repeatable asset checks.",
+    "verify": "Ask for optical and thermal payload options. Define measurement repeatability, checkpoint revisit intervals and dock retries.",
+    "url": "https://www.anybotics.com/robotics/anymal/"
+  },
+  {
+    "name": "Agility Robotics Digit",
+    "category": "Humanoid logistics",
+    "robots": [
+      "Humanoid"
+    ],
+    "offer": "Humanoid platform with announced customer logistics deployments.",
+    "verify": "Request a demonstration using your tote and workstation. Compare availability, intervention rates and supervision demands with fixed transfer equipment.",
+    "url": "https://www.agilityrobotics.com/content/digit-deployed-at-gxo-in-historic-humanoid-raas-agreement"
+  },
+  {
+    "name": "Unitree G1-D",
+    "category": "Humanoid manipulation",
+    "robots": [
+      "Humanoid"
+    ],
+    "offer": "Dual-arm development platform in stationary and mobile configurations.",
+    "verify": "Confirm model-specific SDK support, spare availability and use restrictions. Measure task completion and interventions on your own items.",
+    "url": "https://www.unitree.com/G1-D/"
+  },
+  {
+    "name": "DJI Matrice 350 RTK",
+    "category": "Aerial survey and inspection",
+    "robots": [
+      "Drone"
+    ],
+    "offer": "Enterprise aircraft supporting selected survey payloads.",
+    "verify": "Confirm local authorization, payload and software compatibility, permitted airspace and measured accuracy on independent checkpoints.",
+    "url": "https://enterprise.dji.com/matrice-350-rtk/faq"
+  },
+  {
+    "name": "Skydio X10",
+    "category": "Aerial survey and inspection",
+    "robots": [
+      "Drone"
+    ],
+    "offer": "Aircraft and sensing options for survey and asset-inspection workflows.",
+    "verify": "Quote deliverables at the required standoff and resolution. Check regional availability, approvals and data storage terms.",
+    "url": "https://www.skydio.com/x10/technical-specs"
+  },
+  {
+    "name": "Wingtra survey aircraft",
+    "category": "Aerial survey and inspection",
+    "robots": [
+      "Drone"
+    ],
+    "offer": "Vertical-takeoff mapping aircraft family with official generation comparison.",
+    "verify": "Ask for the currently supplied model, control points, weather envelope, processing licenses and expected ground sampling distance.",
+    "url": "https://wingtra.com/wingtraone-gen-ii-drone/"
+  },
+  {
+    "name": "Blue Robotics BlueROV2",
+    "category": "Subsea inspection",
+    "robots": [
+      "Underwater robot"
+    ],
+    "offer": "Modular tethered vehicle with imaging and accessory options.",
+    "verify": "Quote depth-specific housings, tether handling, communication and spares. Demonstrate inspection visibility and recovery at representative current.",
+    "url": "https://bluerobotics.com/store/rov/bluerov2/"
+  },
+  {
+    "name": "Blueye X3",
+    "category": "Subsea inspection",
+    "robots": [
+      "Underwater robot"
+    ],
+    "offer": "Inspection ROV with identified sensor and payload interfaces.",
+    "verify": "Specify allowable depth, current, turbidity and evidence needs. Check cable economics, field service and delivery of calibrated data.",
+    "url": "https://www.blueyerobotics.com/rov/x3"
+  },
+  {
+    "name": "EksoNR",
+    "category": "Rehabilitation equipment",
+    "robots": [
+      "Assisted device"
+    ],
+    "offer": "Clinician-supervised rehabilitation exoskeleton with model-specific scope.",
+    "verify": "Ask qualified clinical leadership to assess indicated use, facility requirements, training and device servicing. Verify authorized distribution in your jurisdiction.",
+    "url": "https://eksobionics.com/eksonr/"
+  },
+  {
+    "name": "Lifeward ReWalk Personal",
+    "category": "Assistive technology",
+    "robots": [
+      "Assisted device"
+    ],
+    "offer": "Personal exoskeleton with product-specific clinical fitting and training requirements.",
+    "verify": "Confirm the locally authorized model, appropriate professional assessment, user training and long-term servicing arrangements.",
+    "url": "https://golifeward.com/products/rewalkpersonal-exoskeleton/"
+  },
+  {
+    "name": "A3 certified integrator directory",
+    "category": "Integration and service",
+    "robots": [
+      "Arm",
+      "Mobile robot",
+      "Gantry"
+    ],
+    "offer": "Starting point for finding industrial robot integrators.",
+    "verify": "Request a reference in your process and region. Ask who signs off risk assessment, commissioning and service, and who owns the PLC and robot code.",
+    "url": "https://www.automate.org/robotics/robotic-integrator-certification-program/meet-the-a3-certified-robot-integrators"
+  }
+]

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+cp ../index.html public/field-guide.html
+cp PROCUREMENT.md public/procurement.md
+cp CATALOG-EVIDENCE.md public/catalog-evidence.md
