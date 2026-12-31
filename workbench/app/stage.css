@@ -1,0 +1,36 @@
+/* Full-screen live simulation stage */
+.immersive .breadcrumb,.immersive .heading,.immersive .tabs,.immersive .metrics,.immersive .switchCell{margin:0}
+.immersive .metrics,.immersive .switchCell{display:none}
+main.immersive{animation:none;transform:none}
+.immersive .breadcrumb{position:fixed;z-index:62;top:18px;left:24px}
+.immersive .heading{position:fixed;z-index:61;top:44px;left:24px;right:380px;display:block;pointer-events:none}
+.immersive .heading h1{font-size:clamp(20px,2.4vw,34px);margin:0;text-shadow:0 2px 18px #000c}
+.immersive .heading p{margin:4px 0 0;text-shadow:0 1px 8px #000}
+.immersive .heading button{position:fixed;top:16px;right:24px;pointer-events:auto;background:#15171bd9}
+.immersive .tabs{position:fixed;z-index:62;top:118px;left:24px;border:1px solid #ffffff1a;border-radius:10px;background:#15171bcc;backdrop-filter:blur(14px);padding:0 14px;gap:18px;width:auto}
+.immersive .workarea{position:fixed;inset:0;z-index:60;display:block;background:#101215;margin:0}
+.immersive .viewportCard{position:absolute;inset:0;border:0;border-radius:0;margin:0}
+.immersive .scene{position:absolute;inset:0;height:100%;min-height:0;aspect-ratio:auto}
+.immersive .scene .twin{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.immersive .sceneHeader{position:absolute;z-index:2;top:180px;left:24px;right:auto;width:auto;display:flex;gap:8px;background:none;border:0;padding:0}
+.immersive .toolModes{top:auto;bottom:100px;left:24px;right:auto;transform:none}
+.immersive .sceneTools{top:auto;bottom:100px;left:190px;right:auto}
+.immersive .sceneHint{bottom:154px;left:24px;right:auto;gap:12px}
+.immersive .transport{position:absolute;z-index:3;left:24px;right:380px;bottom:22px;border:1px solid #ffffff1a;border-radius:14px;background:#15171bd9;backdrop-filter:blur(14px)}
+.immersive .inspector{position:absolute;z-index:3;top:76px;right:24px;bottom:22px;width:320px;overflow:auto;background:#15171bd9;backdrop-filter:blur(16px);border:1px solid #ffffff1a;border-radius:16px}
+@media(max-width:960px){
+ .immersive .workarea{overflow:auto}
+ .immersive .viewportCard{position:relative;height:100svh}
+ .immersive .heading{right:24px;top:104px}
+ .immersive .heading button{top:12px}
+ .immersive .tabs{top:56px;left:12px;right:12px;overflow-x:auto}
+ .immersive .sceneHeader{top:190px;left:12px}
+ .immersive .transport{left:12px;right:12px}
+ .immersive .toolModes{left:12px}.immersive .sceneTools{left:180px}
+ .immersive .sceneHint{display:none}
+ .immersive .inspector{position:static;width:auto;margin:12px}
+}
+body:has(main.immersive) header.top,body:has(main.immersive) .studioFoot{display:none}
+body:has(main.immersive){overflow:hidden}
+.immersive .workarea{animation:none}
+.immersive .heading button{color:#fff;opacity:1;border:1px solid #ff6b2c;background:#1b1d22}

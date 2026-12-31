@@ -1,0 +1,26 @@
+.india{display:grid;gap:44px;padding:32px 0 60px}
+.india h1{margin:0 0 6px;font-size:clamp(28px,3.6vw,46px)}
+.india h2{margin:0 0 14px}
+.india header p,.india .note{color:#a9adb6;font-size:13px;line-height:1.6}
+.india a{color:#ff8a54;display:inline-flex;gap:3px;align-items:center;font-size:12px;text-decoration:none}
+.india .figures,.india .clusters{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.india .clusters{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.india article,.india .calc,.india .scroll{background:#1b1d22;border:1px solid #ffffff17;border-radius:14px}
+.india article{padding:18px;display:flex;flex-direction:column;gap:8px}
+.india .figures strong{font-size:34px;letter-spacing:-.02em}
+.india article h3,.india article p{margin:0}
+.india article p,.india .figures span{color:#a9adb6;font-size:13px}
+.india article button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:8px;border:1px solid #ffffff14;background:none;color:inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.india article button span{flex:1}
+.india article button:hover{border-color:#ff6b2c;transform:translateX(3px)}
+.india .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.india .bar button{margin:0 0 14px 6px;padding:7px 13px;border-radius:99px;border:1px solid #ffffff24;background:none;color:inherit;cursor:pointer}
+.india .bar button[aria-pressed=true]{border-color:#ff6b2c;color:#ff8a54}
+.india .scroll{overflow-x:auto}
+.india table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.india th,.india td{padding:12px 14px;text-align:left;border-bottom:1px solid #ffffff12}
+.india .calc{display:grid;gap:22px;padding:20px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end}
+.india .calc label{display:grid;gap:8px;font-size:13px}
+.india .calc input{accent-color:#ff6b2c}
+.india .calc select{padding:9px;border-radius:8px;background:#121417;color:inherit;border:1px solid #ffffff24}
+.india .calc strong{display:block;font-size:30px;color:#ff8a54}

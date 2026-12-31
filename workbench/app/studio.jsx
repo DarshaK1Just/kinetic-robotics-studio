@@ -25,6 +25,9 @@ import {rates,sectorSpec} from './specs';
 import {describe} from './models';
 import Catalog from './catalog';
 import './catalog.css';
+import './stage.css';
+import India from './india';
+import './india.css';
 import { modules } from './learning';
 import LearningLab from './policy';
 
@@ -41,7 +44,7 @@ const initial = {
   visitDate: '',
   quotes: [],
 };
-const phases = ['Home','Studio', 'Applications', 'Sourcing', 'Project plan', 'Learning'];
+const phases = ['Home','Studio', 'Applications', 'Sourcing', 'Project plan', 'Learning', 'India'];
 const stageTabs = ['Simulation', 'Parts & integration', 'Controller', 'Acceptance'];
 const fmt = new Intl.NumberFormat('en');
 function saveFile(name, body, type) {
@@ -306,7 +309,7 @@ export default function Studio({ groups, profiles, sourcing }) {
         </button>
       </header>
       <div className="shell">
-        <main key={page}>
+        <main key={page} className={page==='Studio'&&tab==='Simulation'?'immersive':undefined}>
           {flash && (
             <div className="notice" role="status">
               {flash}
@@ -598,6 +601,7 @@ export default function Studio({ groups, profiles, sourcing }) {
               )}
             </>
           )}
+          {page === 'India' && <India cases={cases} open={open}/>}
           {page === 'Sourcing' && (
             <>
               <div className="heading">
