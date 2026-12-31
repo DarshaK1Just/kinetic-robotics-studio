@@ -1,7 +1,7 @@
 // Industrial demonstrators use metres and a normalized, reversible process clock.
 // Each row selects a tool, trajectory, workpiece and fixture for its process.
 import * as T from 'three';
-import { mountArm, mountQuadruped } from './robot-models';
+import { mountArm, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const processes = {
@@ -480,20 +480,8 @@ function carrier(scene, task, recipe, tools) {
   }
   let headHeight;
   if (flying) {
-    box(mobile, C.orange, 0, 0, 0, 0.64, 0.24, 0.4, 0.065);
-    for (const x of [-1, 1])
-      for (const z of [-1, 1]) {
-        if (type === 'Drone') {
-          box(mobile, C.alloy, 0.24 * x, 0.012, 0.24 * z, 0.67, 0.052, 0.07).rotation.y = (-x * z * pi) / 4;
-          cyl(mobile, C.steel, 0.47 * x, 0.08, 0.47 * z, 0.072, 0.146);
-          rotors.push(box(mobile, C.rubber, 0.47 * x, 0.17, 0.47 * z, 0.49, 0.014, 0.052));
-        } else {
-          const thruster = cyl(mobile, C.dark, 0.36 * x, 0, 0.26 * z, 0.112, 0.15);
-          thruster.rotation.z = pi / 2;
-          box(mobile, C.steel, 0.33 * x, 0, 0.28 * z, 0.032, 0.43, 0.036);
-          box(mobile, C.orange, 0, 0.2, 0.28 * z, 0.82, 0.057, 0.064);
-        }
-      }
+    const make = type === 'Drone' ? makeDrone : makeSubmarine;
+    rotors.push(...make(mobile, type === 'Drone' ? { x: 0.47, z: 0.47, y: 0.17 } : { x: 0.4, z: 0.34, y: 0 }));
     headHeight = -0.084;
   } else if (walking) {
     const standInStart = mobile.children.length;
@@ -512,17 +500,7 @@ function carrier(scene, task, recipe, tools) {
     mountQuadruped(scene, mobile, legs.map(({ leg, knee }) => ({ hip: leg, knee })), 0.665, mobile.children.slice(standInStart));
     headHeight = 0.96;
   } else {
-    box(mobile, C.rubber, 0, 0.185, 0, 1.13, 0.246, 0.74, 0.058);
-    box(mobile, C.orange, 0, 0.33, 0, 1.16, 0.18, 0.786, 0.052);
-    box(mobile, C.alloy, 0, 0.443, 0, 1.08, 0.07, 0.75, 0.025);
-    for (const x of [-0.34, 0.34])
-      for (const z of [-0.383, 0.383]) {
-        const axle = group(mobile, x, 0.151, z);
-        cyl(axle, C.rubber, 0, 0, 0, 0.151, 0.097).rotation.x = pi / 2;
-        cyl(axle, C.steel, 0, 0, 0, 0.09, 0.103).rotation.x = pi / 2;
-        box(axle, C.dark, 0, 0, 0, 0.04, 0.134, 0.111);
-        wheels.push(axle);
-      }
+    wheels.push(...makeRover(mobile, { length: 1.16, width: 0.786, top: 0.478, radius: 0.151, wx: 0.34, wz: 0.383 }));
     if (recipe.kind === 'wash') {
       for (const z of [-0.205, 0.205]) {
         const brush = group(mobile, 0.51, 0.042, z);

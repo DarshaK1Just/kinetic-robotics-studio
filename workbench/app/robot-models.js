@@ -232,3 +232,99 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
     },
   });
 }
+
+// Vehicles return their wheel or propeller groups so each scene keeps spinning them.
+export function makeRover(parent, { length, width, top, radius, wx, wz }) {
+  const { M, group, box, disc, lathe, add } = kit();
+  const bottom = radius * 0.55, height = top - bottom;
+  box(parent, M.black, length * 0.99, height * 0.42, width * 0.86, 0, bottom + height * 0.21, 0, height * 0.16);
+  box(parent, M.orange, length, height * 0.6, width * 0.82, 0, bottom + height * 0.62, 0, height * 0.24);
+  box(parent, M.black, length * 0.9, 0.028, width * 0.76, 0, top - 0.012, 0, 0.012);
+  for (const end of [-1, 1]) {
+    box(parent, M.visor, 0.024, height * 0.34, width * 0.6, end * (length / 2 - 0.004), bottom + height * 0.55, 0, 0.011);
+    for (const z of [-0.2, 0.2])
+      box(parent, M.glow, 0.012, 0.022, width * 0.15, end * (length / 2 + 0.009), bottom + height * 0.55, z * width, 0.005);
+  }
+  for (const side of [-1, 1]) box(parent, M.glow, length * 0.34, 0.011, 0.008, 0, bottom + height * 0.45, side * width * 0.412, 0.003);
+  // Lidar puck on the front corner, below the deck so loads stay clear.
+  const lidar = group(parent, length / 2 - 0.05, bottom + 0.03, width / 2 - 0.06);
+  disc(lidar, M.black, 0.05, 0.07, 0, 0, 0, 'y');
+  add(lidar, new T.TorusGeometry(0.047, 0.006, 8, 40), M.glow).rotation.x = Math.PI / 2;
+  const wheels = [];
+  for (const x of [-wx, wx])
+    for (const side of [-1, 1]) {
+      const wheel = group(parent, x, radius, side * wz);
+      lathe(wheel, M.rubber, [[radius * 0.62, -0.052], [radius * 0.92, -0.058], [radius, -0.035], [radius, 0.035], [radius * 0.92, 0.058], [radius * 0.62, 0.052]]).rotation.x = Math.PI / 2;
+      disc(wheel, M.steel, radius * 0.64, 0.104, 0, 0, 0);
+      for (let i = 0; i < 5; i++)
+        box(wheel, M.black, radius * 0.42, radius * 0.13, 0.012, Math.cos(i * 1.2566) * radius * 0.3, Math.sin(i * 1.2566) * radius * 0.3, side * 0.054, 0.005).rotation.z = i * 1.2566;
+      disc(wheel, M.orange, radius * 0.17, 0.03, 0, 0, side * 0.055);
+      const arch = add(parent, new T.TorusGeometry(radius * 1.13, 0.022, 10, 40, Math.PI), M.black, x, radius, side * wz * 0.99);
+      arch.scale.z = 2.2;
+      wheels.push(wheel);
+    }
+  return wheels;
+}
+
+// Quadcopter: x and z are the motor offsets, y the propeller height.
+export function makeDrone(parent, { x: span, z: depth, y }) {
+  const { M, add, group, box, ball, disc, lathe, cable } = kit();
+  ball(parent, M.orange, 0.22, 0, 0.035, 0).scale.set(1.5, 0.5, 0.95);
+  ball(parent, M.black, 0.2, 0, -0.035, 0).scale.set(1.45, 0.45, 0.92);
+  box(parent, M.visor, 0.07, 0.07, 0.2, 0.3, 0.015, 0, 0.03);
+  box(parent, M.black, 0.24, 0.05, 0.17, -0.04, 0.14, 0, 0.022);
+  disc(parent, M.steel, 0.038, 0.03, 0.09, 0.15, 0, 'y');
+  const rotors = [];
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const end = [sx * span, y - 0.085, sz * depth];
+      cable(parent, [[sx * 0.16, 0.02, sz * 0.09], [sx * span * 0.6, 0.045, sz * depth * 0.6], end], 0.028);
+      lathe(parent, M.black, [[0, -0.05], [0.05, -0.05], [0.066, -0.02], [0.066, 0.04], [0.04, 0.062], [0, 0.062]], ...end);
+      add(parent, new T.TorusGeometry(0.066, 0.006, 8, 40), sx > 0 ? M.glow : M.steel, ...end).rotation.x = Math.PI / 2;
+      const rotor = group(parent, sx * span, y, sz * depth);
+      disc(rotor, M.steel, 0.022, 0.036, 0, 0, 0, 'y');
+      for (const blade of [-1, 1]) {
+        const vane = ball(rotor, M.black, 0.13, blade * 0.13, 0.006, 0);
+        vane.scale.set(1, 0.035, 0.19);
+        vane.rotation.x = blade * 0.14;
+      }
+      rotors.push(rotor);
+    }
+  return rotors;
+}
+
+// Inspection submersible with four ducted thrusters at (x, y, z).
+export function makeSubmarine(parent, { x: span, z: depth, y }) {
+  const { M, add, group, box, ball, disc, cable } = kit();
+  box(parent, M.orange, 0.78, 0.17, 0.46, 0, 0.14, 0, 0.08);
+  box(parent, M.black, 0.56, 0.2, 0.34, -0.03, -0.03, 0, 0.07);
+  disc(parent, M.steel, 0.1, 0.2, 0.24, -0.03, 0, 'x');
+  ball(parent, M.visor, 0.092, 0.36, -0.03, 0);
+  add(parent, new T.TorusGeometry(0.098, 0.012, 10, 40), M.black, 0.35, -0.03, 0).rotation.y = Math.PI / 2;
+  for (const side of [-1, 1]) {
+    cable(parent, [[-0.46, 0.2, side * 0.25], [-0.5, -0.1, side * 0.25], [-0.34, -0.23, side * 0.25], [0.34, -0.23, side * 0.25], [0.5, -0.1, side * 0.25], [0.46, 0.2, side * 0.25]], 0.028);
+    disc(parent, M.black, 0.055, 0.09, 0.42, 0.13, side * 0.17, 'x');
+    disc(parent, M.glow, 0.04, 0.012, 0.47, 0.13, side * 0.17, 'x');
+    box(parent, M.steel, 0.2, 0.028, 0.028, 0.48, -0.17, side * 0.075, 0.01).rotation.z = -0.3;
+    box(parent, M.black, 0.09, 0.022, 0.022, 0.6, -0.215, side * 0.055, 0.008).rotation.y = side * 0.35;
+  }
+  cable(parent, [[-0.38, 0.2, 0], [-0.62, 0.36, 0.04], [-0.82, 0.62, -0.03], [-0.9, 1.0, 0]], 0.016);
+  const rotors = [];
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const hub = group(parent, sx * span, y, sz * depth);
+      hub.rotation.x = Math.PI / 2;
+      add(hub, new T.TorusGeometry(0.115, 0.028, 16, 48), M.black).rotation.x = Math.PI / 2;
+      add(hub, new T.TorusGeometry(0.115, 0.007, 8, 48), M.glow, 0, 0.03, 0).rotation.x = Math.PI / 2;
+      const rotor = group(hub);
+      disc(rotor, M.steel, 0.03, 0.06, 0, 0, 0, 'y');
+      for (let i = 0; i < 4; i++) {
+        const arm = group(rotor);
+        arm.rotation.y = (i * Math.PI) / 2;
+        box(arm, M.steel, 0.075, 0.008, 0.038, 0.055, 0, 0, 0.003).rotation.x = 0.45;
+      }
+      box(parent, M.black, Math.abs(sx * span) * 0.5, 0.035, 0.035, sx * span * 0.75, y, sz * depth * 0.8, 0.012);
+      rotors.push(rotor);
+    }
+  return rotors;
+}

@@ -1,4 +1,4 @@
-import { mountQuadruped } from './robot-models';
+import { mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -468,30 +468,8 @@ export function field(scene, task) {
       cyl(body, white, 0, 0.706, 0, 0.093, 0.07);
       mount.position.y = 0.046;
     } else {
-      box(body, black, 0, 0, 0, 0.66, 0.204, 0.382, 0.071);
-      box(body, orange, 0, 0.104, 0, 0.56, 0.102, 0.366, 0.047);
-      if (submerged) {
-        for (const z of [-0.35, 0.35]) {
-          box(body, orange, 0, 0.22, z, 1.11, 0.16, 0.14, 0.031);
-          box(body, dark, 0, -0.262, z, 1.11, 0.077, 0.09, 0.022);
-          for (const x of [-0.47, 0.47]) box(body, steel, x, 0, z, 0.065, 0.51, 0.077);
-        }
-      }
-      for (const x of [-0.47, 0.47])
-        for (const z of [-0.396, 0.396]) {
-          const boom = box(body, trim, x * 0.5, 0, z * 0.5, 0.63, 0.069, 0.085);
-          boom.rotation.y = -Math.atan2(z, x);
-          const hub = group(body, x, 0.02, z);
-          if (submerged) hub.rotation.z = PI / 2;
-          cyl(hub, orange, 0, 0.036, 0, 0.087, 0.102);
-          cyl(hub, black, 0, 0.111, 0, 0.042, 0.057);
-          const prop = group(hub, 0, 0.127, 0);
-          rotors.push(prop);
-          for (const angle of [0, PI / 2])
-            box(prop, dark, 0, 0, 0, submerged ? 0.216 : 0.539, 0.018, 0.041, 0.006).rotation.y = angle;
-          if (submerged)
-            mesh(hub, black, new T.TorusGeometry(0.142, 0.025, 8, 28), 0, 0.113, 0).rotation.x = PI / 2;
-        }
+      const make = submerged ? makeSubmarine : makeDrone;
+      rotors.push(...make(body, submerged ? { x: 0.47, z: 0.396, y: 0 } : { x: 0.47, z: 0.396, y: 0.147 }));
       mount.position.y = -0.147;
     }
   } else if (walking) {
@@ -516,28 +494,10 @@ export function field(scene, task) {
     const wide = transport ? 0.493 : 0.34;
     const radius = transport ? 0.208 : 0.148;
     const length = transport ? 1.34 : 1.026;
-    box(body, dark, 0, radius + 0.085, 0, length, 0.245, wide * 1.82, 0.054);
-    box(body, orange, 0, radius + 0.221, 0, length + 0.03, 0.146, wide * 1.95, 0.046);
-    for (const x of [-length * 0.33, length * 0.33])
-      for (const z of [-wide, wide]) {
-        const wheel = group(body, x, radius, z);
-        wheels.push({ wheel, radius });
-        cyl(wheel, black, 0, 0, 0, radius, 0.122, 'z', 32);
-        cyl(wheel, steel, 0, 0, 0, radius * 0.67, 0.139, 'z');
-        cyl(wheel, trim, 0, 0, 0, radius * 0.428, 0.151, 'z');
-        for (let j = 0; j < 5; j++)
-          cyl(
-            wheel,
-            steel,
-            radius * 0.32 * Math.cos(j * 1.257),
-            radius * 0.32 * Math.sin(j * 1.257),
-            0,
-            0.01,
-            0.156,
-            'z',
-            6,
-          );
-      }
+    wheels.push(
+      ...makeRover(body, { length: length + 0.03, width: wide * 1.95, top: radius + 0.294, radius, wx: length * 0.33, wz: wide })
+        .map((wheel) => ({ wheel, radius })),
+    );
     if (transport) {
       if (site === 'mine') {
         turnBed = group(body, -0.666, 0.56, 0);

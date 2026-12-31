@@ -1,3 +1,4 @@
+import { makeRover } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -139,36 +140,10 @@ export function warehouse(scene) {
   box(world, ink, 2.72, 1.88, 0, 0.27, 0.18, 0.24);
   box(world, signal, 2.72, 1.785, 0, 0.19, 0.012, 0.055);
   batch(world);
-  box(robot, tire, 0, 0.19, 0, 1.37, 0.226, 0.956, 0.076);
-  box(robot, orange, 0, 0.344, 0, 1.42, 0.253, 0.993, 0.084);
-  box(robot, frame, 0, 0.472, 0, 1.38, 0.073, 0.94, 0.025);
-  box(robot, ink, 0.708, 0.31, 0, 0.024, 0.112, 0.64, 0.012);
-  box(robot, ink, 0.721, 0.31, 0, 0.026, 0.07, 0.14, 0.009);
-  for (const side of [-1, 1]) {
-    box(robot, signal, 0.725, 0.31, side * 0.208, 0.013, 0.028, 0.143, 0.006);
-    box(robot, ink, 0, 0.333, side * 0.496, 0.36, 0.115, 0.015, 0.007);
-    for (let j = 0; j < 7; j++) box(robot, frame, (j - 3) * 0.037, 0.332, side * 0.506, 0.013, 0.069, 0.005);
-    box(robot, paper, -0.41, 0.346, side * 0.496, 0.195, 0.067, 0.007);
-    box(robot, ink, -0.4, 0.346, side * 0.5, 0.118, 0.017, 0.004);
-  }
   conveyor(robot, 0, 14);
   batch(robot);
   const wheelRadius = 0.138;
-  const wheels = [];
-  for (const x of [-0.427, 0.427])
-    for (const side of [-1, 1]) {
-      const wheel = new T.Group();
-      wheel.position.set(x, wheelRadius, side * 0.44);
-      robot.add(wheel);
-      roller(wheel, tire, 0, 0, 0, wheelRadius, 0.135);
-      roller(wheel, steel, 0, 0, side * 0.072, 0.081, 0.014);
-      roller(wheel, ink, 0, 0, side * 0.081, 0.048, 0.012);
-      for (let j = 0; j < 5; j++) {
-        const a = j * Math.PI * 0.4;
-        roller(wheel, frame, 0.063 * Math.cos(a), 0.063 * Math.sin(a), side * 0.081, 0.008, 0.01);
-      }
-      wheels.push(wheel);
-    }
+  const wheels = makeRover(robot, { length: 1.42, width: 0.993, top: 0.508, radius: wheelRadius, wx: 0.427, wz: 0.44 });
   const load = new T.Group();
   scene.add(load);
   carton(load, 0, deck, 0, 0.925, 0.645, 0.697, kraft, true);

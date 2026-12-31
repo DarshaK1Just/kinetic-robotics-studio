@@ -1,4 +1,4 @@
-import { mountHumanoid, mountQuadruped } from './robot-models';
+import { mountHumanoid, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -320,28 +320,7 @@ export function service(scene, task) {
     const radius = clean ? 0.088 : rough ? 0.208 : 0.147;
     const deck = radius * 2 + 0.1,
       width = chair ? 0.79 : 0.735;
-    for (const x of [-0.312, 0.312])
-      for (const s of [-1, 1]) {
-        const w = root(rig, x, radius, s * (width / 2 - 0.019));
-        wheels.push(w);
-        axle(w, rubber, 0, 0, 0, radius, 0.115);
-        axle(w, silver, 0, 0, s * 0.059, radius * 0.69, 0.012);
-        axle(w, black, 0, 0, s * 0.068, radius * 0.32, 0.011);
-        for (let i = 0; i < 4; i++)
-          axle(
-            w,
-            panel,
-            0.47 * radius * Math.cos((i * PI) / 2),
-            0.47 * radius * Math.sin((i * PI) / 2),
-            s * 0.07,
-            0.011,
-            0.018,
-          );
-      }
-    box(rig, black, 0, radius + 0.078, 0, 1.02, 0.192, width - 0.065, 0.056);
-    box(rig, white, 0, deck - 0.06, 0, 1.08, 0.15, width, 0.055);
-    box(rig, accent, 0, deck - 0.077, width * 0.5, 0.84, 0.04, 0.014);
-    box(rig, signal, 0.538, deck - 0.045, 0, 0.012, 0.036, 0.295);
+    wheels.push(...makeRover(rig, { length: 1.08, width, top: deck + 0.015, radius, wx: 0.312, wz: width / 2 - 0.019 }));
     const top = root(rig, 0, deck + 0.018, 0);
     let sensor;
     if (mode === 'carry' || mode === 'serve') {
@@ -404,31 +383,15 @@ export function service(scene, task) {
     };
   } else if (mode === 'fly' || mode === 'dive') {
     const rotors = [];
-    box(rig, water ? accent : white, 0, 0, 0, 0.59, 0.236, 0.436, 0.065);
-    box(rig, black, 0, 0.13, 0, 0.37, 0.071, 0.32, 0.028);
     const payloadHead = camera(rig, 0, -0.154, 0.141, 1.03);
-    for (const x of [-0.531, 0.531])
-      for (const z of [-0.471, 0.471]) {
-        box(rig, panel, x * 0.5, 0, z * 0.5, 0.73, 0.07, 0.086, 0.014).rotation.y = -Math.atan2(z, x);
-        const hub = root(rig, x, 0, z);
-        if (water) hub.rotation.x = PI / 2;
-        cyl(hub, black, 0, 0.025, 0, 0.082, 0.126);
-        cyl(hub, accent, 0, 0.091, 0, 0.061, 0.045);
-        const rotor = root(hub, 0, 0.127, 0);
-        rotors.push(rotor);
-        for (const s of [-1, 1])
-          box(rotor, water ? white : panel, 0.127 * s, 0, 0, 0.262, 0.018, 0.042, 0.008).rotation.z =
-            0.043 * s;
-        if (water)
-          mesh(hub, new T.TorusGeometry(0.28, 0.021, 10, 28), silver, 0, 0.12, 0).rotation.x = PI / 2;
-      }
+    const make = water ? makeSubmarine : makeDrone;
+    rotors.push(...make(rig, water ? { x: 0.53, z: 0.42, y: 0 } : { x: 0.53, z: 0.47, y: 0.127 }));
     if (water) {
       for (const x of [-2.04, 0, 2.04]) {
         cyl(world, silver, x, 1.26, -1.48, 0.23, 2.52);
         for (const y of [0.37, 2.22]) cyl(world, black, x, y, -1.48, 0.253, 0.11);
       }
       box(world, panel, 0, 2.52, -1.48, 5.1, 0.179, 0.79);
-      for (const s of [-1, 1]) box(rig, silver, 0, 0.273, s * 0.33, 1.15, 0.053, 0.043);
     } else {
       for (const s of [-1, 1]) {
         box(rig, black, 0, -0.161, 0.221 * s, 0.035, 0.328, 0.034);
