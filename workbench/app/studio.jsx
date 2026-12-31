@@ -170,7 +170,7 @@ export default function Studio({ groups, profiles, sourcing }) {
     return () => cancelAnimationFrame(handle);
   }, [running, fault, duration, speed]);
   useEffect(() => {
-    if (hold || position >= 1) setRunning(false);
+    if (hold) setRunning(false);
   }, [hold, position]);
   useEffect(() => {
     if (page !== 'Studio' || tab !== 'Simulation') setRunning(false);
@@ -358,7 +358,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                     </div>
                     <div className="scene">
                       <Twin
-                        task={active} tool={tool} onJog={jog} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
+                        task={active} tool={tool} onJog={jog} onRelease={()=>setRunning(true)} onBlock={value=>{setFault(value);if(value&&position>0.58)seek(0.3);setRunning(true);}} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
                         t={position}
                         fault={fault}
                         view={view}
@@ -381,46 +381,17 @@ export default function Studio({ groups, profiles, sourcing }) {
                         </button>
                       </div>
                       <div className="sceneHint">
-                        <span>{stages[stage]}</span>{tool==='Orbit'?'Drag to orbit':'Drag horizontally to move · vertically to adjust'}
+                        <span>{stages[stage]}</span>{tool==='Orbit'?'Drag to orbit · scroll to zoom':'Tap a part to inspect · tap the floor to block · drag to move'}
                       </div>
                     </div>
                     <div className="transport">
                       <button
                         className="play"
                         aria-label={running ? 'Pause simulation' : 'Run simulation'}
-                        disabled={hold}
-                        onClick={() => {
-                          if (position >= 1) seek(0);
-                          setRunning(!running);
-                        }}
+                        onClick={() => setRunning(!running)}
                       >
                         {running ? <Pause size={17} /> : <Play size={17} />}
                       </button>
-                      <button
-                        className="transportIcon"
-                        title="Restart"
-                        aria-label="Restart"
-                        onClick={() => {
-                          seek(0);
-                          setRunning(false);
-                        }}
-                      >
-                        <RotateCcw size={16} />
-                      </button>
-                      <input
-                        aria-label="Simulation timeline"
-                        type="range"
-                        value={position * 1000}
-                        min="0"
-                        max="1000"
-                        onChange={(e) => {
-                          setRunning(false);
-                          seek(Math.min(Number(e.target.value) / 1000, fault ? 0.58 : 1));
-                        }}
-                      />
-                      <span>
-                        {(position * duration).toFixed(1)} / {duration} s
-                      </span>
                     </div>
                   </section>
                   <aside className="inspector">
@@ -448,6 +419,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                           checked={fault}
                           onChange={(e) => {
                             setFault(e.target.checked);
+                            setRunning(true);
                             if (e.target.checked && position > 0.58) seek(0.58);
                           }}
                         />{' '}
@@ -467,8 +439,8 @@ export default function Studio({ groups, profiles, sourcing }) {
                           key={s}
                           aria-current={stage === i ? 'step' : undefined}
                           onClick={() => {
-                            setRunning(false);
                             seek(Math.min(phaseStarts[i] + 0.01, fault ? 0.58 : 1));
+                            setRunning(true);
                           }}
                         >
                           <span>{i + 1}</span>
@@ -477,6 +449,13 @@ export default function Studio({ groups, profiles, sourcing }) {
                         </button>
                       ))}
                     </div>
+                    <dl className="brief">
+                      <h3>This use case</h3>
+                      {[['How it works', active.workflow], ['Senses with', active.sensor], ['Stops when', active.stop], ['Judged by', active.metric]].map(
+                        ([name, text]) => text && (<div key={name}><dt>{name}</dt><dd>{text}</dd></div>),
+                      )}
+                      <div><dt>Equipment</dt><dd><ul>{parts.map((part) => <li key={part}>{part}</li>)}</ul></dd></div>
+                    </dl>
                     <div className={hold ? 'hold info' : 'info'}>
                       {hold ? <TriangleAlert size={16} /> : <CircleHelp size={16} />}
                       <p>

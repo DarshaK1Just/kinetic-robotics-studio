@@ -69,8 +69,9 @@ function kit() {
 }
 
 // Joints are registered by name with the local axis they turn about.
-function mount(scene, parent, { position, hide = [], build, posed }) {
+function mount(scene, parent, { position, hide = [], label, build, posed }) {
   const holder = new T.Group();
+  holder.userData = { label, robot: true };
   holder.position.set(...position);
   parent.add(holder);
   const joints = new Map();
@@ -92,6 +93,7 @@ export function mountArm(scene, parent, base, hide) {
   mount(scene, parent, {
     position: base,
     hide,
+    label: 'Six-axis industrial arm',
     build: (root, { M, group, box, lathe, disc, actuator, cable, limb, add }, joint) => {
       lathe(root, M.black, [[0, 0], [0.5, 0], [0.5, 0.07], [0.46, 0.1], [0, 0.1]]);
       for (let i = 0; i < 8; i++) disc(root, M.steel, 0.028, 0.03, Math.cos((i * Math.PI) / 4) * 0.43, 0.112, Math.sin((i * Math.PI) / 4) * 0.43, 'y');
@@ -136,6 +138,7 @@ export function mountQuadruped(scene, rig, legs, hipHeight, hide) {
   mount(scene, rig, {
     position: [0, hipHeight, 0],
     hide,
+    label: 'Four-legged inspection robot',
     build: (root, { M, group, box, ball, disc, actuator, limb }, joint) => {
       box(root, M.orange, 0.86, 0.2, 0.34, 0, 0.04, 0, 0.09);
       box(root, M.black, 0.62, 0.1, 0.36, -0.02, -0.04, 0, 0.04);
@@ -174,6 +177,7 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
   mount(scene, rig, {
     position: [0, floor, 0],
     hide,
+    label: 'Humanoid robot',
     build: (root, { M, add, group, box, ball, lathe, disc, actuator, cable, limb }, joint) => {
       for (const s of [-1, 1]) {
         const x = s * 0.16;
@@ -237,6 +241,7 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
 export function makeRover(parent, { length, width, top, radius, wx, wz }) {
   const { M, group, box, disc, lathe, add } = kit();
   const bottom = radius * 0.55, height = top - bottom;
+  parent.userData = { ...parent.userData, label: 'Autonomous mobile robot', robot: true };
   box(parent, M.black, length * 0.99, height * 0.42, width * 0.86, 0, bottom + height * 0.21, 0, height * 0.16);
   box(parent, M.orange, length, height * 0.6, width * 0.82, 0, bottom + height * 0.62, 0, height * 0.24);
   box(parent, M.black, length * 0.9, 0.028, width * 0.76, 0, top - 0.012, 0, 0.012);
@@ -269,6 +274,7 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
 // Quadcopter: x and z are the motor offsets, y the propeller height.
 export function makeDrone(parent, { x: span, z: depth, y }) {
   const { M, add, group, box, ball, disc, lathe, cable } = kit();
+  parent.userData = { ...parent.userData, label: 'Inspection drone', robot: true };
   ball(parent, M.orange, 0.22, 0, 0.035, 0).scale.set(1.5, 0.5, 0.95);
   ball(parent, M.black, 0.2, 0, -0.035, 0).scale.set(1.45, 0.45, 0.92);
   box(parent, M.visor, 0.07, 0.07, 0.2, 0.3, 0.015, 0, 0.03);
@@ -296,6 +302,7 @@ export function makeDrone(parent, { x: span, z: depth, y }) {
 // Inspection submersible with four ducted thrusters at (x, y, z).
 export function makeSubmarine(parent, { x: span, z: depth, y }) {
   const { M, add, group, box, ball, disc, cable } = kit();
+  parent.userData = { ...parent.userData, label: 'Underwater inspection robot', robot: true };
   box(parent, M.orange, 0.78, 0.17, 0.46, 0, 0.14, 0, 0.08);
   box(parent, M.black, 0.56, 0.2, 0.34, -0.03, -0.03, 0, 0.07);
   disc(parent, M.steel, 0.1, 0.2, 0.24, -0.03, 0, 'x');

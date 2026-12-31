@@ -10,9 +10,9 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,capture}){
+export default function Twin({task,tool,onJog,onRelease,onBlock,settings,onOffset,t,fault,view,capture}){
  const {group}=task,host=useRef(null),model=useRef(null),current=useRef();
- current.current={t,fault,settings,tool,onJog,onOffset};
+ current.current={t,fault,settings,tool,onJog,onOffset,onRelease,onBlock};
   useEffect(() => {
     const element = host.current,
       canvas = document.createElement('canvas');
@@ -89,20 +89,80 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
       pointer.set((e.clientX - box.left) / box.width - 0.5, (e.clientY - box.top) / box.height - 0.5);
     });
     canvas.addEventListener('pointerleave', () => pointer.set(0, 0));
+    // Touch and hover: parts name themselves, robots and props can be inspected
+    // up close, and a tap on the floor drops a barrier that stops the robot.
+    const ray = new T.Raycaster(), cursor = new T.Vector2();
+    const tip = document.createElement('div');
+    tip.className = 'partTip';
+    element.append(tip);
+    const outline = new T.Box3Helper(new T.Box3(), 0xff7a2a);
+    outline.visible = false;
+    scene.add(outline);
+    const cone = new T.Group();
+    const skin = new T.MeshStandardMaterial({ color: 0xff5a14, emissive: 0x552000, roughness: 0.5 });
+    const body = new T.Mesh(new T.CylinderGeometry(0.03, 0.17, 0.52, 28), skin);
+    body.position.y = 0.28;
+    const foot = new T.Mesh(new T.BoxGeometry(0.4, 0.05, 0.4), skin);
+    foot.position.y = 0.025;
+    body.castShadow = true;
+    cone.add(body, foot);
+    cone.visible = false;
+    scene.add(cone);
+    const home0 = controls.target.clone();
+    let hovered = null, focus = null, drop = 0;
+    const pick = e => {
+      const box = canvas.getBoundingClientRect();
+      cursor.set(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
+      ray.setFromCamera(cursor, camera);
+      const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && h.object.visible);
+      let node = hit?.object;
+      while (node && !node.userData.label) node = node.parent;
+      return { hit, node, box };
+    };
+    const hover = e => {
+      const { node, box } = pick(e);
+      hovered = node ?? null;
+      tip.classList.toggle('on', Boolean(node));
+      if (!node) return;
+      tip.textContent = node.userData.label + (focus === node ? ' · tap to zoom out' : ' · tap to look closer');
+      tip.style.left = Math.min(box.width - 260, e.clientX - box.left + 16) + 'px';
+      tip.style.top = e.clientY - box.top + 16 + 'px';
+    };
+    const tap = e => {
+      const { hit, node } = pick(e);
+      if (node) { focus = focus === node ? null : node; return; }
+      if (focus) { focus = null; return; }
+      if (!hit || hit.point.y > 0.15) return;
+      const blocked = !current.current.fault;
+      cone.position.set(hit.point.x, 0, hit.point.z);
+      cone.visible = blocked;
+      drop = performance.now();
+      current.current.onBlock(blocked);
+    };
     let start;
-    canvas.addEventListener('pointerdown',e=>{
-      if(current.current.tool!=='Jog'||!e.isPrimary)return;
-      start={x:e.clientX,y:e.clientY,t:current.current.t,offset:current.current.settings.offset};
-      canvas.setPointerCapture(e.pointerId);
-      current.current.onJog(start.t);
+    canvas.addEventListener('pointerdown', e => {
+      if (!e.isPrimary) return;
+      start = { x: e.clientX, y: e.clientY, t: current.current.t, offset: current.current.settings.offset, dragged: false };
     });
-    canvas.addEventListener('pointermove',e=>{
-      if(!start||!e.isPrimary)return;
-      current.current.onJog(start.t+(e.clientX-start.x)/canvas.clientWidth);
-      const limit=(start.y-e.clientY)/canvas.clientHeight;
-      current.current.onOffset(Math.max(-.4,Math.min(.4,start.offset+limit)));
+    canvas.addEventListener('pointermove', e => {
+      if (!e.isPrimary) return;
+      if (!start) return hover(e);
+      if (!start.dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 7) return;
+      if (!start.dragged) { start.dragged = true; canvas.setPointerCapture(e.pointerId); tip.classList.remove('on'); }
+      if (current.current.tool !== 'Jog') return;
+      current.current.onJog(start.t + (e.clientX - start.x) / canvas.clientWidth);
+      const limit = (start.y - e.clientY) / canvas.clientHeight;
+      current.current.onOffset(Math.max(-0.4, Math.min(0.4, start.offset + limit)));
     });
-    canvas.addEventListener('lostpointercapture',()=>{start=null;});
+    const release = e => {
+      if (!start) return;
+      if (!start.dragged && e.type === 'pointerup') tap(e);
+      else if (start.dragged && current.current.tool === 'Jog') current.current.onRelease();
+      start = null;
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+    canvas.addEventListener('pointerleave', () => { hovered = null; tip.classList.remove('on'); });
     let shown = current.current.t, frame, last = 0, opened = 0;
     const lean = new T.Vector2();
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,7 +177,21 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
       last = now;
       const target = current.current.t;
       shown = still.matches || Math.abs(target - shown) > 0.5 ? target : shown + (target - shown) * step;
+      // Ease the view toward whatever was tapped, and back again.
+      const goal = focus ? new T.Box3().setFromObject(focus).getCenter(new T.Vector3()) : home0;
+      controls.target.lerp(goal, step * 0.35);
+      const reach = camera.position.distanceTo(controls.target);
+      if (focus && reach > 4.2) camera.position.lerp(controls.target, step * 0.05);
+      else if (!focus && reach < 7.2 && controls.target.distanceTo(home0) > 0.03)
+        camera.position.sub(controls.target).multiplyScalar(1 + step * 0.05).add(controls.target);
       controls.update();
+      const target3 = hovered ?? focus;
+      outline.visible = Boolean(target3);
+      if (target3) outline.box.setFromObject(target3);
+      cone.visible = cone.visible && current.current.fault;
+      cone.position.y = Math.max(0, 1 - (now - drop) / 350) * 1.2;
+      // A short dip in opacity hides the point where the loop starts again.
+      canvas.style.opacity = String(Math.max(0.12, Math.min(1, shown / 0.03, (1 - shown) / 0.03)));
       opened ||= now;
       // The camera glides in from a wider, higher viewpoint when a cell opens.
       const arrive = still.matches ? 0 : Math.pow(1 - Math.min(1, (now - opened) / 1800), 3);
@@ -211,6 +285,7 @@ export default function Twin({task,tool,onJog,settings,onOffset,t,fault,view,cap
     return () => {
       cancelAnimationFrame(frame);
       composer.passes.forEach(pass => pass.dispose?.());
+      tip.remove();
       composer.dispose();
       resize.disconnect();
       cancelAnimationFrame(cameraFrame);

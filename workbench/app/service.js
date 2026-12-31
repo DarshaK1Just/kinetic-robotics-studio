@@ -492,7 +492,10 @@ export function service(scene, task) {
         cyl(world, black, x, 0.039, z, 0.099, 0.076);
       }
     box(world, panel, 0, 0.592, 0, 4.063, 0.176, 1.521, 0.026);
-    for (let i = -9; i <= 9; i++) box(world, silver, i * 0.211, 0.681, 0, 0.195, 0.012, 1.36);
+    // Only material handling gets a slatted conveyor; other work has a flat top.
+    if (['pick', 'sort', 'dose'].includes(mode))
+      for (let i = -9; i <= 9; i++) box(world, silver, i * 0.211, 0.681, 0, 0.195, 0.012, 1.36);
+    else box(world, task.sector === 'Healthcare' ? white : tan, 0, 0.681, 0, 3.96, 0.012, 1.44);
     const bridge = ['inspect', 'stage', 'sort', 'desk', 'display'].includes(mode);
     const tool = root(rig);
     let move;
@@ -543,6 +546,33 @@ export function service(scene, task) {
       };
     }
     const load = cargo(world, mode === 'dose' ? 'bottle' : payload);
+    if (['Healthcare', 'Accessibility', 'Education'].includes(task.sector) && !['pick', 'sort', 'dose'].includes(mode)) {
+      // Show the thing this task actually works on, never a shipping carton.
+      load.clear();
+      if (/phone|speech|communication|switch|display|word/.test(title)) {
+        box(load, black, 0, 0.025, 0, 0.19, 0.04, 0.36, 0.02);
+        box(load, material(0x2a7bd0, 0.3, 0.2), 0, 0.048, 0, 0.16, 0.008, 0.3);
+      } else if (/book|page|draft|board|keyboard|read/.test(title)) {
+        for (const x of [-0.13, 0.13]) box(load, white, x, 0.03, 0, 0.25, 0.035, 0.34, 0.006).rotation.z = x * 0.5;
+        box(load, accent, 0, 0.012, 0, 0.53, 0.02, 0.37);
+      } else if (/cup|drink|feed|spoon|meal/.test(title)) {
+        cyl(load, white, 0, 0.11, 0, 0.09, 0.22);
+        cyl(load, accent, 0, 0.11, 0, 0.093, 0.05);
+      } else if (/handle|grip|drawer|wrist|reach|path|practice/.test(title)) {
+        for (const x of [-0.14, 0.14]) box(load, silver, x, 0.06, 0, 0.035, 0.12, 0.035);
+        box(load, accent, 0, 0.13, 0, 0.36, 0.05, 0.05, 0.02);
+      } else {
+        box(load, silver, 0, 0.035, 0, 0.42, 0.035, 0.05, 0.015);
+        box(load, black, -0.13, 0.04, 0, 0.16, 0.055, 0.07, 0.02);
+      }
+      if (task.sector === 'Healthcare' && /surg|examin|scope|patient|clinic|light/.test(title)) {
+        const drape = material(0x2f8f8a, 0.05, 0.9);
+        box(world, drape, 0.12, 0.8, 0.36, 1.75, 0.23, 0.5, 0.11);
+        box(world, drape, -0.45, 0.9, 0.36, 0.55, 0.14, 0.46, 0.07);
+        mesh(world, new T.SphereGeometry(0.16, 24, 18), material(0xc9987a, 0.02, 0.8), -0.98, 0.87, 0.36);
+        box(world, white, -0.98, 0.72, 0.36, 0.44, 0.07, 0.44, 0.03);
+      }
+    }
     const height = {
       fabric: 0.21,
       bottle: 0.315,

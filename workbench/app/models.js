@@ -1,3 +1,4 @@
+import {dressWorld} from './world';
 import {industrial,industrialSpec} from './industrial';
 import {field,fieldSpec} from './field';
 import {service,serviceSpec} from './service';
@@ -14,6 +15,7 @@ export function describe(task){
 }
 export function buildScene(scene,task){
  const animate=build(scene,task);
+ dressWorld(scene,task);
  // Real robot joints are posed after each step of the underlying motion.
  return (...args)=>{animate(...args);scene.userData.syncs?.forEach(sync=>sync());};
 }

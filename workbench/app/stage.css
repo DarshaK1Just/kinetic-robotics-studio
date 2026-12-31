@@ -34,3 +34,17 @@ body:has(main.immersive) header.top,body:has(main.immersive) .studioFoot{display
 body:has(main.immersive){overflow:hidden}
 .immersive .workarea{animation:none}
 .immersive .heading button{color:#fff;opacity:1;border:1px solid #ff6b2c;background:#1b1d22}
+.immersive .transport{right:auto;display:flex;padding:8px;border-radius:999px}
+.immersive .sceneTools{bottom:30px;left:232px}
+.immersive .toolModes{bottom:30px;left:92px}
+.immersive .sceneHint{bottom:90px}
+.partTip{position:absolute;z-index:4;pointer-events:none;max-width:250px;padding:8px 11px;border-radius:9px;background:#15171bee;border:1px solid #ff6b2c99;font-size:12px;color:#fff;opacity:0;translate:0 6px;transition:opacity .18s,translate .18s}
+.partTip.on{opacity:1;translate:0 0}
+.brief{margin:0;padding:14px 16px;border-top:1px solid #ffffff14;display:grid;gap:11px}
+.brief h3{margin:0;font-size:13px}
+.brief dt{font-size:11px;color:#ff8a54;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.brief dd{margin:0;font-size:12.5px;line-height:1.55;color:#c9ccd2}
+.brief ul{margin:0;padding-left:16px}
+.immersive .inspector>*{flex:none}
+@media(max-width:960px){.immersive .toolModes{left:80px}.immersive .sceneTools{left:214px}}
+.immersive .inspector dl.brief{grid-template-columns:minmax(0,1fr)}
