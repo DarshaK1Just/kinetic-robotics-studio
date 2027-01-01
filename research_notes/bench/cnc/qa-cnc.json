@@ -1,0 +1,24 @@
+{
+ "seconds": 6.0,
+ "tool_diameter_mm": 12.0,
+ "stepover_mm": 7.8,
+ "depth_mm": 6.0,
+ "cutter_margin_inside_pocket_mm": -0.0,
+ "cutter_to_clamp_mm": 40.0,
+ "spindle_and_collet_above_stock_mm": 16.0,
+ "x_travel_mm": [
+  -114,
+  114
+ ],
+ "y_travel_mm": [
+  -59,
+  59
+ ],
+ "feed_shown_mm_s": 346.0,
+ "realistic_feed_mm_s": 45.0,
+ "time_compression": 7.7,
+ "pocket_cells_cut": 13814,
+ "camera_frames_cutter_hidden": 0,
+ "hidden_by": [],
+ "method": "height-field material removal and bounding boxes; cutting forces, deflection, chatter, heat and chip physics not modelled"
+}

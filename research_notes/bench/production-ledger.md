@@ -12,7 +12,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | SCARA | 1 | No |
 | Delta picker | 1 | Yes |
 | Cartesian robot | 1 | No |
-| Gantry / CNC machine | 3 | No |
+| Gantry / CNC machine | 3 | Yes |
 | Mobile robot (AMR) | 4 | Yes: under-ride |
 | Row-travelling frame cleaner | 1 | Yes: solar cleaner |
 | Bed-straddling field machine | 3 | Yes: weeder |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 10 built.
+19 architectures planned, 11 built.
 
 ## Applications
 

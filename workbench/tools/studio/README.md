@@ -19,6 +19,8 @@
 | `surgical.py` | Eighth benchmark: three-arm system, ports, training phantom | Other theatre scenes |
 | `delta.py` | Ninth benchmark: delta picker on a moving belt | Packing scenes |
 | `quadruped.py` | Tenth benchmark: four-legged gait in a pipe plant | Other legged scenes |
+| `stage.py` | Shared base for the later benchmarks | Every new scene |
+| `cnc.py` | Eleventh benchmark: gantry milling with material removal | Machining scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -38,3 +40,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/surgical.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/delta.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/quadruped.py -- stills <dir>   # also motion, qa
+    blender -b -P workbench/tools/studio/cnc.py -- stills <dir>   # also motion, qa
