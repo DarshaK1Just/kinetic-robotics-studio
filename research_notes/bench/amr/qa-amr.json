@@ -1,0 +1,24 @@
+{
+ "seconds": 6.0,
+ "speed_m_s": 1.5,
+ "deceleration_m_s2": 1.0,
+ "reaction_s": 0.1,
+ "protective_field_m": 2.0,
+ "stopping_distance_m": 1.275,
+ "remaining_gap_to_carton_m": 0.648,
+ "side_clearance_to_rack_m": 0.575,
+ "wheel_lowest_point_mm": [
+  0.0,
+  0.18
+ ],
+ "combined_centre_of_mass_m": 0.79,
+ "tipping_deceleration_m_s2": 5.92,
+ "camera_frames_load_blocked": 0,
+ "blocked_by": [],
+ "assumed_masses_kg": {
+  "robot": 145,
+  "frame": 38,
+  "load": 190
+ },
+ "method": "scripted braking, bounding boxes and a static tipping estimate; no physics simulation, scanner model or control software"
+}

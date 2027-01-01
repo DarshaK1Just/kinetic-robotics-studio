@@ -13,7 +13,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Delta picker | 1 | No |
 | Cartesian robot | 1 | No |
 | Gantry / CNC machine | 3 | No |
-| Mobile robot (AMR) | 4 | No |
+| Mobile robot (AMR) | 4 | Yes: under-ride |
 | Row-travelling frame cleaner | 1 | Yes: solar cleaner |
 | Bed-straddling field machine | 3 | Yes: weeder |
 | Harvest and crop platform | 3 | No |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | No |
 | Pharma filling line in isolator | new application | No |
 
-19 architectures planned, 5 built.
+19 architectures planned, 6 built.
 
 ## Applications
 
@@ -66,7 +66,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | substation | Quadruped | REPLACE | Not rebuilt (old) |
 | tending | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | turbine | Inspection drone | REPLACE | Benchmark built; see `drone-report.md` |
-| warehouse | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
+| warehouse | Mobile robot (AMR) | REPLACE | Benchmark built; see `amr-report.md` |
 | waterjet | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
 | bonding | Six-axis industrial arm | MERGE | Waits for its parent scene |
 | care_drink | Assistive wheelchair arm | MERGE | Waits for its parent scene |
@@ -93,6 +93,5 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 
 ## Order of the next batches
 
-1. Warehouse mobile robot: 4 scenes and the base set for logistics.
-2. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit; bridge, power line and roof for the drone.
-3. Pharma, then surgical: highest accuracy burden.
+1. Pharma filling, then surgical: highest accuracy burden, and the last of the representative benchmarks.
+2. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit; bridge, power line and roof for the drone; fulfilment in the warehouse.
