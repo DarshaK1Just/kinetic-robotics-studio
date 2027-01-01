@@ -862,6 +862,9 @@ export default function Studio({ groups, profiles, sourcing }) {
           )}
           <footer className="studioFoot">
             <span>Kinetic Robotics Studio</span>
+            <a href="./films">
+              Robot films <ArrowUpRight size={15} />
+            </a>
             <a href="./field-guide.html">
               Original learning studio <ArrowUpRight size={15} />
             </a>

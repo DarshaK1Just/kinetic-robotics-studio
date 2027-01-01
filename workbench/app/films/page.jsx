@@ -1,0 +1,51 @@
+import './films.css';
+
+export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
+
+const films = [
+  { id: 'amr', title: 'Warehouse robot', task: 'Carries a shelving unit and stops for a fallen carton.', stills: ['aisle', 'robot', 'stopped'],
+    passed: 'Stopping distance, rack clearance, camera view', open: 'Cartons look identical; no safety scanner is simulated.' },
+  { id: 'drone', title: 'Inspection drone', task: 'Photographs the worn edge of a wind turbine blade.', stills: ['wide', 'close', 'drone_camera'],
+    passed: 'Rotor clearance, drone visibility', open: 'Flat ground, spotless airframe; flight is scripted.' },
+  { id: 'rov', title: 'Underwater robot', task: 'Takes a corrosion-protection reading on a subsea pipeline.', stills: ['side', 'contact', 'wide'],
+    passed: 'Arm limits, probe accuracy, clearance', open: 'Rocks look flat; thrust and buoyancy are not simulated.' },
+  { id: 'weeder', title: 'Weeding robot', task: 'Cuts weeds with sliding knives around lettuce.', stills: ['wide', 'macro', 'under'],
+    passed: 'Knife-to-stem distance, wheel contact', open: 'Plants repeat; tool arms pass inside the outer leaves.' },
+  { id: 'solar', title: 'Solar panel cleaner', task: 'Dry-brushes a dusty panel row in the desert.', stills: ['wide', 'medium', 'macro'],
+    passed: 'Wheel contact, brush contact, camera view', open: 'Smooth ground, boxy housings, thin dust.' },
+  { id: 'weld', title: 'Welding robot', task: 'Welds a seam on a box girder.', stills: ['wide', 'medium', 'macro'],
+    passed: 'Torch path, collisions, static supports', open: 'Sparks and surfaces still read as computer graphics.' },
+];
+
+export default function Films() {
+  return (
+    <main className="films">
+      <a href="./">← Kinetic Robotics Studio</a>
+      <h1>Robot films</h1>
+      <p className="lead">
+        Six scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        photorealism check.
+      </p>
+      {films.map((f) => (
+        <section key={f.id}>
+          <h2>{f.title}</h2>
+          <p>{f.task}</p>
+          <video src={`./films-media/${f.id}.mp4`} poster={`./films-media/${f.id}-${f.stills[0]}.jpg`} autoPlay muted loop playsInline controls preload="metadata" />
+          <div className="stills">
+            {f.stills.map((s) => (
+              <a key={s} href={`./films-media/${f.id}-${s}.jpg`}>
+                <img src={`./films-media/${f.id}-${s}.jpg`} alt={`${f.title}, ${s.replace('_', ' ')} view`} loading="lazy" />
+              </a>
+            ))}
+          </div>
+          <dl>
+            <dt>Checked</dt>
+            <dd>{f.passed}</dd>
+            <dt>Not there yet</dt>
+            <dd>{f.open}</dd>
+          </dl>
+        </section>
+      ))}
+    </main>
+  );
+}
