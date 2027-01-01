@@ -22,6 +22,7 @@
 | `stage.py` | Shared base for the later benchmarks | Every new scene |
 | `cnc.py` | Eleventh benchmark: gantry milling with material removal | Machining scenes |
 | `humanoid.py` | Twelfth benchmark: humanoid lifting and placing a tote | Humanoid scenes |
+| `excavator.py` | Thirteenth benchmark: tracked excavator digging and dumping | Earthmoving scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -43,3 +44,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/quadruped.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/cnc.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/humanoid.py -- stills <dir>   # also motion, qa
+    blender -b -P workbench/tools/studio/excavator.py -- stills <dir>   # also motion, qa

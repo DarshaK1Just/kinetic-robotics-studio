@@ -23,11 +23,11 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Inspection drone | 5 | Yes: six-rotor |
 | Quadruped | 3 | Yes |
 | Humanoid | 5 | Yes |
-| Heavy tracked / wheeled machine | 5 | No |
+| Heavy tracked / wheeled machine | 5 | Yes |
 | Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 12 built.
+19 architectures planned, 13 built.
 
 ## Applications
 

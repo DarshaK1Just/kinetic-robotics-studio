@@ -1,0 +1,37 @@
+{
+ "seconds": 11.4,
+ "peak_arm_extension": 0.895,
+ "dig_depth_mm": 500,
+ "rams": {
+  "boom": {
+   "min_mm": 986,
+   "max_mm": 1367,
+   "ratio": 1.39
+  },
+  "stick": {
+   "min_mm": 1123,
+   "max_mm": 1326,
+   "ratio": 1.18
+  },
+  "bucket": {
+   "min_mm": 1307,
+   "max_mm": 1516,
+   "ratio": 1.16
+  }
+ },
+ "bucket_to_tracks_mm": 1169,
+ "stick_end_above_ground_mm": 220,
+ "min_tipping_margin_mm": 736,
+ "assumed_masses_kg": {
+  "carbody": 1500,
+  "upper": 1450,
+  "boom": 230,
+  "stick": 130,
+  "bucket": 110,
+  "soil": 110
+ },
+ "peak_tip_speed_m_s": 3.05,
+ "camera_frames_bucket_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted kinematics on a height-field ground; static tipping only with assumed masses; no soil mechanics, hydraulic pressure or track contact"
+}
