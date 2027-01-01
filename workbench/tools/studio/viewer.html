@@ -45,7 +45,7 @@ renderer.setAnimationLoop(now => {
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures,
       size: [renderer.domElement.width, renderer.domElement.height],
       gpu: renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL || 7937)});
-    window.result = result; log.textContent = JSON.stringify(result, null, 1);
+    window.result = result; fetch('/result', {method: 'POST', body: JSON.stringify(result)}).catch(() => {}); log.textContent = JSON.stringify(result, null, 1);
   }
 });
 </script></body></html>

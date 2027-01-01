@@ -248,8 +248,6 @@ def props():
         prop(lib + '/steel_frame_shelves_01/model.gltf', (x, 8.9, 0), math.pi)
     prop(lib + '/metal_tool_chest/model.gltf', (-3.2, 2.9, 0), -1.2)
     prop(lib + '/metal_tool_chest/model.gltf', (7.8, -6.5, 0), 2.2)
-    for x in (-2.5, 8.2):
-        prop(lib + '/modular_industrial_pipes_01/model.gltf', (x, 9.25, .92), 0)
     for x, y in ((4.6, 7.9), (5.2, 8.0), (-4.5, 5.0)):
         prop(lib + '/cardboard_box_01/model.gltf', (x, y, 0), x)
 

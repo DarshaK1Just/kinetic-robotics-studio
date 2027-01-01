@@ -1,0 +1,41 @@
+{
+ "motion": {
+  "samples": 5103,
+  "hz": 96,
+  "cycle_s": 53.2,
+  "limit_margin_deg": [
+   114.4,
+   69.3,
+   100.1,
+   158.7,
+   78.7,
+   243.4
+  ],
+  "peak_speed_pct": [
+   26.2,
+   5.1,
+   6.3,
+   2.2,
+   3.9,
+   4.6
+  ],
+  "peak_accel_deg_s2": [
+   131,
+   26,
+   32,
+   19,
+   34,
+   62
+  ],
+  "largest_step_deg": 0.708,
+  "min_abs_j5_on_straight_moves_deg": 41.7,
+  "min_singular_value": 0.0987,
+  "torch_angle_error_deg": 0.0,
+  "tip_off_seam_while_arc_on_mm": 0.0,
+  "travel_speed_mm_s": {
+   "mean": 6.67,
+   "max": 6.7,
+   "target": 6.67
+  }
+ }
+}
