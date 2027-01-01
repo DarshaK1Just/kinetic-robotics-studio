@@ -3,6 +3,8 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'rehab', title: 'Rehabilitation trainer', task: 'Guides a forearm cradle out to targets and back.', stills: ['session', 'cradle', 'mat'],
+    passed: 'Path, speed on assumed limit, reach', open: 'No patient or force sensing; not a medical claim.' },
   { id: 'wheelchair', title: 'Wheelchair arm', task: 'Picks up a cup and holds it level at drinking height.', stills: ['grasp', 'offer', 'room'],
     passed: 'Level cup, speed on assumed limit, chair clearance', open: 'No person modelled; not a safety claim.' },
   { id: 'cobot', title: 'Collaborative arm', task: 'Drives four screws into a gearbox cover.', stills: ['drive', 'pick', 'cell'],
@@ -45,7 +47,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Seventeen scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Eighteen scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (

@@ -1,0 +1,17 @@
+{
+ "seconds": 8.0,
+ "reaches": 4,
+ "reach_distance_mm": 140.0,
+ "target_error_mm": 0.0,
+ "peak_handle_speed_m_s": 0.292,
+ "assumed_speed_limit_m_s": 0.3,
+ "peak_handle_acceleration_m_s2": 1.0,
+ "arm_extension": [
+  0.502,
+  0.751
+ ],
+ "camera_frames_cradle_hidden": 0,
+ "hidden_by": [],
+ "person_modelled": false,
+ "method": "scripted minimum-jerk path; no force sensing, assist control, patient or clinical validation"
+}
