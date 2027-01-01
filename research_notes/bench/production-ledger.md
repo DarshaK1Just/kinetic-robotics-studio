@@ -24,10 +24,10 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Quadruped | 3 | No |
 | Humanoid | 5 | No |
 | Heavy tracked / wheeled machine | 5 | No |
-| Surgical multi-arm system | new application | No |
+| Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 7 built.
+19 architectures planned, 8 built.
 
 ## Applications
 
@@ -88,10 +88,10 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | care_workshop | Assistive wheelchair arm | DROP | Dropped |
 | line_marking | Heavy tracked / wheeled machine | DROP | Dropped |
 | snow | Heavy tracked / wheeled machine | DROP | Dropped |
-| surgical assistance | Surgical multi-arm system | new | Not built; 54 references read |
+| surgical assistance | Surgical multi-arm system | new | Benchmark built; see `surgical-report.md` |
 | vial filling | Pharma filling line in isolator | new | Benchmark built; see `pharma-report.md` |
 
 ## Order of the next batches
 
-1. Pharma filling, then surgical: highest accuracy burden, and the last of the representative benchmarks.
+1. Delta picker, quadruped, gantry machine, humanoid, heavy machine, then the remaining arms and assistive devices.
 2. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit; bridge, power line and roof for the drone; fulfilment in the warehouse.

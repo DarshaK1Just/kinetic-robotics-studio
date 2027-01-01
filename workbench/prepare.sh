@@ -8,7 +8,7 @@ mkdir -p public/atlas && cp ../assets/atlas/*.webp public/atlas/
 mkdir -p public/polyhaven && cp -r ../assets/polyhaven/. public/polyhaven/
 mkdir -p public/robots && cp ../assets/robots/*.glb public/robots/
 mkdir -p public/films-media
-for f in solar weeder rov drone amr; do cp ../research_notes/bench/$f/$f-motion.mp4 public/films-media/$f.mp4; done
+for f in solar weeder rov drone amr pharma surgical; do cp ../research_notes/bench/$f/$f-motion.mp4 public/films-media/$f.mp4; done
 cp ../research_notes/bench/weld-motion.mp4 public/films-media/weld.mp4
-for f in solar/{wide,medium,macro} weeder/{wide,macro,under} rov/{side,contact,wide} drone/{wide,close,drone_camera} amr/{aisle,robot,stopped}; do cp ../research_notes/bench/$f.jpg public/films-media/${f/\//-}.jpg; done
+for f in solar/{wide,medium,macro} weeder/{wide,macro,under} rov/{side,contact,wide} drone/{wide,close,drone_camera} amr/{aisle,robot,stopped} pharma/{needles,line,isolator} surgical/{theatre,handover,ports}; do cp ../research_notes/bench/$f.jpg public/films-media/${f/\//-}.jpg; done
 for f in wide medium macro; do cp ../research_notes/bench/stills/$f.jpg public/films-media/weld-$f.jpg; done

@@ -1,0 +1,12 @@
+{
+ "seconds": 6.0,
+ "port_pivot_error_mm": 0.0,
+ "closest_arm_links_mm": 374.3,
+ "closest_shafts_mm": 64.0,
+ "ring_on_peg_radial_margin_mm": 4.7,
+ "lowest_instrument_tip_above_board_mm": 2.8,
+ "arm_reach_fraction": 0.592,
+ "camera_frames_ring_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted instrument paths; no tissue, grip force, cable drive, control software or teleoperation modelled; training phantom, not a patient"
+}
