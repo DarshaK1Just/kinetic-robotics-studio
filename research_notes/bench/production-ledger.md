@@ -16,7 +16,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Mobile robot (AMR) | 4 | Yes: under-ride |
 | Row-travelling frame cleaner | 1 | Yes: solar cleaner |
 | Bed-straddling field machine | 3 | Yes: weeder |
-| Harvest and crop platform | 3 | No |
+| Harvest and crop platform | 3 | Yes: greenhouse picker |
 | Assistive wheelchair arm | 5 | Yes |
 | Rehabilitation device | 1 | Yes |
 | Underwater ROV | 6 | Yes: inspection vehicle |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 18 built.
+19 architectures planned, 19 built. Applications not marked below still show their old scene.
 
 ## Applications
 
@@ -38,31 +38,31 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | weeding | Bed-straddling field machine | BENCHMARK | Benchmark built; see `weeder-report.md` |
 | bridge | Inspection drone | REPLACE | Not rebuilt (old) |
 | care_meal | Assistive wheelchair arm | REPLACE | Not rebuilt (old) |
-| care_rehab | Rehabilitation device | REPLACE | Not rebuilt (old) |
+| care_rehab | Rehabilitation device | REPLACE | Benchmark built; see `rehab-report.md` |
 | cleaning | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
-| electronics | SCARA | REPLACE | Not rebuilt (old) |
+| electronics | SCARA | REPLACE | Benchmark built; see `scara-report.md` |
 | fishfarm | Underwater ROV | REPLACE | Not rebuilt (old) |
 | forestry | Harvest and crop platform | REPLACE | Not rebuilt (old) |
-| greenhouse | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| greenhouse | Harvest and crop platform | REPLACE | Benchmark built; see `harvest-report.md` |
 | grinding | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | haulage | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | hospital_delivery | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
 | hull | Underwater ROV | REPLACE | Not rebuilt (old) |
-| lab_gantry | Cartesian robot | REPLACE | Not rebuilt (old) |
+| lab_gantry | Cartesian robot | REPLACE | Benchmark built; see `pipettor-report.md` |
 | mine | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
 | painting | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | palletising | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | pipeline | Underwater ROV | REPLACE | Benchmark built; see `rov-report.md` |
-| plant | Quadruped | REPLACE | Not rebuilt (old) |
+| plant | Quadruped | REPLACE | Benchmark built; see `quadruped-report.md` |
 | powerline | Inspection drone | REPLACE | Not rebuilt (old) |
 | printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
 | reef | Underwater ROV | REPLACE | Not rebuilt (old) |
 | roof_survey | Inspection drone | REPLACE | Not rebuilt (old) |
-| routing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| routing | Gantry / CNC machine | REPLACE | Benchmark built; see `cnc-report.md` |
 | rubble | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | server_room | Quadruped | REPLACE | Not rebuilt (old) |
-| sorting | Delta picker | REPLACE | Not rebuilt (old) |
+| sorting | Delta picker | REPLACE | Benchmark built; see `delta-report.md` |
 | substation | Quadruped | REPLACE | Not rebuilt (old) |
 | tending | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | turbine | Inspection drone | REPLACE | Benchmark built; see `drone-report.md` |

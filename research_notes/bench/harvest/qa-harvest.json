@@ -1,0 +1,13 @@
+{
+ "seconds": 10.8,
+ "picks": 3,
+ "cycle_s": 3.6,
+ "grasp_error_mm": 0.0,
+ "ripe_only": true,
+ "min_finger_to_unripe_fruit_mm": 17.4,
+ "peak_arm_extension": 0.518,
+ "peak_tool_speed_m_s": 1.18,
+ "camera_frames_target_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted picking; fruit positions are known in advance; no vision, ripeness sensing, stem cutting force or leaf contact modelled"
+}
