@@ -1,0 +1,23 @@
+{
+ "seconds": 7.2,
+ "vials_per_minute": 67,
+ "needle_to_neck_radial_clearance_mm": 4.8,
+ "needle_tip_above_vial_during_index_mm": 27.0,
+ "needle_tip_above_liquid_mm": 4.0,
+ "fill_volume_ml": 10.0,
+ "scara_reach_fraction": 0.633,
+ "shoulder_deg": [
+  -199.1,
+  -117.7
+ ],
+ "elbow_deg": [
+  101.7,
+  135.4
+ ],
+ "peak_joint_speed_deg_s": 540,
+ "assumed_joint_limit_deg_s": 600,
+ "within_joint_speed": true,
+ "camera_frames_vial_neck_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted positions; no fluid, airflow, sterility, particle or force simulation, and the isolator is not engineered"
+}

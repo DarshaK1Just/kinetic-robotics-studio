@@ -25,9 +25,9 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Humanoid | 5 | No |
 | Heavy tracked / wheeled machine | 5 | No |
 | Surgical multi-arm system | new application | No |
-| Pharma filling line in isolator | new application | No |
+| Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 6 built.
+19 architectures planned, 7 built.
 
 ## Applications
 
@@ -89,7 +89,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | line_marking | Heavy tracked / wheeled machine | DROP | Dropped |
 | snow | Heavy tracked / wheeled machine | DROP | Dropped |
 | surgical assistance | Surgical multi-arm system | new | Not built; 54 references read |
-| vial filling | Pharma filling line in isolator | new | Not built; 50 references read |
+| vial filling | Pharma filling line in isolator | new | Benchmark built; see `pharma-report.md` |
 
 ## Order of the next batches
 
