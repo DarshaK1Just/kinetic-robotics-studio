@@ -39,6 +39,9 @@ const warehouse = {
 };
 const clean = { env: 'empty_warehouse_01', strength: 0.9, props: loose('steel_frame_shelves_01', 'cardboard_box_01') };
 const care = { env: 'hospital_room', strength: 0.95, props: loose('wheelchair_01') };
+// Every other dry scene still gets soft reflections, so metal and paint read as real.
+const daylight = { env: 'empty_warehouse_01', strength: 0.65, props: [] };
+const site = { ...daylight, floor: 'concrete_floor_worn_001', tile: 3 };
 const sectors = {
   Manufacturing: factory, Automotive: factory, Metalworking: factory, Plastics: factory,
   Electronics: clean, Logistics: warehouse, Healthcare: care,
@@ -49,7 +52,8 @@ const lookFor = task => {
   if (task.robot === 'Underwater robot' || ['Yard operations', 'Local delivery'].includes(task.group)) return null;
   if (task.sector === 'Healthcare' && task.robot === 'Assisted device' && /surg|examin|scope|patient|light/i.test(task.title))
     return looks.theatre;
-  return sectors[task.sector] ?? null;
+  if (task.sector === 'Construction') return site;
+  return sectors[task.sector] ?? daylight;
 };
 
 export function applyAssets(scene, task, onReady) {

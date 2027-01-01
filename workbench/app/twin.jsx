@@ -5,6 +5,7 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {buildScene,disposeScene} from './models';
 import {applyAssets} from './assets';
+import {mergeStatic} from './merge';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -82,10 +83,22 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
     scene.add(light, rim, new T.HemisphereLight(0xf3ffff, 0x3a3c44, 0.38));
     const animate=buildScene(scene,task);
     const releaseAssets=applyAssets(scene,task);
+    mergeStatic(scene,animate);
     // The builders set their own sky; tint it for the industry.
     if (scene.background?.isColor) scene.background.setHex(backdrop);
     else scene.background = new T.Color(backdrop);
     if (scene.fog) scene.fog.color.setHex(backdrop);
+    // A soft horizon instead of a flat void: lighter where the ground meets the sky.
+    const sky = document.createElement('canvas');
+    sky.width = 4; sky.height = 256;
+    const brush = sky.getContext('2d'), fade = brush.createLinearGradient(0, 0, 0, 256);
+    const tone = lift => '#' + new T.Color(backdrop).offsetHSL(0, 0, lift).getHexString();
+    fade.addColorStop(0, tone(-0.03)); fade.addColorStop(0.42, tone(0.1)); fade.addColorStop(1, tone(0));
+    brush.fillStyle = fade; brush.fillRect(0, 0, 4, 256);
+    const horizon = new T.CanvasTexture(sky);
+    horizon.colorSpace = T.SRGBColorSpace;
+    scene.background = horizon;
+    if (scene.fog) scene.fog.color.set(tone(0.06));
     // Multisampled HDR target so contact shading and glow keep clean edges.
     const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 2 }));
     composer.addPass(new RenderPass(scene, camera));
@@ -99,14 +112,19 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
     // has time to spare; bloom and resolution are dropped if frames run slowly.
     occlusion.enabled = false;
     const bloom = composer.passes[2];
-    let tier = 0, count = 0, since = 0;
+    let tier = 0, count = 0, since = 0, opening = 0, slow = 0;
     const tune = now => {
+      // Loading stutters for a moment; judge speed only once the scene has settled.
+      opening ||= now;
+      if (now - opening < 4000) return;
       if (!since) since = now;
       if (++count < 45) return;
       const average = (now - since) / count;
       count = 0;
       since = now;
-      if (average < 24 || tier > 1 || document.hidden) return;
+      slow = average < 24 || document.hidden ? 0 : slow + 1;
+      if (slow < 2 || tier > 1) return;
+      slow = 0;
       if (++tier === 1) {
         renderer.setPixelRatio(1);
         composer.setPixelRatio(1);
