@@ -91,3 +91,18 @@ The current site models stay live until a replacement passes the gates in `bench
 | Later: public interior | Hospitality, education, public spaces, entertainment, home |
 | Later: rough ground | Mining, construction, emergency response |
 | Later: water and airfield | Maritime, aviation |
+
+## Revisited after the second research round (541 separate sources)
+Researchers' readings; only a sample of links was rechecked. No video footage was watched.
+
+| Scene or set | Change | Evidence |
+|---|---|---|
+| `sorting` (recycling) | Still REPLACE, but show detection plus belt handling with misses, not a flawless picker | inda-055 |
+| Textile sorting by gantry | Redesign as belt with near-infrared scanner, or drop | inda-061 |
+| `hull`, `pipeline`, `jacket`, `fishfarm`, `reef` | Murky water, close camera, dim lamps; no pool-clear water | inda-034, 037, 039 |
+| `turbine` | Drone near a rotating blade, or blade crawler with vacuum feet | inda-045, 048 |
+| `rubble`, `mine` | Dust and dark; do not assume legged robots are the default | inda-019, 022 |
+| New candidate: tunnel progress scan by quadruped | Justified, not yet designed | inda-023 |
+| Food handling | Compact arms over tray conveyors beside people | inda-068 |
+
+Humanoid scenes stay on HOLD. Mining, underwater and retail still lack enough photographs to finalise.

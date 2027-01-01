@@ -1,0 +1,22 @@
+# Studio: application-aware production for one benchmark at a time
+
+| File | Job | Reused by the next application |
+|---|---|---|
+| `geo.py` | Parts in metres with UVs, bevels, lofted castings, bolts, hoses | As is |
+| `materials.py` | Scanned CC0 surfaces, layered paint and metal, web stand-ins | As is |
+| `kinematics.py` | Arm dimensions, limits, IK, timed task cycle | New spec and cycle per machine |
+| `robot.py` | Arm model on its joints, moving conduit | Arm applications only |
+| `cell.py` | Hall, fencing, fixture, dressing | `hall`, `fence`, `curtain` reusable |
+| `fx.py` | Arc, bead, stain, spatter, sparks, fume (pure functions of time) | Welding only |
+| `weld.py` | Lighting presets, shots, camera move, rendering | Pattern to split out when a second benchmark starts |
+| `qa.py` | Joint, singularity, collision, support and camera checks | Needs the welding names generalised |
+| `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
+
+Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
+
+    python3 workbench/tools/studio/fetch_assets.py          # CC0 textures, 148 MB
+    blender -b -P workbench/tools/studio/weld.py -- stills <dir>
+    blender -b -P workbench/tools/studio/weld.py -- motion <dir>
+    blender -b -P workbench/tools/studio/qa.py -- report.json
+    blender -b -P workbench/tools/studio/export.py -- research_notes/bench/web
+    python3 -m http.server 8791   # then open /workbench/tools/studio/viewer.html

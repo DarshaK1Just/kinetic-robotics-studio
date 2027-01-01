@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Weld cell web check</title>
+<style>body{margin:0;background:#111;color:#eee;font:12px monospace}pre{position:fixed;left:8px;top:8px;margin:0;background:#000a;padding:8px}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/workbench/node_modules/three/build/three.module.js","three/addons/":"/workbench/node_modules/three/examples/jsm/"}}</script>
+</head><body><pre id="log">loading</pre><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const dir = '/research_notes/bench/web/', log = document.getElementById('log');
+const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.AgXToneMapping; renderer.shadowMap.enabled = true; document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1c20);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+const key = new THREE.DirectionalLight(0xfff0e0, 2.2); key.position.set(-3, 5, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3}); scene.add(key);
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .05, 60);
+camera.position.set(-.7, 1.7, 2.1); camera.lookAt(.55, .95, 0);
+const t0 = performance.now();
+const draco = new DRACOLoader().setDecoderPath('/workbench/node_modules/three/examples/jsm/libs/draco/gltf/');
+const [gltf, expected] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(dir + 'weld-cell.glb'), fetch(dir + 'expected.json').then(r => r.json())]);
+const loadMs = performance.now() - t0;
+gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+scene.add(gltf.scene);
+const mixer = new THREE.AnimationMixer(gltf.scene);
+gltf.animations.forEach(a => mixer.clipAction(a).play());
+const j6 = gltf.scene.getObjectByName('arm_J6'), tool = expected.tool;
+let worst = 0;
+for (const s of expected.tips) {                     // web pose against the Blender kinematics (Y up here, Z up there)
+  mixer.setTime(s.t); gltf.scene.updateMatrixWorld(true);
+  const p = j6.localToWorld(new THREE.Vector3(tool[0], tool[2], -tool[1]));
+  worst = Math.max(worst, p.distanceTo(new THREE.Vector3(s.tip[0], s.tip[2], -s.tip[1])));
+}
+const result = {loadMs: Math.round(loadMs), clips: gltf.animations.length, parityMaxMm: +(worst * 1000).toFixed(3), samples: expected.tips.length};
+const times = []; let last = performance.now(), start = last, clock = 0;
+renderer.setAnimationLoop(now => {
+  const dt = now - last; last = now; clock += dt / 1000;
+  if (now - start > 1500) times.push(dt);
+  mixer.setTime(clock % 53);
+  renderer.render(scene, camera);
+  if (times.length && now - start > 7500 && !result.fps) {
+    const s = [...times].sort((a, b) => a - b);
+    Object.assign(result, {fps: +(1000 * times.length / times.reduce((a, b) => a + b, 0)).toFixed(1), p95FrameMs: +s[Math.floor(s.length * .95)].toFixed(1),
+      drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures,
+      size: [renderer.domElement.width, renderer.domElement.height],
+      gpu: renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL || 7937)});
+    window.result = result; log.textContent = JSON.stringify(result, null, 1);
+  }
+});
+</script></body></html>
