@@ -9,7 +9,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 |---|---|---|
 | Six-axis industrial arm | 6 | Yes: welding arm |
 | Collaborative arm | 1 | No |
-| SCARA | 1 | No |
+| SCARA | 1 | Yes |
 | Delta picker | 1 | Yes |
 | Cartesian robot | 1 | No |
 | Gantry / CNC machine | 3 | Yes |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 13 built.
+19 architectures planned, 14 built.
 
 ## Applications
 
