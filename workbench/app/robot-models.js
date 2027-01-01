@@ -234,29 +234,31 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
     hide,
     label: 'Humanoid robot',
     build: (root, { M, add, group, box, ball, lathe, disc, actuator, cable, limb }, joint) => {
+      const torso = group(root, 0, 0, 0);
+      torso.userData.keep = true;
       for (const s of [-1, 1]) {
         const x = s * 0.16;
-        box(root, M.white, 0.17, 0.09, 0.32, x, 0.075, 0.04, 0.042);
-        box(root, M.rubber, 0.18, 0.035, 0.33, x, 0.018, 0.04, 0.015);
-        actuator(root, 0.062, 0.12, M.white, x, 0.16, 0, 'x');
-        const shin = group(root, x, 0.17, 0);
+        box(torso, M.white, 0.17, 0.09, 0.32, x, 0.075, 0.04, 0.042);
+        box(torso, M.rubber, 0.18, 0.035, 0.33, x, 0.018, 0.04, 0.015);
+        actuator(torso, 0.062, 0.12, M.white, x, 0.16, 0, 'x');
+        const shin = group(torso, x, 0.17, 0);
         limb(shin, M.white, 0.43, 0.062, 0.092);
         box(shin, M.black, 0.04, 0.26, 0.04, 0, 0.22, -0.09, 0.015);
-        actuator(root, 0.082, 0.15, M.white, x, 0.62, 0, 'x');
-        const thigh = group(root, x, 0.65, 0);
+        actuator(torso, 0.082, 0.15, M.white, x, 0.62, 0, 'x');
+        const thigh = group(torso, x, 0.65, 0);
         limb(thigh, M.white, 0.42, 0.082, 0.112);
         add(thigh, new T.TorusGeometry(0.097, 0.006, 8, 48), M.glow, 0, 0.3, 0).rotation.x = Math.PI / 2;
-        actuator(root, 0.1, 0.16, M.white, x, 1.08, 0, 'x');
+        actuator(torso, 0.1, 0.16, M.white, x, 1.08, 0, 'x');
       }
-      box(root, M.black, 0.34, 0.15, 0.22, 0, 1.11, 0, 0.065);
-      lathe(root, M.black, [[0, 1.16], [0.11, 1.16], [0.09, 1.21], [0.115, 1.24], [0.095, 1.27], [0.13, 1.31], [0, 1.31]]);
-      const chest = lathe(root, M.white, [[0, 1.27], [0.14, 1.28], [0.19, 1.37], [0.25, 1.52], [0.26, 1.61], [0.21, 1.68], [0.09, 1.71], [0, 1.71]]);
+      box(torso, M.black, 0.34, 0.15, 0.22, 0, 1.11, 0, 0.065);
+      lathe(torso, M.black, [[0, 1.16], [0.11, 1.16], [0.09, 1.21], [0.115, 1.24], [0.095, 1.27], [0.13, 1.31], [0, 1.31]]);
+      const chest = lathe(torso, M.white, [[0, 1.27], [0.14, 1.28], [0.19, 1.37], [0.25, 1.52], [0.26, 1.61], [0.21, 1.68], [0.09, 1.71], [0, 1.71]]);
       chest.scale.z = 0.66;
-      box(root, M.black, 0.2, 0.13, 0.04, 0, 1.5, 0.155, 0.018);
-      disc(root, M.glow, 0.032, 0.012, 0, 1.5, 0.182);
-      lathe(root, M.black, [[0, 1.69], [0.072, 1.69], [0.056, 1.76], [0.066, 1.82], [0, 1.82]]);
-      for (const s of [-1, 1]) cable(root, [[s * 0.07, 1.68, 0.05], [s * 0.095, 1.76, 0.02], [s * 0.06, 1.84, -0.01]], 0.012);
-      const head = group(root, 0, 1.93, 0);
+      box(torso, M.black, 0.2, 0.13, 0.04, 0, 1.5, 0.155, 0.018);
+      disc(torso, M.glow, 0.032, 0.012, 0, 1.5, 0.182);
+      lathe(torso, M.black, [[0, 1.69], [0.072, 1.69], [0.056, 1.76], [0.066, 1.82], [0, 1.82]]);
+      for (const s of [-1, 1]) cable(torso, [[s * 0.07, 1.68, 0.05], [s * 0.095, 1.76, 0.02], [s * 0.06, 1.84, -0.01]], 0.012);
+      const head = group(torso, 0, 1.93, 0);
       ball(head, M.white, 0.16, 0, 0, -0.012).scale.set(0.94, 1.08, 1.03);
       const visor = add(head, new T.SphereGeometry(0.163, 48, 24, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.34, Math.PI * 0.27), M.visor, 0, 0, 0.012);
       visor.scale.set(0.96, 1.08, 1.04);
@@ -267,7 +269,7 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
       }
       for (const { s } of hands) {
         const side = s > 0 ? 'left' : 'right';
-        ball(root, M.black, 0.078, s * 0.29, 1.59, 0);
+        ball(torso, M.black, 0.078, s * 0.29, 1.59, 0);
         const roll = joint(side + '_shoulder_roll_joint', group(root, s * 0.34, 1.6, 0), [0, 0, 1]);
         const pitch = joint(side + '_shoulder_pitch_joint', group(roll), [1, 0, 0]);
         ball(pitch, M.white, 0.108, s * 0.015, 0, 0).scale.set(1, 0.94, 1);
@@ -279,7 +281,12 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
         box(elbow, M.black, 0.072, 0.092, 0.038, 0, -0.39, 0, 0.018);
         for (let f = 0; f < 4; f++) box(elbow, M.white, 0.014, 0.085, 0.022, (f - 1.5) * 0.019, -0.474, 0.003, 0.007);
         box(elbow, M.white, 0.018, 0.064, 0.022, -s * 0.05, -0.41, 0.018, 0.009).rotation.z = -s * 0.5;
+        pitch.userData.keep = elbow.userData.keep = true;
+        const tag = side[0];
+        swapModel('robots/humanoid.glb', { ['upper_' + tag]: pitch }, M);
+        swapModel('robots/humanoid.glb', { ['fore_' + tag]: elbow }, M);
       }
+      swapModel('robots/humanoid.glb', { body: torso }, M);
     },
     posed: set => {
       for (const { shoulder, elbow, s } of hands) {
@@ -382,27 +389,34 @@ export function makeDrone(parent, { x: span, z: depth, y }) {
 export function makeSubmarine(parent, { x: span, z: depth, y }) {
   const { M, add, group, box, ball, disc, cable } = kit();
   parent.userData = { ...parent.userData, label: 'Underwater inspection robot', robot: true };
-  box(parent, M.orange, 0.78, 0.17, 0.46, 0, 0.14, 0, 0.08);
-  box(parent, M.black, 0.56, 0.2, 0.34, -0.03, -0.03, 0, 0.07);
-  disc(parent, M.steel, 0.1, 0.2, 0.24, -0.03, 0, 'x');
-  ball(parent, M.visor, 0.092, 0.36, -0.03, 0);
-  add(parent, new T.TorusGeometry(0.098, 0.012, 10, 40), M.black, 0.35, -0.03, 0).rotation.y = Math.PI / 2;
+  const body = group(parent, 0, 0, 0);
+  body.userData.keep = true;
+  box(body, M.orange, 0.78, 0.17, 0.46, 0, 0.14, 0, 0.08);
+  box(body, M.black, 0.56, 0.2, 0.34, -0.03, -0.03, 0, 0.07);
+  disc(body, M.steel, 0.1, 0.2, 0.24, -0.03, 0, 'x');
+  ball(body, M.visor, 0.092, 0.36, -0.03, 0);
+  add(body, new T.TorusGeometry(0.098, 0.012, 10, 40), M.black, 0.35, -0.03, 0).rotation.y = Math.PI / 2;
   for (const side of [-1, 1]) {
-    cable(parent, [[-0.46, 0.2, side * 0.25], [-0.5, -0.1, side * 0.25], [-0.34, -0.23, side * 0.25], [0.34, -0.23, side * 0.25], [0.5, -0.1, side * 0.25], [0.46, 0.2, side * 0.25]], 0.028);
-    disc(parent, M.black, 0.055, 0.09, 0.42, 0.13, side * 0.17, 'x');
-    disc(parent, M.glow, 0.04, 0.012, 0.47, 0.13, side * 0.17, 'x');
-    box(parent, M.steel, 0.2, 0.028, 0.028, 0.48, -0.17, side * 0.075, 0.01).rotation.z = -0.3;
-    box(parent, M.black, 0.09, 0.022, 0.022, 0.6, -0.215, side * 0.055, 0.008).rotation.y = side * 0.35;
+    cable(body, [[-0.46, 0.2, side * 0.25], [-0.5, -0.1, side * 0.25], [-0.34, -0.23, side * 0.25], [0.34, -0.23, side * 0.25], [0.5, -0.1, side * 0.25], [0.46, 0.2, side * 0.25]], 0.028);
+    disc(body, M.black, 0.055, 0.09, 0.42, 0.13, side * 0.17, 'x');
+    disc(body, M.glow, 0.04, 0.012, 0.47, 0.13, side * 0.17, 'x');
+    box(body, M.steel, 0.2, 0.028, 0.028, 0.48, -0.17, side * 0.075, 0.01).rotation.z = -0.3;
+    box(body, M.black, 0.09, 0.022, 0.022, 0.6, -0.215, side * 0.055, 0.008).rotation.y = side * 0.35;
   }
-  cable(parent, [[-0.38, 0.2, 0], [-0.62, 0.36, 0.04], [-0.82, 0.62, -0.03], [-0.9, 1.0, 0]], 0.016);
+  cable(body, [[-0.38, 0.2, 0], [-0.62, 0.36, 0.04], [-0.82, 0.62, -0.03], [-0.9, 1.0, 0]], 0.016);
+  swapModel('robots/sub.glb', { body }, M);
   const rotors = [];
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
       const hub = group(parent, sx * span, y, sz * depth);
       hub.rotation.x = Math.PI / 2;
-      add(hub, new T.TorusGeometry(0.115, 0.028, 16, 48), M.black).rotation.x = Math.PI / 2;
-      add(hub, new T.TorusGeometry(0.115, 0.007, 8, 48), M.glow, 0, 0.03, 0).rotation.x = Math.PI / 2;
+      const duct = group(hub);
+      duct.userData.keep = true;
+      add(duct, new T.TorusGeometry(0.115, 0.028, 16, 48), M.black).rotation.x = Math.PI / 2;
+      add(duct, new T.TorusGeometry(0.115, 0.007, 8, 48), M.glow, 0, 0.03, 0).rotation.x = Math.PI / 2;
+      swapModel('robots/sub.glb', { duct }, M);
       const rotor = group(hub);
+      rotor.userData.keep = true;
       disc(rotor, M.steel, 0.03, 0.06, 0, 0, 0, 'y');
       for (let i = 0; i < 4; i++) {
         const arm = group(rotor);
@@ -410,6 +424,7 @@ export function makeSubmarine(parent, { x: span, z: depth, y }) {
         box(arm, M.steel, 0.075, 0.008, 0.038, 0.055, 0, 0, 0.003).rotation.x = 0.45;
       }
       box(parent, M.black, Math.abs(sx * span) * 0.5, 0.035, 0.035, sx * span * 0.75, y, sz * depth * 0.8, 0.012);
+      swapModel('robots/sub.glb', { rotor }, M);
       rotors.push(rotor);
     }
   return rotors;

@@ -1244,12 +1244,448 @@ def forestry():
     sun((-2.5, 4.5, 1.5), 6.5, (1.0, 0.86, 0.6), 0.8)
     return (2.7, 1.15, 2.5), (-0.3, 0.6, -0.2), 38, 3.2
 
+# ---- Humanoid, underwater and assistive helpers ----
+def humanoid(x=0.0, z=0.0, heading=0.0, left=(0.08, 0.05, 0.2), right=(0.08, 0.05, 0.2)):
+    """left and right are (reach forward, roll outward, elbow bend) in radians."""
+    p = paint_meshes(load_file(f'{ROOT}/assets/robots/humanoid.glb'))
+    root = link(bpy.data.objects.new('humanoid', None))
+    root.location, root.rotation_euler = P(x, 0, z), (0, 0, heading)
+    p['body'].parent = root
+    for side, s, (reach, roll, bend) in (('l', 1, left), ('r', -1, right)):
+        upper, fore = p['upper_' + side], p['fore_' + side]
+        upper.parent, upper.location = root, P(s * 0.34, 1.6, 0)
+        fore.parent, fore.location = upper, P(0, -0.37, 0)
+        upper.rotation_mode = fore.rotation_mode = 'XYZ'
+        upper.rotation_euler, fore.rotation_euler = (-reach, -s * roll, 0), (-bend, 0, 0)
+    return root
+
+def submarine(x, y, z, heading=0.0, tilt=0.0):
+    p = paint_meshes(load_file(f'{ROOT}/assets/robots/sub.glb'))
+    root = link(bpy.data.objects.new('sub', None))
+    root.location, root.rotation_euler = P(x, y, z), (0, tilt, heading)
+    p['body'].parent = root
+    first = True
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            duct = p['duct'] if first else copy_part(p['duct'])
+            rotor = p['rotor'] if first else copy_part(p['rotor'])
+            first = False
+            for o in (duct, rotor):
+                o.parent, o.location = root, P(sx * 0.47, 0, sz * 0.396)
+                o.rotation_mode, o.rotation_euler = 'XYZ', (math.pi / 2, 0, 0)
+            rod(M['black'], (sx * 0.24, 0, sz * 0.32), (sx * 0.45, 0, sz * 0.33), 0.018).parent = root
+    return root
+
+def assist(target, base):
+    p = paint_meshes(load_file(f'{ROOT}/assets/robots/assist.glb'))
+    x, y, z = target
+    bx, by, bz = base
+    dx, dz = x - bx, z - bz
+    r, dy = math.hypot(dx, dz), y - by - 0.429
+    a = -math.acos(max(-1, min(1, (r * r + dy * dy - 0.986 ** 2 - 0.96 ** 2) / (2 * 0.986 * 0.96))))
+    b = math.atan2(dy, r) - math.atan2(0.96 * math.sin(a), 0.986 + 0.96 * math.cos(a))
+    p['base'].location = P(*base)
+    for o in (p['upper'], p['fore'], p['wrist']):
+        o.rotation_mode = 'XYZ'
+    p['upper'].parent, p['upper'].location = p['base'], P(0, 0.429, 0)
+    p['fore'].parent, p['fore'].location = p['upper'], P(0.986, 0, 0)
+    p['wrist'].parent, p['wrist'].location = p['fore'], P(0.96, 0, 0)
+    p['base'].rotation_mode, p['base'].rotation_euler = 'XYZ', (0, 0, -math.atan2(dz, dx))
+    p['upper'].rotation_euler, p['fore'].rotation_euler = (0, -b, 0), (0, -a, 0)
+    p['wrist'].rotation_euler = (0, a + b, 0)
+
+# ---- Humanoid applications ----
+def human_factory():
+    hall(1.2)
+    work_table(0, 0.92, 1.3, 0.7)
+    scene.collection.objects[-1]
+    humanoid(0, -0.72, 0, (0.75, 0.1, 0.85), (0.75, 0.1, 0.85))
+    box(M['paint'], (0.5, 0.2, 0.34), (0, 1.12, -0.12), 0.03)
+    for i in range(14):
+        rod(M['steel'], (-0.32 + i * 0.05, 1.215, -0.2), (-0.32 + i * 0.05, 1.255, -0.06), 0.012)
+    for x in (-0.45, 0.45):
+        box(M['card'], (0.24, 0.16, 0.24), (x, 1.0, 0.12), 0.01)
+    return (2.2, 1.9, 3.3), (0, 1.43, -0.4), 52, 3.5
+
+def reception():
+    ground(material('marble', (0.42, 0.39, 0.35), 0.08, grain=0.22, scale=1.3))
+    hdri('hospital_room', 0.3, 0.6)
+    wall = material('walnut', (0.09, 0.045, 0.02), 0.4, grain=0.5, scale=3)
+    box(wall, (12, 3.6, 0.2), (0, 1.8, -2.2), 0.01)
+    for i in range(-24, 25):
+        box(wall, (0.07, 3.5, 0.06), (i * 0.19, 1.75, -2.07), 0.012)
+    text_glow = glow((1.0, 0.65, 0.3), 5)
+    box(text_glow, (2.6, 0.025, 0.02), (0.3, 2.55, -2.0), 0)
+    box(M['white'], (1.9, 1.05, 0.6), (1.55, 0.52, -0.9), 0.08)
+    box(M['orange'], (1.94, 0.06, 0.64), (1.55, 1.08, -0.9), 0.02)
+    box(text_glow, (1.7, 0.02, 0.015), (1.55, 0.14, -0.59), 0)
+    humanoid(-0.25, 0, 0.18, (0.05, 0.08, 0.2), (0.45, 1.25, 1.5))
+    for x in (-2.2, 3.0):
+        lamp((x, 3.0, 1.0), 90, (1.0, 0.82, 0.6), 0.8, (x * 0.3, 1.0, -1))
+    return (1.0, 1.6, 4.3), (0.25, 1.38, -0.3), 52, 3.5
+
+def museum():
+    ground(material('oak', (0.22, 0.12, 0.05), 0.18, grain=0.4, scale=2))
+    sky((0.02, 0.02, 0.022), (0.005, 0.005, 0.008), 1)
+    wall = material('gallery', (0.05, 0.06, 0.075), 0.8, grain=0.06)
+    box(wall, (14, 4, 0.2), (0, 2, -1.7), 0.01)
+    gold = material('gilt', (0.55, 0.36, 0.08), 0.3, 1, grain=0.2, scale=40)
+    for x, c in ((-1.7, (0.5, 0.08, 0.04)), (0.55, (0.05, 0.2, 0.42)), (2.8, (0.42, 0.3, 0.05))):
+        box(gold, (1.28, 0.98, 0.07), (x, 1.75, -1.57), 0.025)
+        box(material('art', c, 0.7, grain=0.9, scale=5), (1.12, 0.82, 0.02), (x, 1.75, -1.525), 0)
+        lamp((x, 3.2, -0.5), 55, (1.0, 0.88, 0.68), 42, (x, 1.7, -1.6), 'SPOT')
+        box(M['black'], (0.24, 0.1, 0.01), (x + 0.85, 1.3, -1.57), 0.002)
+    humanoid(-0.55, -0.6, 0.55, (0.08, 0.06, 0.2), (0.35, 1.05, 0.5))
+    for x in (-2.4, 1.4, 3.4):
+        rod(gold, (x, 0, -0.55), (x, 0.9, -0.55), 0.025)
+        ball(gold, (x, 0.92, -0.55), 0.045)
+    rod(material('rope', (0.25, 0.01, 0.012), 0.8), (1.4, 0.88, -0.55), (3.4, 0.88, -0.55), 0.028)
+    lamp((-1.5, 2.8, 2.0), 110, (1.0, 0.86, 0.7), 1.0, (-0.5, 1.2, -0.5))
+    return (1.3, 1.6, 3.5), (0, 1.43, -0.8), 45, 3.2
+
+def classroom():
+    ground(material('vinyl', (0.4, 0.33, 0.24), 0.3, grain=0.1, scale=3))
+    hdri('hospital_room', 0.5, 3.6)
+    box(material('wall', (0.62, 0.64, 0.6), 0.8), (12, 3.4, 0.2), (0, 1.7, -1.9), 0.01)
+    box(material('board', (0.012, 0.07, 0.05), 0.35, grain=0.15), (2.4, 1.15, 0.04), (0.1, 1.75, -1.78), 0.008)
+    chalk = material('chalk', (0.8, 0.82, 0.78), 0.9)
+    text(chalk, 'HOW ROBOTS SEE', 0.13, (0.1, 2.08, -1.755))
+    text(chalk, 'sense  >  plan  >  act', 0.1, (0.1, 1.72, -1.755))
+    wood = material('wood', (0.4, 0.22, 0.09), 0.35, grain=0.35, scale=6)
+    for row, z in enumerate((0.7, 1.9)):
+        for x in (-1.5, 0.9):
+            if row == 1 and x < 0:
+                continue
+            box(wood, (0.9, 0.04, 0.55), (x, 0.72, z), 0.012)
+            for dx in (-0.4, 0.4):
+                for dz in (-0.22, 0.22):
+                    rod(M['steel'], (x + dx, 0, z + dz), (x + dx, 0.7, z + dz), 0.016)
+            box(M['paint'], (0.24, 0.035, 0.3), (x - 0.15, 0.76, z), 0.006)
+    humanoid(-0.9, -0.9, 0.35, (0.1, 0.06, 0.2), (1.0, 0.75, 0.9))
+    lamp((2, 3.0, 1.5), 120, (1.0, 0.92, 0.8), 1.5, (0, 1.0, -1))
+    return (1.8, 1.75, 3.9), (-0.15, 1.38, -0.7), 46, 3.5
+
+def text(mat, body, size, at):
+    curve = bpy.data.curves.new('t', 'FONT')
+    curve.body, curve.size, curve.align_x, curve.align_y, curve.extrude = body, size, 'CENTER', 'CENTER', 0.002
+    curve.materials.append(mat)
+    o = link(bpy.data.objects.new('t', curve)); o.location = P(*at); o.rotation_euler = (math.pi / 2, 0, 0)
+
+def shelf_stocking():
+    indoor(0.3, 2.0, True)
+    racks(-1.05, -3, 7)
+    humanoid(0.15, -0.28, math.pi - 0.15, (1.35, 0.12, 0.45), (1.35, 0.12, 0.45))
+    box(M['card'], (0.46, 0.28, 0.34), (0.08, 1.52, -0.78), 0.012)
+    box(M['white'], (0.12, 0.08, 0.004), (0.08, 1.52, -0.605), 0)
+    for i in range(3):
+        box(M['card'], (0.5, 0.3, 0.4), (1.15 + random.uniform(-0.03, 0.03), 0.16 + i * 0.31, 0.2), 0.012, random.uniform(-0.2, 0.2))
+    return (2.7, 1.9, 2.4), (0.05, 1.4, -0.55), 45, 3.5
+
+def inspection_panel():
+    ground(floor_texture())
+    hdri('empty_warehouse_01', 0.3, 5.6)
+    for i in range(-2, 4):
+        x = i * 0.95
+        box(M['cast'], (0.92, 2.1, 0.45), (x, 1.05, -1.25), 0.02)
+        box(M['white'], (0.8, 1.9, 0.02), (x, 1.05, -1.01), 0.008)
+        for row in range(4):
+            box(M['black'], (0.6, 0.22, 0.03), (x, 0.45 + row * 0.42, -0.99), 0.008)
+            for k in range(6):
+                rod(glow((0.05, 0.9, 0.25), 5) if random.random() < 0.75 else glow((1, 0.4, 0.02), 5), (x - 0.24 + k * 0.095, 0.45 + row * 0.42, -0.97), (x - 0.24 + k * 0.095, 0.45 + row * 0.42, -0.955), 0.016)
+        warning_plate = box(M['yellow'], (0.18, 0.14, 0.006), (x, 1.93, -0.995), 0.003)
+    humanoid(0.15, -0.3, math.pi + 0.1, (0.12, 0.08, 0.25), (1.2, 0.02, 0.35))
+    for z in (0.35,):
+        box(M['yellow'], (7, 0.006, 0.09), (0.5, 0.004, z), 0)
+    lamp((-2, 3, 1.5), 130, (1.0, 0.86, 0.68), 1.2, (0, 1.2, -1))
+    lamp((3, 2.6, 0.5), 70, (0.5, 0.68, 1.0), 1.0, (0, 1.2, -1))
+    return (2.7, 1.9, 2.4), (0, 1.43, -0.75), 44, 3.5
+
+# ---- Underwater applications ----
+def sea(floor=-1.7):
+    world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True
+    bg = world.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value, bg.inputs['Strength'].default_value = (0.004, 0.05, 0.08, 1), 1.0
+    ground(material('seabed', (0.12, 0.11, 0.075), 0.95, grain=0.6, scale=4), floor)
+    for i in range(520):
+        x, z = random.uniform(-6, 6), random.uniform(-6, 3)
+        s = random.random() ** 3 * 0.35 + 0.02
+        chunk(M['rock'], (x, floor + s * 0.2, z), (s, s * 0.6, s), 0.4)
+    speck = material('snowfall', (0.6, 0.75, 0.75), 1, 0, (0.4, 0.65, 0.7), 0.35)
+    for i in range(1600):
+        ball(speck, (random.uniform(-4, 4), random.uniform(floor, 2.5), random.uniform(-4, 3)), random.uniform(0.0012, 0.0045), 1, 1)
+    sun((1.0, 4.0, 1.5), 3.2, (0.45, 0.82, 0.95), 8)
+    lamp((-2.5, 1.5, 2.5), 45, (0.2, 0.55, 0.9), 2.0, (0, 0, 0))
+    lamp((-1.0, 1.1, 1.3), 28, (0.85, 0.95, 1.0), 1.0, (0, 0, 0))
+    m = bpy.data.materials.new('water'); m.use_nodes = True
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    nodes.remove(nodes['Principled BSDF'])
+    vol = nodes.new('ShaderNodeVolumePrincipled')
+    vol.inputs['Color'].default_value, vol.inputs['Density'].default_value = (0.2, 0.62, 0.75, 1), 0.045
+    links.new(vol.outputs['Volume'], nodes['Material Output'].inputs['Volume'])
+    box(m, (24, 12, 22), (0, 2, -3), 0)
+
+def beams(at, aim):
+    for side in (-1, 1):
+        lamp((at[0], at[1], at[2] + side * 0.17), 45, (0.85, 0.95, 1.0), 55, (aim[0], aim[1], aim[2] + side * 0.2), 'SPOT')
+
+def hull():
+    sea(-3.0)
+    steel = material('hullpaint', (0.16, 0.035, 0.025), 0.55, 0.5, grain=0.35, scale=2.5)
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=80, y_segments=60, size=0.5)
+    for v in bm.verts:
+        a, b = v.co.x * 11, v.co.y * 5.5
+        v.co = (a, 1.15 + max(0, -b) ** 2 * 0.13 + max(0, a - 3) ** 2 * 0.12, b + 0.6)
+    for f in bm.faces:
+        f.smooth = True
+    mesh = bpy.data.meshes.new('hull'); bm.to_mesh(mesh); bm.free(); mesh.materials.append(steel)
+    o = link(bpy.data.objects.new('hull', mesh)); o.location = P(0.5, 0, 0)
+    for x in (-2.4, -0.4, 1.6, 3.6):
+        rod(steel, (x, -0.4, -1.13), (x, 3.2, -1.13), 0.014)
+    for i in range(1500):
+        x, y = random.gauss(0.6, 1.5), random.gauss(-0.25, 0.4)
+        ball(M['concrete'], (x, y, -1.15 - max(0, 0.6 - y) ** 2 * 0.13 + 0.015), random.random() ** 2 * 0.035 + 0.006, 0.6, 1)
+    submarine(0, 0, 0, 0.75)
+    beams((0.35, 0.1, -0.35), (1.0, -0.2, -1.2))
+    return (-1.35, 0.35, 1.6), (0.1, -0.02, -0.25), 35, 3.5
+
+def pipeline():
+    sea(-1.0)
+    pipe = material('pipe', (0.07, 0.09, 0.07), 0.6, 0.6, grain=0.55, scale=6)
+    rod(pipe, (-8, -0.66, -0.6), (9, -0.66, -0.6), 0.3)
+    for x in range(-7, 9, 2):
+        rod(M['rust'], (x, -0.66, -0.6), (x + 0.09, -0.66, -0.6), 0.345)
+        for k in range(10):
+            a = k * math.tau / 10
+            ball(M['rust'], (x - 0.015, -0.66 + 0.325 * math.cos(a), -0.6 + 0.325 * math.sin(a)), 0.028, 1, 1)
+        box(M['concrete'], (0.4, 0.22, 0.8), (x + 0.9, -0.95, -0.6), 0.04)
+    submarine(0, 0.22, 0, 0.3, 0.12)
+    beams((0.45, 0.25, -0.1), (1.1, -0.65, -0.6))
+    return (-1.5, 0.65, 1.7), (0.2, -0.1, -0.3), 34, 3.5
+
+def fishfarm():
+    sea(-3.2)
+    net = material('net', (0.05, 0.07, 0.06), 0.8)
+    for i in range(-24, 30):
+        rod(net, (i * 0.17, -2.5, -1.5), (i * 0.17 + 1.7, 2.6, -1.5), 0.005)
+        rod(net, (i * 0.17 + 1.7, -2.5, -1.5), (i * 0.17, 2.6, -1.5), 0.005)
+    skin = material('fish', (0.18, 0.25, 0.28), 0.22, 0.75, grain=0.4, scale=25)
+    for i in range(110):
+        x, y, z = random.uniform(-4, 5), random.uniform(-1.2, 1.8), random.uniform(-4.5, -1.9)
+        o = ball(skin, (x, y, z), 0.11, 1, 3); o.scale = (1.55, 0.32, 0.55)
+        bm = bmesh.new()
+        tail = [bm.verts.new(v) for v in ((-0.14, 0, 0), (-0.25, 0, 0.065), (-0.22, 0, 0), (-0.25, 0, -0.065))]
+        bm.faces.new(tail)
+        mesh = bpy.data.meshes.new('tail'); bm.to_mesh(mesh); bm.free(); mesh.materials.append(skin)
+        t = link(bpy.data.objects.new('tail', mesh)); t.location = P(x, y, z)
+    submarine(0, 0.1, 0, 1.25)
+    beams((0.15, 0.15, -0.45), (0.4, 0.1, -1.6))
+    return (-1.5, 0.5, 1.5), (0.1, 0.05, -0.35), 34, 3.2
+
+def dam():
+    sea(-2.2)
+    box(M['concrete'], (14, 7, 0.5), (0, 1, -1.5), 0.02)
+    for x in (-3.2, -0.4, 2.4):
+        box(M['black'], (0.035, 6.8, 0.02), (x, 1, -1.24), 0)
+    for y in (-1.1, 0.4, 1.9):
+        box(M['black'], (14, 0.025, 0.02), (0, y, -1.24), 0)
+    crack = material('crack', (0.006, 0.006, 0.005), 1)
+    at = (0.55, 1.0)
+    for i in range(46):
+        nxt = (at[0] + random.uniform(-0.01, 0.075), at[1] - random.uniform(0.0, 0.07))
+        rod(crack, (at[0], at[1], -1.238), (nxt[0], nxt[1], -1.238), 0.007)
+        at = nxt
+    weed = material('weed', (0.02, 0.1, 0.03), 0.7)
+    for i in range(600):
+        x = random.uniform(-4, 4)
+        rod(weed, (x, -2.2 + random.random() * 0.15, -1.22), (x + random.uniform(-0.08, 0.08), -1.9 + random.random() ** 2 * 0.5, -1.18), 0.006)
+    submarine(-0.15, 0.25, 0, 0.95)
+    beams((0.15, 0.3, -0.35), (1.0, 0.4, -1.3))
+    return (-1.55, 0.55, 1.45), (0.25, 0.2, -0.45), 34, 3.5
+
+def reef():
+    sea(-0.85)
+    shades = ((0.6, 0.08, 0.05), (0.7, 0.35, 0.03), (0.32, 0.05, 0.28), (0.05, 0.3, 0.2), (0.75, 0.55, 0.25))
+    corals = [material(f'coral{i}', c, 0.6, grain=0.35, scale=22) for i, c in enumerate(shades)]
+    def branch(m, x, y, z, r, h, depth):
+        tip = (x + random.uniform(-h, h) * 0.6, y + h, z + random.uniform(-h, h) * 0.6)
+        rod(m, (x, y, z), tip, r)
+        ball(m, tip, r * 1.25, 1, 1)
+        if depth:
+            for _ in range(3):
+                branch(m, *tip, r * 0.68, h * 0.78, depth - 1)
+    for i in range(90):
+        x, z = random.uniform(-2.8, 3.5), random.uniform(-2.6, 0.9)
+        m = corals[i % 5]
+        if i % 3 == 0:
+            ball(m, (x, -0.82, z), random.uniform(0.08, 0.22), 0.65, 3)
+        else:
+            branch(m, x, -0.88, z, random.uniform(0.018, 0.03), random.uniform(0.09, 0.16), 2)
+    submarine(0, 0.3, 0.1, 0.45, 0.1)
+    return (-1.4, 0.75, 1.8), (0.15, -0.12, -0.25), 34, 3.5
+
+def jacket():
+    sea(-3.5)
+    coat = material('jacketpaint', (0.4, 0.24, 0.02), 0.6, 0.4, grain=0.5, scale=5)
+    for x in (0.7, 3.6):
+        rod(coat, (x, -3.5, -1.3 - x * 0.2), (x - 0.35, 5, -1.3 - x * 0.2), 0.3)
+    for y in (-2.3, 0.9):
+        rod(coat, (0.6, y, -1.45), (3.5, y, -2.0), 0.15)
+    rod(coat, (0.6, -2.3, -1.45), (3.4, 0.9, -2.0), 0.13)
+    growth = material('growth', (0.09, 0.14, 0.08), 0.8, grain=0.7, scale=12)
+    for i in range(2600):
+        y = random.uniform(-1.6, 1.6)
+        a = random.uniform(-0.3, 3.4)
+        x = 0.7 - 0.35 * (y + 3.5) / 8.5
+        ball(growth if i % 5 else M['concrete'], (x + math.cos(a) * 0.3, y, -1.44 + math.sin(a) * 0.3), random.random() ** 2 * 0.032 + 0.008, 1, 1)
+    submarine(-0.5, 0.05, -0.15, 0.55)
+    beams((-0.15, 0.1, -0.4), (0.55, 0.0, -1.35))
+    return (-1.9, 0.4, 1.3), (0.15, 0.05, -0.55), 34, 3.5
+
+# ---- Assisted-device applications ----
+def home(turn=0.4):
+    ground(material('parquet', (0.24, 0.13, 0.055), 0.28, grain=0.45, scale=4))
+    hdri('hospital_room', 0.35, turn)
+    wall = material('warm', (0.55, 0.45, 0.34), 0.85, grain=0.05)
+    box(wall, (10, 3.4, 0.2), (0, 1.7, -2.0), 0.01)
+    box(glow((0.85, 0.92, 1.0), 2.2), (1.2, 1.3, 0.02), (1.5, 1.75, -1.89), 0)
+    for dx in (-0.62, 0, 0.62):
+        box(M['white'], (0.045, 1.36, 0.05), (1.5 + dx, 1.75, -1.87), 0.008)
+    for dy in (-0.68, 0.68):
+        box(M['white'], (1.29, 0.05, 0.05), (1.5, 1.75 + dy, -1.87), 0.008)
+    pot = material('pot', (0.45, 0.13, 0.05), 0.6, grain=0.2)
+    rod(pot, (-1.7, 0, -1.5), (-1.7, 0.45, -1.5), 0.2)
+    leaf = material('house', (0.03, 0.17, 0.035), 0.5)
+    for i in range(160):
+        o = ball(leaf, (-1.7 + random.gauss(0, 0.17), 0.75 + random.gauss(0, 0.2), -1.5 + random.gauss(0, 0.14)), 0.08, 1, 2)
+        o.scale = (1.1, 0.55, 0.12); o.rotation_euler = (random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(0, 6))
+    sun((3, 2.5, 2.5), 2.2, (1.0, 0.78, 0.52), 3)
+    lamp((-2, 2.6, 1.5), 60, (1.0, 0.8, 0.6), 1.2, (0, 0.8, 0))
+
+def dining_table():
+    wood = material('table', (0.42, 0.24, 0.1), 0.25, grain=0.4, scale=7)
+    box(wood, (1.9, 0.06, 1.15), (0, 0.72, 0), 0.02)
+    for dx in (-0.85, 0.85):
+        for dz in (-0.48, 0.48):
+            box(wood, (0.08, 0.69, 0.08), (dx, 0.345, dz), 0.015)
+
+def crockery(x, z):
+    china = material('china', (0.8, 0.79, 0.75), 0.08)
+    rod(china, (x, 0.752, z), (x, 0.768, z), 0.17)
+    rod(china, (x, 0.768, z), (x, 0.8, z), 0.11)
+    food = material('soup', (0.6, 0.22, 0.02), 0.2, grain=0.3, scale=40)
+    rod(food, (x, 0.8, z), (x, 0.804, z), 0.098)
+    for o in (scene.collection.objects[-1], scene.collection.objects[-2], scene.collection.objects[-3]):
+        o.data.bevel_resolution = 16
+
+def care_meal():
+    home()
+    dining_table()
+    crockery(0.25, 0.1)
+    at = (0.3, 1.12, 0.14)
+    assist(at, (-0.65, 0.75, -0.2))
+    rod(M['steel'], (0.3, 1.02, 0.14), (0.28, 0.9, 0.22), 0.008)
+    o = ball(M['steel'], (0.27, 0.87, 0.245), 0.04, 1, 3); o.scale = (0.8, 1.25, 0.3)
+    rod(material('napkin', (0.25, 0.04, 0.02), 0.85), (-0.3, 0.755, 0.2), (-0.3, 0.765, 0.2), 0.12)
+    return (0.85, 1.85, 3.0), (-0.12, 1.44, -0.05), 39, 3.5
+
+def care_drink():
+    home(2.2)
+    dining_table()
+    china = material('mug', (0.02, 0.18, 0.32), 0.1)
+    at = (0.35, 1.22, 0.15)
+    assist(at, (-0.6, 0.75, -0.2))
+    rod(china, (0.35, 0.98, 0.15), (0.35, 1.11, 0.15), 0.055)
+    rod(M['white'], (0.35, 1.06, 0.15), (0.39, 1.3, 0.2), 0.007)
+    for s in (-1, 1):
+        box(M['rubber'], (0.018, 0.13, 0.04), (0.35 + s * 0.064, 1.07, 0.15), 0.006)
+    box(M['white'], (0.15, 0.025, 0.07), (0.35, 1.135, 0.15), 0.008)
+    crockery(-0.4, 0.15)
+    return (0.85, 1.9, 3.0), (-0.1, 1.48, -0.05), 39, 3.5
+
+def care_reading():
+    home(1.3)
+    dining_table()
+    paper = material('paper', (0.75, 0.72, 0.62), 0.8, grain=0.06)
+    ink = material('ink', (0.03, 0.03, 0.035), 0.8)
+    for s in (-1, 1):
+        box(paper, (0.34, 0.03, 0.44), (0.2 + s * 0.17, 0.77, 0.12), 0.006)
+        for i in range(17):
+            box(ink, (random.uniform(0.17, 0.27), 0.001, 0.008), (0.2 + s * 0.17, 0.786, -0.06 + i * 0.022), 0)
+    box(material('cover', (0.18, 0.02, 0.015), 0.5), (0.72, 0.012, 0.47), (0.2, 0.756, 0.12), 0.004)
+    o = box(paper, (0.3, 0.004, 0.43), (0.32, 0.87, 0.12), 0)
+    o.rotation_euler = (0, -0.65, 0)
+    assist((0.44, 1.12, 0.12), (-0.6, 0.75, -0.22))
+    rod(M['steel'], (0.44, 1.02, 0.12), (0.44, 0.97, 0.12), 0.012)
+    ball(M['rubber'], (0.44, 0.96, 0.12), 0.022)
+    return (0.7, 2.15, 2.8), (-0.1, 1.37, 0), 39, 3.5
+
+def care_rehab():
+    home(4.6)
+    dining_table()
+    rail = glow((1.0, 0.3, 0.05), 2.5)
+    pts = [(0.45 * math.cos(k / 40 * math.pi * 1.3 - 0.4), 1.12 + 0.17 * math.sin(k / 40 * math.pi * 1.3 - 0.4), 0.16) for k in range(41)]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        if i % 2 == 0:
+            rod(rail, a, b, 0.007)
+    at = pts[24]
+    assist((at[0], at[1] + 0.14, at[2]), (-0.75, 0.75, -0.2))
+    rod(M['black'], (at[0] - 0.09, at[1], at[2]), (at[0] + 0.09, at[1], at[2]), 0.03)
+    rod(M['steel'], (at[0], at[1], at[2]), (at[0], at[1] + 0.05, at[2]), 0.02)
+    for x, c in ((-0.6, 'paint'), (-0.38, 'orange'), (0.55, 'yellow')):
+        box(M[c], (0.11, 0.11, 0.11), (x, 0.805, 0.25), 0.015)
+    return (0.75, 1.95, 3.1), (-0.17, 1.49, -0.02), 39, 3.5
+
+def care_kitchen():
+    home(3.0)
+    body_ = material('cabinet', (0.28, 0.35, 0.3), 0.4, grain=0.08)
+    box(body_, (2.4, 0.72, 0.65), (0.25, 0.36, -0.1), 0.015)
+    top = material('stone', (0.18, 0.17, 0.16), 0.12, grain=0.6, scale=14)
+    box(top, (2.46, 0.05, 0.7), (0.25, 0.745, -0.1), 0.01)
+    for x in (-0.55, 0.25, 1.05):
+        box(body_, (0.76, 0.3, 0.02), (x, 0.53, 0.235), 0.008)
+        rod(M['steel'], (x - 0.14, 0.58, 0.28), (x + 0.14, 0.58, 0.28), 0.014)
+    glass = material('jar', (0.85, 0.9, 0.9), 0.03)
+    glass.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.92
+    for x, c in ((-0.75, (0.5, 0.2, 0.03)), (-0.52, (0.6, 0.55, 0.4)), (1.15, (0.15, 0.05, 0.02))):
+        rod(material('dry', c, 0.8, grain=0.6, scale=60), (x, 0.775, -0.25), (x, 0.9, -0.25), 0.067)
+        rod(glass, (x, 0.772, -0.25), (x, 0.97, -0.25), 0.075)
+        rod(M['copper'], (x, 0.97, -0.25), (x, 0.995, -0.25), 0.078)
+    at = (0.45, 1.2, 0.1)
+    assist(at, (-0.6, 0.77, -0.12))
+    for s in (-1, 1):
+        box(M['rubber'], (0.02, 0.13, 0.045), (0.45 + s * 0.084, 1.06, 0.1), 0.006)
+    box(M['white'], (0.2, 0.03, 0.08), (0.45, 1.115, 0.1), 0.01)
+    rod(glass, (0.45, 0.98, 0.1), (0.45, 1.1, 0.1), 0.072)
+    rod(M['orange'], (0.45, 1.1, 0.1), (0.45, 1.125, 0.1), 0.074)
+    return (0.95, 1.85, 3.1), (-0.05, 1.46, -0.08), 39, 3.5
+
+def care_workshop():
+    hall(0.7)
+    work_table(0.25, 0.75, 1.6, 0.9)
+    at = (0.45, 1.15, 0.08)
+    assist(at, (-0.6, 0.75, -0.18))
+    box(M['cast'], (0.42, 0.14, 0.26), (0.45, 0.82, 0.08), 0.03)
+    for x in (0.34, 0.56):
+        rod(M['steel'], (x, 0.89, 0.08), (x, 0.9, 0.08), 0.045)
+        rod(M['black'], (x, 0.9, 0.08), (x, 0.902, 0.08), 0.022)
+    rod(M['black'], (0.45, 1.06, 0.08), (0.45, 0.98, 0.08), 0.034)
+    rod(M['steel'], (0.45, 0.98, 0.08), (0.45, 0.9, 0.08), 0.01)
+    prop('Drill_01', (-0.3, 0.75, 0.22), 2.1)
+    for i in range(16):
+        x, z = random.uniform(0.75, 0.98), random.uniform(0.02, 0.32)
+        rod(M['steel'], (x, 0.756, z), (x + 0.05, 0.756, z + random.uniform(-0.03, 0.03)), 0.006)
+    return (1.0, 1.95, 3.1), (-0.02, 1.46, -0.06), 39, 3.5
+
 RECIPES = [palletising, grinding, painting, tending, bonding, electronics,
            substation, mine, plant, rubble, warehouse, solar,
            fulfilment, hospital_delivery, line_feeding, greenhouse, server_room, cleaning,
            turbine, bridge, powerline, stockcount, crop_scout, roof_survey,
            printing, routing, waterjet, transplanting, lab_gantry, sorting,
-           weeding, orchard, haulage, snow, line_marking, forestry]
+           weeding, orchard, haulage, snow, line_marking, forestry,
+           human_factory, reception, museum, classroom, shelf_stocking, inspection_panel,
+           hull, pipeline, fishfarm, dam, reef, jacket,
+           care_meal, care_drink, care_reading, care_rehab, care_kitchen, care_workshop]
 
 for number, recipe in enumerate(RECIPES):
     if ONLY and recipe.__name__ not in ONLY:

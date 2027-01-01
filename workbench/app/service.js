@@ -521,12 +521,14 @@ export function service(scene, task) {
       };
     } else {
       const base = root(rig, 0, bed, -0.504);
-      cyl(base, black, 0, 0.102, 0, 0.304, 0.202);
-      cyl(base, white, 0, 0.252, 0, 0.271, 0.13);
+      const foot = root(base);
+      cyl(foot, black, 0, 0.102, 0, 0.304, 0.202);
+      cyl(foot, white, 0, 0.252, 0, 0.271, 0.13);
       const joint = root(base, 0, 0.429, 0),
         fore = root(joint, 0.986, 0, 0),
         end = root(fore, 0.96, 0, 0);
-      for (const [index, parent] of [joint, fore, end].entries()) {
+      const skins = [joint, fore, end].map((part) => root(part));
+      for (const [index, parent] of skins.entries()) {
         axle(parent, accent, 0, 0, 0, 0.172 - index * 0.031, 0.269 - index * 0.036);
         axle(parent, black, 0, 0, 0.138 - index * 0.016, 0.123 - index * 0.029, 0.029);
         axle(parent, silver, 0, 0, 0.156 - index * 0.016, 0.086 - index * 0.02, 0.019);
@@ -534,6 +536,11 @@ export function service(scene, task) {
           box(parent, white, 0.486, 0, 0, 0.965, 0.205, 0.192, 0.069);
           box(parent, panel, 0.475, 0.028, 0.096, 0.344, 0.045, 0.014);
         }
+      }
+      if (task.robot === 'Assisted device') {
+        [foot, ...skins].forEach((o) => { o.userData.keep = true; });
+        swapModel('robots/assist.glb', { base: foot });
+        ['upper', 'fore', 'wrist'].forEach((name, i) => swapModel('robots/assist.glb', { [name]: skins[i] }));
       }
       move = (x, y, z) => {
         const dz = z + 0.504,

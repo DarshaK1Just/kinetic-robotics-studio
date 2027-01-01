@@ -392,16 +392,28 @@ export function field(scene, task) {
       };
     } else {
       const base = group(body, 0, 0.05, 0.98);
-      cyl(base, dark, 0, 0.3, 0, 0.29, 0.6);
-      cyl(base, orange, 0, 0.61, 0, 0.244, 0.12);
+      const foot = group(base, 0, 0, 0);
+      cyl(foot, dark, 0, 0.3, 0, 0.29, 0.6);
+      cyl(foot, orange, 0, 0.61, 0, 0.244, 0.12);
       const a = group(base, 0, 0.77, 0),
         b = group(a, 1.03, 0, 0);
       const armColor = robot === 'Assisted device' ? white : orange;
-      for (const seg of [a, b]) {
+      const skins = [a, b].map((joint) => group(joint, 0, 0, 0));
+      for (const seg of skins) {
         box(seg, armColor, 0.51, 0, 0, 1.02, 0.205, 0.187, 0.051);
         box(seg, dark, 0.53, 0.064, 0.097, 0.54, 0.044, 0.01);
         cyl(seg, trim, 0, 0, 0, 0.155, 0.28, 'z');
         cyl(seg, steel, 0, 0, 0.147, 0.089, 0.017, 'z');
+      }
+      if (robot === 'Assisted device') {
+        const head = group(base, 0, 0.341, 0);
+        [foot, head, ...skins].forEach((o) => { o.userData.keep = true; });
+        skins[0].scale.x = 1.03 / 0.986;
+        skins[1].scale.x = 1.03 / 0.96;
+        swapModel('robots/assist.glb', { post: foot });
+        swapModel('robots/assist.glb', { base: head });
+        swapModel('robots/assist.glb', { upper: skins[0] });
+        swapModel('robots/assist.glb', { fore: skins[1] });
       }
       positionArm = (x, y, z) => {
         const radial = Math.hypot(x, z - 0.98),
