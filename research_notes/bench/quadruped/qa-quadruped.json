@@ -1,0 +1,23 @@
+{
+ "seconds": 6.0,
+ "distance_m": 2.34,
+ "speed_m_s": 0.65,
+ "stance_foot_slip_mm": 0,
+ "min_feet_down": 2,
+ "foot_lowest_mm": -0.0,
+ "foot_clearance_over_hose_mm": 57.6,
+ "knee_interior_deg": [
+  51.2,
+  123.0
+ ],
+ "hip_roll_deg": [
+  -0.0,
+  0.0
+ ],
+ "peak_leg_extension": 0.879,
+ "gauge_off_camera_axis_deg": 0.0,
+ "gauge_width_px_at_1920": 719,
+ "camera_frames_body_hidden": 0,
+ "hidden_by": [],
+ "method": "kinematic trot; two-foot support phases are not dynamically balanced or simulated, and no controller or terrain sensing is modelled"
+}
