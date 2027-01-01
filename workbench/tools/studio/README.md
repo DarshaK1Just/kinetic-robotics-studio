@@ -25,6 +25,7 @@
 | `excavator.py` | Thirteenth benchmark: tracked excavator digging and dumping | Earthmoving scenes |
 | `scara.py` | Fourteenth benchmark: SCARA placing chips on a board | Electronics scenes |
 | `pipettor.py` | Fifteenth benchmark: Cartesian pipetting into a well plate | Lab scenes |
+| `cobot.py` | Sixteenth benchmark: collaborative arm screwdriving | Assembly scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -49,3 +50,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/excavator.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/scara.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/pipettor.py -- stills <dir>   # also motion, qa
+    blender -b -P workbench/tools/studio/cobot.py -- stills <dir>   # also motion, qa

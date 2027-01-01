@@ -1,0 +1,19 @@
+{
+ "seconds": 11.6,
+ "screws": 4,
+ "cycle_s": 2.9,
+ "screw_position_error_mm": 0.078,
+ "peak_reach_fraction": 0.757,
+ "peak_base_shoulder_forearm_deg_s": [
+  158,
+  78,
+  92
+ ],
+ "assumed_joint_limit_deg_s": 180,
+ "peak_tool_speed_m_s": 0.95,
+ "assumed_tool_speed_limit_m_s": 1.0,
+ "min_height_over_part_between_holes_mm": 31.5,
+ "camera_frames_tool_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted inverse kinematics; no torque control, force limiting, person detection or safety rating"
+}

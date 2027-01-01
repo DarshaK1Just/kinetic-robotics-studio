@@ -10,7 +10,7 @@ A Cartesian lab robot draws reagent into eight tips and fills four columns of a 
 | Clear of plate and trough while travelling | PASS | 47.6 mm and 32.0 mm |
 | Tips reach into the reagent | PASS | 7.0 mm |
 | Camera sees the tips | PASS | No hidden frames |
-| Frame integrity | See `pipettor/motion-frames.json` | First version had a fast pan at the start, then calmed |
+| Frame integrity | PASS on second try | First version panned too fast at the start (one brightness jump) |
 | Dispensed volume accuracy, droplets, tip change | UNVERIFIED | 214 uL a well is the drawn geometry, not a measurement |
 | Photorealism | FAIL, narrow | Claude's judgement: liquid barely reads in the wells from the film camera, no cables or wear |
 
