@@ -1,0 +1,1450 @@
+{
+ "painting": {
+  "camera_clearance_m": 2.2,
+  "sky_pct": 3.9,
+  "bare_floor_pct": 59.1,
+  "robot_pct": 19.6,
+  "objects": 2640,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b",
+  "materials": 14,
+  "textured_materials": 4
+ },
+ "substation": {
+  "camera_clearance_m": 0.987,
+  "sky_pct": 17.0,
+  "bare_floor_pct": 32.3,
+  "robot_pct": 11.3,
+  "objects": 2803,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.008,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "s.2588",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "warehouse": {
+  "camera_clearance_m": 0.579,
+  "sky_pct": 18.8,
+  "bare_floor_pct": 46.9,
+  "robot_pct": 10.3,
+  "objects": 619,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.008,
+  "floating_props": 183,
+  "floating_examples": [
+   [
+    0.09,
+    0.0,
+    0.06,
+    0.05
+   ],
+   [
+    0.09,
+    0.0,
+    0.06,
+    0.05
+   ],
+   [
+    0.09,
+    0.0,
+    0.06,
+    0.24
+   ]
+  ],
+  "nearest": "b.423",
+  "materials": 11,
+  "textured_materials": 1
+ },
+ "line_feeding": {
+  "camera_clearance_m": 1.5,
+  "sky_pct": 8.2,
+  "bare_floor_pct": 61.9,
+  "robot_pct": 10.4,
+  "objects": 93,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.008,
+  "floating_props": 21,
+  "floating_examples": [
+   [
+    0.09,
+    0.6,
+    0.09,
+    0.74
+   ],
+   [
+    0.09,
+    0.6,
+    0.09,
+    0.74
+   ],
+   [
+    0.09,
+    0.6,
+    0.09,
+    0.74
+   ]
+  ],
+  "nearest": "b",
+  "materials": 14,
+  "textured_materials": 4
+ },
+ "turbine": {
+  "camera_clearance_m": 2.048,
+  "sky_pct": 61.1,
+  "bare_floor_pct": 0.0,
+  "robot_pct": 6.4,
+  "objects": 46,
+  "props_meeting_robot": 8,
+  "robot_lowest_m": 0.922,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "r.003",
+  "materials": 11,
+  "textured_materials": 0
+ },
+ "crop_scout": {
+  "camera_clearance_m": 1.527,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 35.2,
+  "robot_pct": 3.6,
+  "objects": 3940,
+  "props_meeting_robot": 8,
+  "robot_lowest_m": 0.922,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "t.2753",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "waterjet": {
+  "camera_clearance_m": 0.866,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 0.0,
+  "robot_pct": 5.6,
+  "objects": 1202,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "portal_black",
+  "materials": 16,
+  "textured_materials": 3
+ },
+ "weeding": {
+  "camera_clearance_m": 0.958,
+  "sky_pct": 7.7,
+  "bare_floor_pct": 32.1,
+  "robot_pct": 23.7,
+  "objects": 2791,
+  "props_meeting_robot": 23,
+  "robot_lowest_m": -0.011,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "t.1853",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "line_marking": {
+  "camera_clearance_m": 1.181,
+  "sky_pct": 3.4,
+  "bare_floor_pct": 23.7,
+  "robot_pct": 15.0,
+  "objects": 4078,
+  "props_meeting_robot": 55,
+  "robot_lowest_m": -0.011,
+  "floating_props": 18,
+  "floating_examples": [
+   [
+    3.8,
+    0.7,
+    0.35,
+    0.44
+   ],
+   [
+    3.8,
+    0.7,
+    0.35,
+    0.86
+   ],
+   [
+    3.8,
+    0.7,
+    0.35,
+    1.29
+   ]
+  ],
+  "nearest": "t.3218",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "museum": {
+  "camera_clearance_m": 1.6,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 0.0,
+  "robot_pct": 11.4,
+  "objects": 41,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.001,
+  "floating_props": 6,
+  "floating_examples": [
+   [
+    1.12,
+    0.02,
+    0.82,
+    1.34
+   ],
+   [
+    0.24,
+    0.01,
+    0.1,
+    1.25
+   ],
+   [
+    1.12,
+    0.02,
+    0.82,
+    1.34
+   ]
+  ],
+  "nearest": "b",
+  "materials": 14,
+  "textured_materials": 0
+ },
+ "hull": {
+  "camera_clearance_m": 0.484,
+  "sky_pct": 0.1,
+  "bare_floor_pct": 8.1,
+  "robot_pct": 17.2,
+  "objects": 3654,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.275,
+  "floating_props": 1,
+  "floating_examples": [
+   [
+    0.07,
+    0.07,
+    0.05,
+    3.12
+   ]
+  ],
+  "nearest": "s.1298",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "reef": {
+  "camera_clearance_m": 0.117,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 59.6,
+  "robot_pct": 15.6,
+  "objects": 3739,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.011,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.21,
+    0.05,
+    0.03,
+    1.06
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    1.16
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    1.09
+   ]
+  ],
+  "nearest": "s.1197",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "care_reading": {
+  "camera_clearance_m": 2.15,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 6.9,
+  "robot_pct": 15.1,
+  "objects": 234,
+  "props_meeting_robot": 1,
+  "robot_lowest_m": 0.0,
+  "floating_props": 24,
+  "floating_examples": [
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.23
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.65
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.72
+   ]
+  ],
+  "nearest": "b",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "palletising": {
+  "camera_clearance_m": 2.1,
+  "sky_pct": 16.3,
+  "bare_floor_pct": 52.3,
+  "robot_pct": 15.8,
+  "objects": 73,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.0,
+  "floating_props": 15,
+  "floating_examples": [
+   [
+    1.3,
+    0.16,
+    0.03,
+    0.13
+   ],
+   [
+    1.3,
+    0.16,
+    0.03,
+    0.13
+   ],
+   [
+    1.3,
+    0.16,
+    0.03,
+    0.13
+   ]
+  ],
+  "nearest": "b",
+  "materials": 13,
+  "textured_materials": 4
+ },
+ "bonding": {
+  "camera_clearance_m": 1.4,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 36.0,
+  "robot_pct": 17.3,
+  "objects": 47,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b",
+  "materials": 15,
+  "textured_materials": 4
+ },
+ "plant": {
+  "camera_clearance_m": 0.95,
+  "sky_pct": 42.1,
+  "bare_floor_pct": 21.3,
+  "robot_pct": 13.6,
+  "objects": 86,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.02,
+  "floating_props": 6,
+  "floating_examples": [
+   [
+    0.6,
+    0.21,
+    0.43,
+    0.15
+   ],
+   [
+    0.42,
+    0.21,
+    0.44,
+    0.47
+   ],
+   [
+    0.6,
+    0.21,
+    0.43,
+    0.15
+   ]
+  ],
+  "nearest": "b",
+  "materials": 17,
+  "textured_materials": 8
+ },
+ "fulfilment": {
+  "camera_clearance_m": 0.223,
+  "sky_pct": 3.1,
+  "bare_floor_pct": 52.4,
+  "robot_pct": 15.5,
+  "objects": 637,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.008,
+  "floating_props": 195,
+  "floating_examples": [
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ]
+  ],
+  "nearest": "b.450",
+  "materials": 17,
+  "textured_materials": 1
+ },
+ "server_room": {
+  "camera_clearance_m": 0.386,
+  "sky_pct": 14.4,
+  "bare_floor_pct": 31.0,
+  "robot_pct": 11.5,
+  "objects": 2301,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.008,
+  "floating_props": 6,
+  "floating_examples": [
+   [
+    0.7,
+    0.08,
+    0.02,
+    2.94
+   ],
+   [
+    0.7,
+    0.08,
+    0.02,
+    2.47
+   ],
+   [
+    0.7,
+    0.08,
+    0.02,
+    2.94
+   ]
+  ],
+  "nearest": "b.1745",
+  "materials": 20,
+  "textured_materials": 0
+ },
+ "powerline": {
+  "camera_clearance_m": 2.142,
+  "sky_pct": 81.0,
+  "bare_floor_pct": 1.1,
+  "robot_pct": 5.0,
+  "objects": 247,
+  "props_meeting_robot": 8,
+  "robot_lowest_m": 1.122,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    6.8,
+    0.16,
+    0.15,
+    16.12
+   ],
+   [
+    6.8,
+    0.16,
+    0.15,
+    2.05
+   ],
+   [
+    6.8,
+    0.16,
+    0.15,
+    16.12
+   ]
+  ],
+  "nearest": "r.182",
+  "materials": 12,
+  "textured_materials": 0
+ },
+ "printing": {
+  "camera_clearance_m": 2.25,
+  "sky_pct": 0.7,
+  "bare_floor_pct": 10.6,
+  "robot_pct": 42.2,
+  "objects": 2939,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b",
+  "materials": 13,
+  "textured_materials": 3
+ },
+ "lab_gantry": {
+  "camera_clearance_m": 0.934,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 43.1,
+  "robot_pct": 1.6,
+  "objects": 728,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "portal_black",
+  "materials": 14,
+  "textured_materials": 0
+ },
+ "haulage": {
+  "camera_clearance_m": 1.18,
+  "sky_pct": 4.5,
+  "bare_floor_pct": 32.5,
+  "robot_pct": 17.7,
+  "objects": 886,
+  "props_meeting_robot": 15,
+  "robot_lowest_m": -0.013,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "c.302",
+  "materials": 10,
+  "textured_materials": 0
+ },
+ "human_factory": {
+  "camera_clearance_m": 1.9,
+  "sky_pct": 26.6,
+  "bare_floor_pct": 47.3,
+  "robot_pct": 9.5,
+  "objects": 57,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.001,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.02,
+    0.15,
+    0.06,
+    0.28
+   ],
+   [
+    0.02,
+    0.15,
+    0.06,
+    0.28
+   ],
+   [
+    0.02,
+    0.15,
+    0.06,
+    0.28
+   ]
+  ],
+  "nearest": "b",
+  "materials": 15,
+  "textured_materials": 4
+ },
+ "shelf_stocking": {
+  "camera_clearance_m": 1.9,
+  "sky_pct": 5.9,
+  "bare_floor_pct": 17.2,
+  "robot_pct": 11.9,
+  "objects": 349,
+  "props_meeting_robot": 1,
+  "robot_lowest_m": 0.001,
+  "floating_props": 103,
+  "floating_examples": [
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ]
+  ],
+  "nearest": "b",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "fishfarm": {
+  "camera_clearance_m": 0.099,
+  "sky_pct": 20.5,
+  "bare_floor_pct": 41.7,
+  "robot_pct": 18.6,
+  "objects": 2477,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.175,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.28
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.28
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.28
+   ]
+  ],
+  "nearest": "s.533",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "care_meal": {
+  "camera_clearance_m": 1.85,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 2.9,
+  "robot_pct": 13.3,
+  "objects": 200,
+  "props_meeting_robot": 2,
+  "robot_lowest_m": 0.0,
+  "floating_props": 42,
+  "floating_examples": [
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.42
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.61
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.95
+   ]
+  ],
+  "nearest": "b",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "care_kitchen": {
+  "camera_clearance_m": 1.85,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 2.8,
+  "robot_pct": 12.5,
+  "objects": 211,
+  "props_meeting_robot": 11,
+  "robot_lowest_m": 0.0,
+  "floating_props": 43,
+  "floating_examples": [
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.07
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.78
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.21
+   ]
+  ],
+  "nearest": "b",
+  "materials": 19,
+  "textured_materials": 0
+ },
+ "tending": {
+  "camera_clearance_m": 2.0,
+  "sky_pct": 6.4,
+  "bare_floor_pct": 30.7,
+  "robot_pct": 21.7,
+  "objects": 64,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.0,
+  "floating_props": 1,
+  "floating_examples": [
+   [
+    0.02,
+    0.02,
+    0.4,
+    1.0
+   ]
+  ],
+  "nearest": "b",
+  "materials": 18,
+  "textured_materials": 4
+ },
+ "mine": {
+  "camera_clearance_m": 0.941,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 25.5,
+  "robot_pct": 14.1,
+  "objects": 1550,
+  "props_meeting_robot": 1,
+  "robot_lowest_m": 0.006,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "rock.001",
+  "materials": 11,
+  "textured_materials": 0
+ },
+ "solar": {
+  "camera_clearance_m": 0.11,
+  "sky_pct": 25.0,
+  "bare_floor_pct": 40.3,
+  "robot_pct": 12.1,
+  "objects": 3206,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.006,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b.505",
+  "materials": 11,
+  "textured_materials": 0
+ },
+ "greenhouse": {
+  "camera_clearance_m": 0.383,
+  "sky_pct": 7.4,
+  "bare_floor_pct": 44.7,
+  "robot_pct": 12.2,
+  "objects": 6245,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.008,
+  "floating_props": 2721,
+  "floating_examples": [
+   [
+    0.11,
+    0.07,
+    0.02,
+    0.2
+   ],
+   [
+    0.11,
+    0.07,
+    0.02,
+    1.1
+   ],
+   [
+    0.11,
+    0.07,
+    0.02,
+    0.23
+   ]
+  ],
+  "nearest": "r.013",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "bridge": {
+  "camera_clearance_m": 2.397,
+  "sky_pct": 22.9,
+  "bare_floor_pct": 0.0,
+  "robot_pct": 3.3,
+  "objects": 650,
+  "props_meeting_robot": 8,
+  "robot_lowest_m": 1.924,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "r.002",
+  "materials": 12,
+  "textured_materials": 0
+ },
+ "roof_survey": {
+  "camera_clearance_m": 1.894,
+  "sky_pct": 10.6,
+  "bare_floor_pct": 0.0,
+  "robot_pct": 2.8,
+  "objects": 91,
+  "props_meeting_robot": 8,
+  "robot_lowest_m": 1.018,
+  "floating_props": 18,
+  "floating_examples": [
+   [
+    1.1,
+    0.72,
+    0.04,
+    0.2
+   ],
+   [
+    1.1,
+    0.72,
+    0.04,
+    0.2
+   ],
+   [
+    1.1,
+    0.72,
+    0.04,
+    0.2
+   ]
+  ],
+  "nearest": "b.005",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "transplanting": {
+  "camera_clearance_m": 2.5,
+  "sky_pct": 0.8,
+  "bare_floor_pct": 44.4,
+  "robot_pct": 37.0,
+  "objects": 769,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.0,
+  "floating_props": 57,
+  "floating_examples": [
+   [
+    0.05,
+    0.03,
+    0.01,
+    0.04
+   ],
+   [
+    0.05,
+    0.03,
+    0.01,
+    0.04
+   ],
+   [
+    0.05,
+    0.03,
+    0.01,
+    0.03
+   ]
+  ],
+  "nearest": "b",
+  "materials": 11,
+  "textured_materials": 0
+ },
+ "orchard": {
+  "camera_clearance_m": 0.816,
+  "sky_pct": 8.7,
+  "bare_floor_pct": 33.9,
+  "robot_pct": 18.8,
+  "objects": 13771,
+  "props_meeting_robot": 17,
+  "robot_lowest_m": -0.011,
+  "floating_props": 4357,
+  "floating_examples": [
+   [
+    0.11,
+    0.07,
+    0.02,
+    1.44
+   ],
+   [
+    0.11,
+    0.07,
+    0.02,
+    1.02
+   ],
+   [
+    0.11,
+    0.07,
+    0.02,
+    0.92
+   ]
+  ],
+  "nearest": "l.9122",
+  "materials": 18,
+  "textured_materials": 0
+ },
+ "forestry": {
+  "camera_clearance_m": 0.86,
+  "sky_pct": 5.4,
+  "bare_floor_pct": 12.0,
+  "robot_pct": 17.1,
+  "objects": 10854,
+  "props_meeting_robot": 40,
+  "robot_lowest_m": -0.011,
+  "floating_props": 5075,
+  "floating_examples": [
+   [
+    0.88,
+    0.11,
+    0.26,
+    5.94
+   ],
+   [
+    0.55,
+    0.19,
+    0.4,
+    1.95
+   ],
+   [
+    1.06,
+    0.13,
+    0.68,
+    3.8
+   ]
+  ],
+  "nearest": "t.1467",
+  "materials": 16,
+  "textured_materials": 0
+ },
+ "classroom": {
+  "camera_clearance_m": 1.75,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 3.5,
+  "robot_pct": 8.4,
+  "objects": 46,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.001,
+  "floating_props": 5,
+  "floating_examples": [
+   [
+    1.09,
+    0.09,
+    0.0,
+    0.31
+   ],
+   [
+    0.84,
+    0.09,
+    0.0,
+    1.67
+   ],
+   [
+    0.9,
+    0.55,
+    0.04,
+    0.7
+   ]
+  ],
+  "nearest": "b",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "pipeline": {
+  "camera_clearance_m": 0.262,
+  "sky_pct": 5.8,
+  "bare_floor_pct": 44.8,
+  "robot_pct": 15.5,
+  "objects": 2246,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.103,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.21,
+    0.05,
+    0.03,
+    1.23
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    1.23
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    0.59
+   ]
+  ],
+  "nearest": "s.662",
+  "materials": 14,
+  "textured_materials": 0
+ },
+ "jacket": {
+  "camera_clearance_m": 0.334,
+  "sky_pct": 26.3,
+  "bare_floor_pct": 32.4,
+  "robot_pct": 19.5,
+  "objects": 4754,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.225,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.47
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.53
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    3.53
+   ]
+  ],
+  "nearest": "s.304",
+  "materials": 14,
+  "textured_materials": 0
+ },
+ "care_rehab": {
+  "camera_clearance_m": 1.95,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 3.3,
+  "robot_pct": 11.5,
+  "objects": 219,
+  "props_meeting_robot": 2,
+  "robot_lowest_m": 0.0,
+  "floating_props": 39,
+  "floating_examples": [
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.26
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.94
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.78
+   ]
+  ],
+  "nearest": "b",
+  "materials": 15,
+  "textured_materials": 0
+ },
+ "grinding": {
+  "camera_clearance_m": 1.65,
+  "sky_pct": 14.4,
+  "bare_floor_pct": 40.0,
+  "robot_pct": 27.0,
+  "objects": 552,
+  "props_meeting_robot": 1,
+  "robot_lowest_m": 0.0,
+  "floating_props": 92,
+  "floating_examples": [
+   [
+    0.06,
+    0.01,
+    0.11,
+    0.15
+   ],
+   [
+    0.06,
+    0.03,
+    0.03,
+    0.17
+   ],
+   [
+    0.04,
+    0.02,
+    0.06,
+    0.33
+   ]
+  ],
+  "nearest": "b",
+  "materials": 16,
+  "textured_materials": 4
+ },
+ "electronics": {
+  "camera_clearance_m": 0.933,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 36.1,
+  "robot_pct": 13.2,
+  "objects": 178,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b.003",
+  "materials": 14,
+  "textured_materials": 4
+ },
+ "rubble": {
+  "camera_clearance_m": 0.597,
+  "sky_pct": 21.3,
+  "bare_floor_pct": 14.8,
+  "robot_pct": 8.4,
+  "objects": 1652,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.006,
+  "floating_props": 42,
+  "floating_examples": [
+   [
+    0.09,
+    0.06,
+    0.05,
+    0.06
+   ],
+   [
+    0.07,
+    0.04,
+    0.03,
+    0.06
+   ],
+   [
+    0.1,
+    0.04,
+    0.04,
+    0.39
+   ]
+  ],
+  "nearest": "r.026",
+  "materials": 12,
+  "textured_materials": 0
+ },
+ "hospital_delivery": {
+  "camera_clearance_m": 1.35,
+  "sky_pct": 2.6,
+  "bare_floor_pct": 35.7,
+  "robot_pct": 11.6,
+  "objects": 53,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.008,
+  "floating_props": 13,
+  "floating_examples": [
+   [
+    0.04,
+    0.05,
+    0.3,
+    0.95
+   ],
+   [
+    0.28,
+    0.02,
+    0.12,
+    1.2
+   ],
+   [
+    0.04,
+    0.05,
+    0.3,
+    0.95
+   ]
+  ],
+  "nearest": "b",
+  "materials": 25,
+  "textured_materials": 1
+ },
+ "cleaning": {
+  "camera_clearance_m": 1.0,
+  "sky_pct": 22.0,
+  "bare_floor_pct": 51.4,
+  "robot_pct": 10.0,
+  "objects": 63,
+  "props_meeting_robot": 1,
+  "robot_lowest_m": -0.008,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "b",
+  "materials": 12,
+  "textured_materials": 0
+ },
+ "stockcount": {
+  "camera_clearance_m": 0.381,
+  "sky_pct": 10.5,
+  "bare_floor_pct": 23.0,
+  "robot_pct": 6.7,
+  "objects": 754,
+  "props_meeting_robot": 9,
+  "robot_lowest_m": 1.322,
+  "floating_props": 227,
+  "floating_examples": [
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ],
+   [
+    0.9,
+    0.12,
+    0.03,
+    3.58
+   ]
+  ],
+  "nearest": "b.443",
+  "materials": 19,
+  "textured_materials": 1
+ },
+ "routing": {
+  "camera_clearance_m": 1.893,
+  "sky_pct": 0.2,
+  "bare_floor_pct": 7.1,
+  "robot_pct": 12.2,
+  "objects": 2810,
+  "props_meeting_robot": 3,
+  "robot_lowest_m": 0.0,
+  "floating_props": 0,
+  "floating_examples": [],
+  "nearest": "portal_orange",
+  "materials": 13,
+  "textured_materials": 3
+ },
+ "sorting": {
+  "camera_clearance_m": 2.2,
+  "sky_pct": 0.4,
+  "bare_floor_pct": 9.9,
+  "robot_pct": 40.6,
+  "objects": 101,
+  "props_meeting_robot": 6,
+  "robot_lowest_m": 0.0,
+  "floating_props": 3,
+  "floating_examples": [
+   [
+    0.12,
+    0.12,
+    0.11,
+    0.03
+   ],
+   [
+    0.5,
+    0.36,
+    0.22,
+    0.71
+   ],
+   [
+    0.5,
+    0.36,
+    0.22,
+    0.71
+   ]
+  ],
+  "nearest": "b",
+  "materials": 15,
+  "textured_materials": 3
+ },
+ "snow": {
+  "camera_clearance_m": 0.124,
+  "sky_pct": 13.0,
+  "bare_floor_pct": 32.7,
+  "robot_pct": 17.2,
+  "objects": 3591,
+  "props_meeting_robot": 20,
+  "robot_lowest_m": -0.011,
+  "floating_props": 9,
+  "floating_examples": [
+   [
+    0.05,
+    0.05,
+    0.05,
+    0.13
+   ],
+   [
+    0.09,
+    0.1,
+    0.1,
+    0.05
+   ],
+   [
+    0.05,
+    0.05,
+    0.05,
+    0.03
+   ]
+  ],
+  "nearest": "s.402",
+  "materials": 13,
+  "textured_materials": 0
+ },
+ "reception": {
+  "camera_clearance_m": 1.6,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 0.5,
+  "robot_pct": 14.2,
+  "objects": 78,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": 0.001,
+  "floating_props": 2,
+  "floating_examples": [
+   [
+    2.6,
+    0.02,
+    0.03,
+    2.54
+   ],
+   [
+    1.7,
+    0.01,
+    0.02,
+    0.13
+   ]
+  ],
+  "nearest": "b",
+  "materials": 10,
+  "textured_materials": 0
+ },
+ "inspection_panel": {
+  "camera_clearance_m": 1.9,
+  "sky_pct": 17.5,
+  "bare_floor_pct": 12.3,
+  "robot_pct": 12.4,
+  "objects": 211,
+  "props_meeting_robot": 2,
+  "robot_lowest_m": 0.001,
+  "floating_props": 6,
+  "floating_examples": [
+   [
+    0.18,
+    0.01,
+    0.14,
+    0.04
+   ],
+   [
+    0.18,
+    0.01,
+    0.14,
+    0.04
+   ],
+   [
+    0.18,
+    0.01,
+    0.14,
+    0.04
+   ]
+  ],
+  "nearest": "b",
+  "materials": 154,
+  "textured_materials": 1
+ },
+ "dam": {
+  "camera_clearance_m": 0.437,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 0.8,
+  "robot_pct": 17.6,
+  "objects": 2802,
+  "props_meeting_robot": 0,
+  "robot_lowest_m": -0.025,
+  "floating_props": 4,
+  "floating_examples": [
+   [
+    0.21,
+    0.05,
+    0.03,
+    2.43
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    2.43
+   ],
+   [
+    0.21,
+    0.05,
+    0.03,
+    2.43
+   ]
+  ],
+  "nearest": "s.1171",
+  "materials": 14,
+  "textured_materials": 0
+ },
+ "care_drink": {
+  "camera_clearance_m": 1.9,
+  "sky_pct": 0.0,
+  "bare_floor_pct": 2.8,
+  "robot_pct": 13.0,
+  "objects": 202,
+  "props_meeting_robot": 9,
+  "robot_lowest_m": 0.0,
+  "floating_props": 43,
+  "floating_examples": [
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.94
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.15
+   ],
+   [
+    0.17,
+    0.09,
+    0.02,
+    0.08
+   ]
+  ],
+  "nearest": "b",
+  "materials": 15,
+  "textured_materials": 0
+ },
+ "care_workshop": {
+  "camera_clearance_m": 1.95,
+  "sky_pct": 26.0,
+  "bare_floor_pct": 50.1,
+  "robot_pct": 12.1,
+  "objects": 61,
+  "props_meeting_robot": 2,
+  "robot_lowest_m": 0.0,
+  "floating_props": 7,
+  "floating_examples": [
+   [
+    0.05,
+    0.02,
+    0.01,
+    0.08
+   ],
+   [
+    0.05,
+    0.02,
+    0.01,
+    0.08
+   ],
+   [
+    0.05,
+    0.01,
+    0.01,
+    0.08
+   ]
+  ],
+  "nearest": "b",
+  "materials": 13,
+  "textured_materials": 5
+ }
+}
