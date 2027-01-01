@@ -1,0 +1,25 @@
+{
+ "seconds": 6.0,
+ "picks": 11,
+ "picks_per_minute": 120,
+ "belt_m_s": 0.3,
+ "pick_position_error_mm": 0.0,
+ "relative_speed_at_grab_mm_s": 0.7,
+ "forearm_length_error_mm": 0.0001,
+ "upper_arm_deg": [
+  -36.5,
+  93.3
+ ],
+ "peak_joint_speed_deg_s": 810,
+ "assumed_joint_limit_deg_s": 900,
+ "within_joint_speed": true,
+ "peak_tool_acceleration_m_s2": 72.6,
+ "assumed_upper_arm_range_deg": [
+  -45,
+  95
+ ],
+ "within_arm_range": true,
+ "camera_frames_cup_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted tool path with analytic delta kinematics; no vision, vacuum, payload dynamics or hygiene design assessed"
+}

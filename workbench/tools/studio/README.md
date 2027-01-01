@@ -17,6 +17,7 @@
 | `amr.py` | Sixth benchmark: warehouse robot, racking, braking and clearance checks | Other warehouse scenes |
 | `pharma.py` | Seventh benchmark: vial filling isolator, SCARA stoppering | Pharma and lab scenes |
 | `surgical.py` | Eighth benchmark: three-arm system, ports, training phantom | Other theatre scenes |
+| `delta.py` | Ninth benchmark: delta picker on a moving belt | Packing scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -34,3 +35,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/amr.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/pharma.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/surgical.py -- stills <dir>   # also motion, qa
+    blender -b -P workbench/tools/studio/delta.py -- stills <dir>   # also motion, qa
