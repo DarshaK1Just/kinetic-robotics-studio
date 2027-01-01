@@ -14,9 +14,9 @@ renderer.toneMapping = THREE.AgXToneMapping; renderer.shadowMap.enabled = true; 
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1c20);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
 const key = new THREE.DirectionalLight(0xfff0e0, 2.2); key.position.set(-3, 5, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3}); scene.add(key);
+Object.assign(key.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3}); key.shadow.bias = -.0003; key.shadow.normalBias = .02; scene.add(key);
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .05, 60);
-camera.position.set(-.7, 1.7, 2.1); camera.lookAt(.55, .95, 0);
+camera.position.set(-1.25, 1.85, 1.72); camera.lookAt(.75, .9, -.05);
 const t0 = performance.now();
 const draco = new DRACOLoader().setDecoderPath('/workbench/node_modules/three/examples/jsm/libs/draco/gltf/');
 const [gltf, expected] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(dir + 'weld-cell.glb'), fetch(dir + 'expected.json').then(r => r.json())]);
@@ -33,11 +33,56 @@ for (const s of expected.tips) {                     // web pose against the Ble
   worst = Math.max(worst, p.distanceTo(new THREE.Vector3(s.tip[0], s.tip[2], -s.tip[1])));
 }
 const result = {loadMs: Math.round(loadMs), clips: gltf.animations.length, parityMaxMm: +(worst * 1000).toFixed(3), samples: expected.tips.length};
+// Conduit, arc, bead, sparks and fume are rebuilt in the browser: glTF carries only the joints.
+const links = [gltf.scene.getObjectByName('arm') || gltf.scene.getObjectByName('arm_root'), ...[1, 2, 3, 4, 5, 6].map(k => gltf.scene.getObjectByName('arm_J' + k))];
+const base = links[0] || j6;
+const at = a => a.length === 3 ? at(a[0]).add(at(a[1])).multiplyScalar(.5).add(new THREE.Vector3(0, a[2], 0))
+  : (links[a[0]] || base).localToWorld(new THREE.Vector3(a[1][0], a[1][2], -a[1][1]));
+const rubber = new THREE.MeshStandardMaterial({color: 0x101012, roughness: .55});
+const hoses = expected.hoses.map(h => { const m = new THREE.Mesh(new THREE.BufferGeometry(), rubber); m.castShadow = true; m.frustumCulled = false; scene.add(m); return {m, h}; });
+const w = expected.weld, V3 = (x, y, z) => new THREE.Vector3(x, z, -y);
+const soft = document.createElement('canvas'); soft.width = soft.height = 64;
+const g2 = soft.getContext('2d'), grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+grad.addColorStop(0, '#ffff'); grad.addColorStop(.25, '#fff8'); grad.addColorStop(1, '#fff0'); g2.fillStyle = grad; g2.fillRect(0, 0, 64, 64);
+const map = new THREE.CanvasTexture(soft);
+const sprite = (color, size, additive) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map, color, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending})); s.scale.setScalar(size); scene.add(s); return s; };
+const glow = sprite(0xffe2b0, .11, true), core = sprite(0xdfeaff, .035, true);
+const arcLight = new THREE.PointLight(0xbfd4ff, 0, 3, 2); scene.add(arcLight);
+const bead = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, 1, 10), new THREE.MeshStandardMaterial({color: 0x8a8480, metalness: 1, roughness: .4}));
+bead.rotation.x = Math.PI / 2; scene.add(bead);
+const N = 220, sparks = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xffb45a, blending: THREE.AdditiveBlending, transparent: true}));
+const sp = new Float32Array(N * 6); sparks.geometry.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sparks.frustumCulled = false; scene.add(sparks);
+const parts = Array.from({length: N}, () => ({p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0}));
+const puffs = Array.from({length: 14}, (_, i) => ({s: sprite(0x9aa0aa, .1, false), k: i / 14}));
+function effects(t, dt) {
+  for (const {m, h} of hoses) {
+    m.geometry.dispose();
+    m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h.points.map(at)), 48, h.r, 8);
+  }
+  const on = t > w.on && t < w.off, tip = j6.localToWorld(new THREE.Vector3(tool[0], tool[2], -tool[1]));
+  glow.visible = core.visible = on; arcLight.intensity = on ? .5 + Math.random() * .5 : 0;
+  glow.position.copy(tip); core.position.copy(tip); arcLight.position.copy(tip).add(new THREE.Vector3(-.015, .02, 0));
+  const length = Math.max(0, Math.min(t, w.off) - w.on) * w.speed;
+  bead.visible = length > .001; bead.scale.y = length; bead.position.copy(V3(w.a[0] - .004, w.a[1] + length / 2, w.a[2] + .004));
+  parts.forEach((s, i) => {
+    s.life -= dt;
+    if (s.life <= 0 && on && Math.random() < dt * 5) { s.life = .15 + Math.random() * .5; s.p.copy(tip); s.v.set(-.75 + Math.random() * 1.2 - .6, Math.random() * 1.2, Math.random() * 2 - 1).multiplyScalar(.5 + Math.random()); }
+    if (s.life > 0) { s.v.y -= 9.81 * dt; s.p.addScaledVector(s.v, dt); if (s.p.y < w.a[2] - .012 && s.p.x > .89) { s.p.y = w.a[2] - .012; s.v.y *= -.35; s.v.multiplyScalar(.7); } }
+    const a = s.life > 0 ? s.p : tip, b = s.life > 0 ? s.p.clone().addScaledVector(s.v, -.014) : tip;
+    sp.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
+  });
+  sparks.geometry.attributes.position.needsUpdate = true;
+  for (const p of puffs) {
+    p.k = (p.k + dt * .35) % 1;
+    p.s.visible = on; p.s.position.set(tip.x + .04 * Math.sin(p.k * 9 + p.k), tip.y + .06 + p.k * .65, tip.z + .04 * Math.cos(p.k * 7));
+    p.s.scale.setScalar(.05 + p.k * .2); p.s.material.opacity = .16 * (1 - p.k);
+  }
+}
 const times = []; let last = performance.now(), start = last, clock = 0;
 renderer.setAnimationLoop(now => {
   const dt = now - last; last = now; clock += dt / 1000;
   if (now - start > 1500) times.push(dt);
-  mixer.setTime(clock % 53);
+  const t = (w.on - 2 + clock) % 53; mixer.setTime(t); gltf.scene.updateMatrixWorld(true); effects(t, Math.min(dt, 50) / 1000);
   renderer.render(scene, camera);
   if (times.length && now - start > 7500 && !result.fps) {
     const s = [...times].sort((a, b) => a - b);

@@ -10,13 +10,15 @@
 | `fx.py` | Arc, bead, stain, spatter, sparks, fume (pure functions of time) | Welding only |
 | `weld.py` | Lighting presets, shots, camera move, rendering | Pattern to split out when a second benchmark starts |
 | `qa.py` | Joint, singularity, collision, support and camera checks | Needs the welding names generalised |
+| `solar.py` | Second benchmark: PV row, cleaning robot, desert, its own checks | Pattern for field machines |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
 
-    python3 workbench/tools/studio/fetch_assets.py          # CC0 textures, 148 MB
+    python3 workbench/tools/studio/fetch_assets.py          # CC0 textures, 195 MB
     blender -b -P workbench/tools/studio/weld.py -- stills <dir>
     blender -b -P workbench/tools/studio/weld.py -- motion <dir>
     blender -b -P workbench/tools/studio/qa.py -- report.json
     blender -b -P workbench/tools/studio/export.py -- research_notes/bench/web
     python3 -m http.server 8791   # then open /workbench/tools/studio/viewer.html
+    blender -b -P workbench/tools/studio/solar.py -- stills <dir>   # also motion, qa

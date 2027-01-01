@@ -1,0 +1,100 @@
+# Production ledger
+
+One row per application. "Old" means the earlier scene is still what the project shows; it did not meet the standard.
+References for each industry are in `research_notes/ledger/`; per-scene faults are in `research_notes/audit/decisions.md`.
+
+## Architectures
+
+| Architecture | Scenes | Model at benchmark level |
+|---|---|---|
+| Six-axis industrial arm | 6 | Yes: welding arm |
+| Collaborative arm | 1 | No |
+| SCARA | 1 | No |
+| Delta picker | 1 | No |
+| Cartesian robot | 1 | No |
+| Gantry / CNC machine | 3 | No |
+| Mobile robot (AMR) | 4 | No |
+| Row-travelling frame cleaner | 1 | Yes: solar cleaner |
+| Bed-straddling field machine | 3 | No |
+| Harvest and crop platform | 3 | No |
+| Assistive wheelchair arm | 5 | No |
+| Rehabilitation device | 1 | No |
+| Underwater ROV | 6 | No |
+| Inspection drone | 5 | No |
+| Quadruped | 3 | No |
+| Humanoid | 5 | No |
+| Heavy tracked / wheeled machine | 5 | No |
+| Surgical multi-arm system | new application | No |
+| Pharma filling line in isolator | new application | No |
+
+19 architectures planned, 2 built.
+
+## Applications
+
+| Application | Architecture | Decision | Status |
+|---|---|---|---|
+| welding | Six-axis industrial arm | BENCHMARK | Benchmark built; see `welding-report.md` |
+| solar | Row-travelling frame cleaner | BENCHMARK | Benchmark built; see `solar-report.md` |
+| weeding | Bed-straddling field machine | BENCHMARK | Not rebuilt (old) |
+| bridge | Inspection drone | REPLACE | Not rebuilt (old) |
+| care_meal | Assistive wheelchair arm | REPLACE | Not rebuilt (old) |
+| care_rehab | Rehabilitation device | REPLACE | Not rebuilt (old) |
+| cleaning | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
+| electronics | SCARA | REPLACE | Not rebuilt (old) |
+| fishfarm | Underwater ROV | REPLACE | Not rebuilt (old) |
+| forestry | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| greenhouse | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| grinding | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| haulage | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
+| hospital_delivery | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
+| hull | Underwater ROV | REPLACE | Not rebuilt (old) |
+| lab_gantry | Cartesian robot | REPLACE | Not rebuilt (old) |
+| mine | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
+| orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| painting | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| palletising | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| pipeline | Underwater ROV | REPLACE | Not rebuilt (old) |
+| plant | Quadruped | REPLACE | Not rebuilt (old) |
+| powerline | Inspection drone | REPLACE | Not rebuilt (old) |
+| printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| reef | Underwater ROV | REPLACE | Not rebuilt (old) |
+| roof_survey | Inspection drone | REPLACE | Not rebuilt (old) |
+| routing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| rubble | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
+| server_room | Quadruped | REPLACE | Not rebuilt (old) |
+| sorting | Delta picker | REPLACE | Not rebuilt (old) |
+| substation | Quadruped | REPLACE | Not rebuilt (old) |
+| tending | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| turbine | Inspection drone | REPLACE | Not rebuilt (old) |
+| warehouse | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
+| waterjet | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| bonding | Six-axis industrial arm | MERGE | Waits for its parent scene |
+| care_drink | Assistive wheelchair arm | MERGE | Waits for its parent scene |
+| care_kitchen | Assistive wheelchair arm | MERGE | Waits for its parent scene |
+| care_reading | Assistive wheelchair arm | MERGE | Waits for its parent scene |
+| crop_scout | Bed-straddling field machine | MERGE | Waits for its parent scene |
+| dam | Underwater ROV | MERGE | Waits for its parent scene |
+| fulfilment | Mobile robot (AMR) | MERGE | Waits for its parent scene |
+| jacket | Underwater ROV | MERGE | Waits for its parent scene |
+| line_feeding | Six-axis industrial arm | MERGE | Waits for its parent scene |
+| stockcount | Inspection drone | MERGE | Waits for its parent scene |
+| transplanting | Bed-straddling field machine | MERGE | Waits for its parent scene |
+| classroom | Humanoid | HOLD | On hold |
+| human_factory | Humanoid | HOLD | On hold |
+| inspection_panel | Collaborative arm | HOLD | On hold |
+| museum | Humanoid | HOLD | On hold |
+| reception | Humanoid | HOLD | On hold |
+| shelf_stocking | Humanoid | HOLD | On hold |
+| care_workshop | Assistive wheelchair arm | DROP | Dropped |
+| line_marking | Heavy tracked / wheeled machine | DROP | Dropped |
+| snow | Heavy tracked / wheeled machine | DROP | Dropped |
+| surgical assistance | Surgical multi-arm system | new | Not built; 54 references read |
+| vial filling | Pharma filling line in isolator | new | Not built; 50 references read |
+
+## Order of the next batches
+
+1. Agriculture weeder: 3 scenes share it.
+2. Underwater ROV: 6 scenes, needs its own photo research.
+3. Inspection drone: 5 scenes.
+4. Warehouse mobile robot: 4 scenes and the base set for logistics.
+5. Pharma, then surgical: highest accuracy burden.

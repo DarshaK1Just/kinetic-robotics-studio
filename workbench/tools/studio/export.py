@@ -5,10 +5,11 @@ import json
 import os
 import sys
 import bpy
+import numpy as np
 from mathutils import Vector as V
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kinematics as K, materials as M, weld  # noqa: E402
+import kinematics as K, materials as M, robot, weld  # noqa: E402
 
 out = sys.argv[sys.argv.index('--') + 1]
 os.makedirs(out, exist_ok=True)
@@ -28,12 +29,20 @@ def flat(mat, cache={}):
         r, g, b, rough, metal = mat['web']
         P.inputs['Base Color'].default_value = (r, g, b, 1)
     elif 'web_scan' in mat:
-        asset, (r, g, b, rough, metal) = mat['web_scan'], mat['web_values']
+        asset, (r, g, b, rough, metal, sat) = mat['web_scan'], mat['web_values']
         for name, socket, data in (('color.jpg', 'Base Color', False), ('normal.jpg', 'Normal', True)):
-            path = f'{out}/{asset}_{name}'
+            path = f'{out}/{mat.name if name == "color.jpg" else asset}_{name}'
             if not os.path.exists(path):
                 img = bpy.data.images.load(f'{M.LIB}/{asset}/{name}')
                 img.scale(1024, 1024)
+                if name == 'color.jpg':            # bake in the tint and desaturation the render shader applies
+                    px = np.empty(1024 * 1024 * 4, np.float32)
+                    img.pixels.foreach_get(px)
+                    px = px.reshape(-1, 4)
+                    grey = px[:, :3] @ np.array((.21, .72, .07), np.float32)
+                    rgb = grey[:, None] + (px[:, :3] - grey[:, None]) * sat
+                    px[:, :3] = np.clip(rgb * np.array((r, g, b), np.float32) ** (1 / 2.2), 0, 1)
+                    img.pixels.foreach_set(px.ravel())
                 img.filepath_raw, img.file_format = path, 'JPEG'
                 img.save()
             tex = N.new('ShaderNodeTexImage')
@@ -65,7 +74,7 @@ skip = {o.name for o in sc.other.parts}
 for o in list(sc.s.objects):
     if o.type not in {'MESH', 'CURVE', 'FONT'}:
         continue
-    if o.get('fx') or o.get('hose') or o.name in skip or o.name.startswith(('grit', 'offcut', 'wire_offcut')):
+    if o.get('fx') or o.get('hose') or o.name in skip or o.name.startswith(('grit', 'offcut', 'wire_offcut', 'stain')):
         drop.append(o)
         continue
     me = bpy.data.meshes.new_from_object(o.evaluated_get(deps))
@@ -125,5 +134,13 @@ bpy.ops.export_scene.gltf(filepath=f'{out}/weld-cell.glb', export_format='GLB', 
                           export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_cameras=False, export_lights=False)
 tips = [dict(t=round(f / fps, 4), tip=[float(x) for x in K.fk(cycle.pose(f / fps))[0]]) for f in range(0, sc.s.frame_end + 1, 60)]
 tool = (K.STRAIGHT + K.REACH * float(__import__('math').cos(K.NECK)), 0, -K.REACH * float(__import__('math').sin(K.NECK)))
-json.dump(dict(tool=tool, tips=tips, meshes=len(merged)), open(f'{out}/expected.json', 'w'))
+def anchor(a):                       # conduit anchor in the local frame of its joint
+    if len(a) == 3:
+        return [anchor(a[0]), anchor(a[1]), a[2]]
+    return [a[0], [float(x) for x in V(a[1]) - V(robot.Z0[a[0]])]]
+
+
+hoses = [dict(name=n, r=r, points=[anchor(a) for a in anchors]) for n, r, _p, _d, _m, anchors in arm.hose_defs]
+weld_times = dict(on=cycle.time_of('weld'), off=cycle.time_of('retract'), a=[K.SEAM_X, float(K.A[1]), K.SEAM_Z], speed=.40 / 60)
+json.dump(dict(tool=tool, tips=tips, meshes=len(merged), hoses=hoses, weld=weld_times), open(f'{out}/expected.json', 'w'))
 print('EXPORTED', os.path.getsize(f'{out}/weld-cell.glb') // 1024, 'KB', len(merged), 'meshes')

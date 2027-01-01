@@ -91,8 +91,9 @@ class Weld:
         for o in (self.arc, self.pool):
             o['fx'] = True
         self.fume, self.fume_map = self._fume()
-        self.rate, rng = 230, random.Random(11)
+        self.rate, rng = 300, random.Random(11)
         self.seeds = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.random(), rng.uniform(.14, .6), rng.uniform(.00028, .0006)) for _ in range(4096)]
+        self.seeds = [(a, b, c, life * (2.2 if i % 13 == 0 else 1), r * (2.1 if i % 13 == 0 else 1)) for i, (a, b, c, life, r) in enumerate(self.seeds)]
 
     def _fume(self):
         bm = bmesh.new()
@@ -120,10 +121,10 @@ class Weld:
         top = M._ramp(N, L, h, 1.0, .35)
         wisps = M._ramp(N, L, noise.outputs['Fac'], .48, .68)
         d = M._math(N, L, 'MULTIPLY', M._math(N, L, 'MULTIPLY', core, top), wisps)
-        L.new(M._math(N, L, 'MULTIPLY', d, 11), vol.inputs['Density'])
+        L.new(M._math(N, L, 'MULTIPLY', d, 30), vol.inputs['Density'])
         L.new(vol.outputs[0], N['Material Output'].inputs['Volume'])
         o.data.materials.append(m)
-        o.scale = (.34, .34, .55)
+        o.scale = (.46, .46, .8)
         return o, mapping
 
     def update(self, t):
@@ -146,7 +147,7 @@ class Weld:
         self.warm.data.energy = 1.6
         age = t - self.t0
         self.fume.hide_render = self.fume.hide_viewport = not (0 < age and t < self.t1 + 1.2)
-        self.fume.location = p + V((.015, 0, .27))
+        self.fume.location = p + V((.02, 0, .39))
         self.fume_map.inputs['Location'].default_value = (.35 * math.sin(t * .9), .2 * math.cos(t * 1.3), -t * 1.25)
 
     def _bead(self, t, length):
@@ -222,24 +223,25 @@ class Weld:
         """Position and velocity of one spark, with drag and bounces."""
         a, b, c, life, _ = seed
         origin, _d = K.fk(self.cycle.pose(birth))
-        speed = .5 + 1.9 * c * c
+        speed = .35 + 2.9 * c ** 3
         v = np.array([-.75 + a * .8, b * 1.0, .1 + .9 * (1 - abs(a)) * c + .25])
         v = v / np.linalg.norm(v) * speed
         p = origin + np.array([-.003, 0, .003])
         dt = 1 / 240
         steps = int((t - birth) / dt)
         tail = p.copy()
+        tail_n = 2 + int(abs(b * 97) % 1 * 5)            # uneven streak lengths
         for i in range(steps):
-            if i == steps - 3:
+            if i == steps - tail_n:
                 tail = p.copy()
             v = v * (1 - .9 * dt) - np.array([0, 0, G]) * dt
             p = p + v * dt
-            ground = K.SEAM_Z if (.88 < p[0] < 1.08 and abs(p[1]) < .19) else K.SEAM_Z - .012 if (.63 < p[0] < 1.45 and abs(p[1]) < .45) else 0.0
+            ground = K.SEAM_Z if (.88 < p[0] < 1.08 and abs(p[1]) < .19) else K.SEAM_Z - .012 if (.89 < p[0] < 1.27 and abs(p[1]) < 1.08) else 0.0
             if p[2] < ground:
                 p[2], v[2], v[:2] = ground, -v[2] * .36, v[:2] * .62
             if p[0] > K.SEAM_X and p[2] < K.SEAM_Z + .12 and abs(p[1]) < .18:
                 p[0], v[0] = K.SEAM_X, -abs(v[0]) * .4
-        return p, (tail if steps >= 3 else origin)
+        return p, (tail if steps >= tail_n else origin)
 
     def _sparks(self, t):
         verts, faces, heat = [], [], []

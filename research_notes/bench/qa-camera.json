@@ -1,16 +1,19 @@
 {
  "camera": {
-  "frames": 96,
-  "swept_samples": 768,
-  "min_clearance_m": 0.459,
+  "cuts_at": [
+   84
+  ],
+  "frames": 120,
+  "swept_samples": 960,
+  "min_clearance_m": 0.13,
   "near_clip_m": 0.029999999329447746,
-  "peak_camera_speed_m_s": 0.388,
+  "peak_camera_speed_m_s": 0.697,
   "tip_out_of_frame": [],
   "tip_blocked": {},
   "max_empty_pct": 0.0,
   "robot_pct": [
-   6.1,
-   11.8
+   0.0,
+   20.4
   ]
  }
 }

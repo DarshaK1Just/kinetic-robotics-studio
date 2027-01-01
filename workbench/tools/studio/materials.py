@@ -81,7 +81,7 @@ def scanned(asset, tile=1.0, tint=None, metallic=0.0, rough=(0.0, 1.0), bump=1.0
     if tint:
         col = _mix(N, L, col, tint, 1.0, 'MULTIPLY')
     asset_tint = [value * (tint[i] if tint else 1) for i in range(3)]
-    m['web_scan'], m['web_values'] = asset, (*asset_tint, sum(rough) / 2, metallic)
+    m['web_scan'], m['web_values'] = asset, (*asset_tint, sum(rough) / 2, metallic, saturation)
     L.new(col, P.inputs['Base Color'])
     r = _image(N, f'{LIB}/{asset}/rough.jpg', True).outputs[0]
     L.new(_ramp(N, L, r, 0, 1, *rough), P.inputs['Roughness'])
@@ -148,6 +148,16 @@ def metal(name, colour, rough=.35, brushed=1.0, grime=.6):
     L.new(_noise(N, L, 220, 3), b.inputs['Height'])
     L.new(b.outputs[0], P.inputs['Normal'])
     _cache[name] = m
+    return m
+
+
+def stain(name, colour, alpha, rough):
+    """Ragged-edged floor mark."""
+    m, N, L, P = _new(name, .35)
+    P.inputs['Base Color'].default_value = (*colour, 1)
+    P.inputs['Roughness'].default_value = rough
+    L.new(_math(N, L, 'MULTIPLY', _ramp(N, L, _noise(N, L, 7, 8, .75), .45, .68), alpha), P.inputs['Alpha'])
+    m['web'] = (*colour, rough, 0.0)
     return m
 
 

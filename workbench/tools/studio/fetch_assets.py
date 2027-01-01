@@ -1,11 +1,12 @@
-# Fetches the CC0 textures and lighting (polyhaven.com) that the studio uses. Not committed: 148 MB.
+# Fetches the CC0 textures and lighting (polyhaven.com) that the studio uses. Not committed: about 195 MB.
 #   python3 workbench/tools/studio/fetch_assets.py
 import hashlib, json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.abspath(os.path.dirname(__file__) + '/../../../assets/polyhaven')
 TEXTURES = ['rusty_metal_02', 'metal_plate', 'green_metal_rust', 'blue_metal_plate', 'rough_block_wall', 'box_profile_metal_sheet',
-            'concrete_floor_painted', 'metal_grate_rusty', 'rust_coarse_01', 'brushed_concrete_2']
-HDRIS = ['machine_shop_02', 'autoshop_01', 'artist_workshop']
+            'concrete_floor_painted', 'metal_grate_rusty', 'rust_coarse_01', 'brushed_concrete_2',
+            'gravelly_sand', 'sandy_gravel_02']
+HDRIS = ['machine_shop_02', 'autoshop_01', 'artist_workshop', 'goegap']
 UA = 'asset-fetcher/1.0'
 
 def curl(*a):

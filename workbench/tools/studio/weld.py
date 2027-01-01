@@ -46,13 +46,18 @@ class Scene:
         self.weld.update(t)
         bpy.context.view_layer.update()
 
+    def pose_keys(self, t, frame):
+        self.arm.set_pose(self.cycle.pose(t))
+        for j in self.arm.joints:
+            j.keyframe_insert('rotation_euler', frame=frame)
+
     def lighting(self, direction):
         for o in self.lights:
             bpy.data.objects.remove(o)
         self.lights = []
         sky, sky_w, bay_w, key_w, lamp, exposure = dict(
             night=((.012, .02, .045), 6, 14, 0, 2.5, .35),
-            day=((.62, .72, .9), 260, 75, 90, 14, .25),
+            day=((.62, .72, .9), 120, 48, 190, 14, .35),
             engineering=((.75, .78, .82), 240, 90, 160, 12, -.25),
             neutral=((.8, .8, .8), 160, 110, 130, 2, -.35))[direction]
         bg = self.world.node_tree.nodes['Background']
@@ -118,8 +123,8 @@ def shots(sc):
     """name: (light, weld time offset, eye, target, lens, f-stop)"""
     tip = tuple(K.fk(sc.cycle.pose(sc.cycle.time_of('weld') + 16))[0])
     return {
-        'wide': ('day', 16, (-2.75, -4.25, 1.95), (.85, .15, 1.05), 35, 4.0),
-        'medium': ('day', 16, (-.25, -1.62, 1.46), (.72, 0, 1.06), 45, 2.8),
+        'wide': ('day', 16, (-1.62, -1.76, 2.15), (.95, .12, .82), 26, 4.0),
+        'medium': ('day', 16, (-.28, -1.7, 1.55), (.74, -.02, 1.07), 40, 2.8),
         'macro': ('day', 16, (.66, -.42, 1.05), (tip[0] - .012, tip[1], tip[2] + .012), 100, 8.0),
         'alternate': ('day', 16, (2.35, -1.45, 2.05), (.55, .15, .95), 32, None),
         'neutral': ('neutral', None, (-.85, -1.7, 1.8), (.55, -.02, .98), 35, None),
@@ -133,14 +138,24 @@ DIRECTIONS = {
 }
 
 
+MOTION, CUT = 5 * FPS, 84
+
+
 def motion_frames(cycle):
-    """4 s: the torch arrives, the arc strikes, the weld starts. One camera move, slow push in."""
-    start = cycle.time_of('weld') - 1.35
-    for f in range(4 * FPS):
-        s = K.ease(f / (4 * FPS - 1))
-        eye = V((-.12, -1.42, 1.40)).lerp(V((.40, -.82, 1.20)), s)
-        target = V((.80, -.08, 1.04)).lerp(V((.91, -.135, .93)), s)
-        yield f, start + f / FPS, tuple(eye), tuple(target), 55 + 10 * s, 3.5
+    """Two takes. 3.5 s: the torch comes down and the arc strikes. Cut to 13 s later, 1.5 s close on the growing bead."""
+    weld_at = cycle.time_of('weld')
+    for f in range(MOTION):
+        if f < CUT:
+            s = K.ease(f / (CUT - 1))
+            eye = V((-.3, -1.75, 1.55)).lerp(V((.55, -.85, 1.2)), s)
+            target = V((.74, -.1, 1.07)).lerp(V((.93, -.12, .9)), s)
+            yield f, weld_at - 2.2 + f / FPS, tuple(eye), tuple(target), 42 + 22 * s, 3.5
+        else:
+            s = (f - CUT) / (MOTION - 1 - CUT)
+            t = weld_at + 16 + (f - CUT) / FPS
+            tip = V(K.fk(cycle.pose(t))[0])
+            eye = V((.64, -.44, 1.07)).lerp(V((.67, -.40, 1.045)), s)
+            yield f, t, tuple(eye), tuple(tip + V((-.014, -.012, .014))), 85, 8.0
 
 
 def main():
@@ -152,9 +167,19 @@ def main():
     if mode == 'motion':
         sc.engine(960, 540, 64, .02)
         sc.lighting('day')
-        first, last = (int(rest[0]), int(rest[1])) if rest else (0, 4 * FPS)
-        for f, t, eye, target, lens, fstop in motion_frames(sc.cycle):
+        first, last = (int(rest[0]), int(rest[1])) if rest else (0, MOTION)
+        frames = list(motion_frames(sc.cycle))
+        sc.s.render.use_motion_blur, sc.s.render.motion_blur_shutter = True, .5
+        for f, t, eye, target, lens, fstop in frames:
             if first <= f < last:
+                lo, hi = (CUT, MOTION - 1) if f >= CUT else (0, CUT - 1)
+                for n in (max(f - 1, lo), f, min(f + 1, hi)):              # neighbours give Cycles the blur
+                    _, tn, e, g, ln, _f = frames[n]
+                    sc.pose_keys(tn, n)
+                    sc.camera(e, g, ln)
+                    for path, owner in (('location', sc.cam), ('rotation_euler', sc.cam), ('lens', sc.cam.data)):
+                        owner.keyframe_insert(path, frame=n)
+                sc.s.frame_set(f)
                 sc.at(t)
                 sc.camera(eye, target, lens, fstop, tuple(K.fk(sc.cycle.pose(t))[0]))
                 stats[f'{f:04}'] = sc.render(f'{out}/{f:04}.png')

@@ -126,36 +126,103 @@ def curtain(x0, x1, y, mats):
         i += 1
 
 
+def girder(at, turn, mats, detail=True, length=2.1):
+    """Fabricated box girder: flanges, webs, stiffeners with finished fillets, bored bosses, lifting eyes.
+    `at` is the middle of its top face; local y runs along it, local -x faces the welder."""
+    M_ = Matrix.Translation(V(at)) @ Matrix.Rotation(turn, 4, 'Z')
+    rot, P = M_.to_quaternion().to_matrix().to_4x4(), lambda x, y, z: M_ @ V((x, y, z))
+    part = mats['part']
+    def plate(name, size, c, mat=part, bevel=.0025):
+        geo.box(name, size, P(*c), mat, bevel, rot)
+    plate('flange_top', (.38, length, .016), (0, 0, -.008))
+    plate('flange_bottom', (.38, length, .016), (0, 0, -.28))
+    for x in (-.15, .15):
+        plate('girder_web', (.014, length, .256), (x, 0, -.144))
+        for y in (-length / 2 + .02, length / 2 - .02):
+            plate('end_plate', (.34, .03, .3), (0, y, -.144))
+    for y in (-.74, -.42, .42, .74):                      # stiffeners already welded
+        if abs(y) > length / 2 - .1:
+            continue
+        plate('stiffener', (.19, .012, .105 if abs(y) < .5 else .075), (.08, y, .0525 if abs(y) < .5 else .0375))
+        for dy in (-.008, .008):
+            geo.tube('old_bead', [P(-.012, y + dy, .002), P(.07, y + dy * 1.04, .0024), P(.172, y + dy, .002)], .0042, mats['tack'], 8)
+        plate('gusset', (.012, .09, .06), (.17, y + .05, .03))
+    for y in (-.55, 0, .55):                              # bored bosses on the near web
+        if abs(y) > length / 2 - .2:
+            continue
+        axis = rot @ V((-1, 0, 0))
+        geo.lathe('boss', P(-.157, y, -.144), axis, [(.048, 0), (.085, 0), (.085, .03), (.07, .036), (.052, .036), (.048, .03)], part, 36, cap=False, bevel=.002)
+        geo.cyl('bore', P(-.157, y, -.144), P(-.159, y, -.144), .048, mats['hole'], 28, 0)
+        geo.bolt_circle(P(-.187, y, -.144), axis, .069, 6, mats['dark'], .006)
+        for dz in (-.24, -.048):
+            geo.tube('seam_bead', [P(-.159, y - .17, dz), P(-.159, y + .17, dz)], .0045, mats['tack'], 8)
+    for y in (-length * .36, length * .36):
+        geo.tube('lifting_eye', [P(.1, y - .045, 0), P(.1, y - .035, .05), P(.1, y, .07), P(.1, y + .035, .05), P(.1, y + .045, 0)], .011, mats['dark'], 10)
+    if detail:
+        geo.text('GB-2207  S355J2', P(-.1575, -.33, -.09), mats['chalk'], .028, (math.pi / 2, 0, turn - math.pi / 2))
+
+
+def positioner(at_y, sign, mats, cx):
+    """Headstock (sign -1) or tailstock (+1): column, drive housing and bolted faceplate."""
+    y = at_y
+    geo.box('pos_base', (.52, .36, .05), (cx, y + sign * .06, .025), mats['source'], .01)
+    geo.box('pos_column', (.34, .22, .6), (cx, y + sign * .07, .34), mats['source'], .03)
+    geo.cyl('pos_housing', (cx, y + sign * .18, .70), (cx, y - sign * .03, .70), .19, mats['source'], 48, .012)
+    geo.cyl('pos_face', (cx, y - sign * .03, .70), (cx, y - sign * .085, .70), .215, mats['dark'], 56, .004)
+    geo.bolt_circle(V((cx, y - sign * .086, .70)), V((0, -sign, 0)), .185, 10, mats['bright'], .011)
+    if sign < 0:
+        geo.cyl('pos_motor', (cx + .24, y - .2, .58), (cx + .24, y + .02, .58), .075, mats['black'], 28, .006)
+        geo.box('pos_gearbox', (.16, .12, .18), (cx + .2, y - .04, .6), mats['source'], .02)
+    for dx in (-.2, .2):
+        for dy in (-.13, .13):
+            geo.bolt((cx + dx, y + sign * .06 + dy, .052), Z, mats['bright'], .012)
+
+
 def table_and_part(mats):
-    tx, ty, tz = TABLE
-    geo.box('table_top', (.82, .9, .045), (tx, ty, tz - .0225), mats['table'], .004)
-    for i in range(-3, 4):                       # fixture holes
-        for j in range(-4, 5):
-            x, y = tx + i * .1, ty + j * .1
-            if not (.84 < x < 1.08 and abs(y) < .22):
-                geo.lathe('hole', (x, y, tz + .0004), Z, [(.009, 0), (.008, .0002)], mats['hole'], 20)
-    for x in (tx - .34, tx + .34):
-        for y in (-.36, .36):
-            geo.box('leg', (.08, .08, tz - .06), (x, y, (tz - .06) / 2 + .015), mats['structure'], .006)
-            geo.box('leg_foot', (.14, .14, .016), (x, y, .008), mats['dark'], .002)
-    for y in (-.36, .36):
-        geo.box('stretcher', (.68, .04, .06), (tx, y, .25), mats['structure'], .004)
+    tz = TABLE[2]
+    cx = 1.08
+    girder((cx, 0, tz), 0, mats, length=2.16)
+    for sign in (-1, 1):
+        positioner(sign * 1.165, sign, mats, cx)
+    geo.box('pos_bed', (.22, 2.5, .1), (cx, 0, .06), mats['structure'], .008)
     geo.box('part_base', (.2, .38, .012), (K.SEAM_X + .03, 0, K.SEAM_Z - .006), mats['part'], .0012)
     geo.box('part_web', (.012, .36, .12), (K.SEAM_X + .006, 0, K.SEAM_Z + .06), mats['part'], .0012)
     for y in (-.172, .172):                      # tack welds
         geo.lathe('tack', (K.SEAM_X - .002, y, K.SEAM_Z + .002), (-1, 0, 1), [(.006, -.002), (.005, .002), (.002, .004)], mats['tack'], 12)
-    for sy in (-1, 1):                           # toggle clamps holding the base plate
-        y = sy * .285
-        geo.box('clamp_foot', (.06, .07, .012), (1.04, y, tz + .006), mats['bright'], .002)
-        geo.box('clamp_tower', (.022, .04, .07), (1.04, y, tz + .045), mats['bright'], .003)
-        geo.cyl('clamp_bar', (1.04, y + sy * .012, tz + .078), (1.01, sy * .176, tz + .05), .008, mats['bright'], 12, .001)
-        geo.cyl('clamp_spindle', (1.01, sy * .176, tz + .058), (1.01, sy * .176, K.SEAM_Z + .004), .005, mats['black'], 10, 0)
-        geo.lathe('clamp_tip', (1.01, sy * .176, K.SEAM_Z), Z, [(.011, 0), (.011, .008)], mats['black'], 16, bevel=.001)
-        geo.tube('clamp_handle', [(1.04, y, tz + .08), (1.07, y + sy * .03, tz + .13), (1.08, y + sy * .05, tz + .17)], .007, mats['red'], 12)
-        for dx in (-.018, .018):
-            geo.bolt((1.04 + dx, y + sy * .022, tz + .012), Z, mats['black'], .005)
-    geo.text('WP-0417  S355  12', (K.SEAM_X - .045, -.02, K.SEAM_Z + .0004), mats['chalk'], .017, (0, 0, math.pi / 2))
+    geo.text('12', (K.SEAM_X - .045, .09, K.SEAM_Z + .0004), mats['chalk'], .022, (0, 0, 1.4))
     geo.text('417', (K.SEAM_X + .0125, .06, K.SEAM_Z + .06), mats['chalk'], .03, (math.pi / 2, 0, math.pi / 2))
+
+
+def trestle(at, turn, mats, h=.45):
+    rot = Matrix.Rotation(turn, 4, 'Z')
+    P = lambda x, z: V(at) + rot @ V((x, 0, z))
+    geo.box('trestle_top', (.6, .09, .07), P(0, h - .035), mats['yellow'], .008, rot)
+    for x in (-.24, .24):
+        for s in (-1, 1):
+            geo.cyl('trestle_leg', P(x, h - .06), P(x + s * .09, 0), .025, mats['yellow'], 10, .003)
+
+
+def stock(mats):
+    """Work in progress around the cell: finished girders on trestles, plate stacks, offcut bins, leaning sections."""
+    for x, y, turn, level in ((3.7, -.1, .06, .74), (4.5, .25, -.04, .74), (-3.4, .3, .3, .74), (1.4, 3.9, math.pi / 2, .74), (4.4, -3.2, 1.25, .74)):
+        girder((x, y, level), turn, mats, detail=False, length=1.7)
+        d = Matrix.Rotation(turn, 4, 'Z') @ V((0, .6, 0))
+        for s in (-1, 1):
+            trestle(V((x, y, 0)) + d * s, turn, mats, level - .288)
+    for x, y in ((3.3, 1.5), (-2.9, -1.3), (5.2, 1.9)):   # offcut bins
+        geo.box('bin_floor', (.7, .55, .04), (x, y, .02), mats['drum'], .006)
+        for dx, dy, sx, sy in ((-.35, 0, .03, .55), (.35, 0, .03, .55), (0, -.275, .7, .03), (0, .275, .7, .03)):
+            geo.box('bin_wall', (sx, sy, .45), (x + dx, y + dy, .25), mats['drum'], .006)
+        geo.box('scrap_fill', (.68, .53, .24), (x, y, .16), mats['dark'], 0)
+        for k in range(40):
+            a = V((x + R.uniform(-.22, .22), y + R.uniform(-.17, .17), .283 + k % 5 * .002))
+            geo.box('scrap', (R.uniform(.08, .24), R.uniform(.02, .08), .008), a, mats['part'], .001,
+                    Matrix.Rotation(R.uniform(0, 3), 4, 'Z') @ Matrix.Rotation(R.uniform(-.25, .25), 4, 'X'))
+    for k in range(22):                                   # sections leaning on the far wall rack
+        x = -7.6 + k * .2 + R.uniform(-.03, .03)
+        h = R.uniform(2.2, 3.2)
+        geo.box('leaning', (R.uniform(.03, .08), .012, h), (x, 9.15 - R.uniform(0, .12), h / 2 - .004), mats['part'], .001,
+                Matrix.Rotation(R.uniform(-.05, .05), 4, 'Y'))
 
 
 def dressing(mats):
@@ -252,6 +319,20 @@ def props():
         prop(lib + '/cardboard_box_01/model.gltf', (x, y, 0), x)
 
 
+def grime(mats):
+    """Oil, scale and scorch on the floor, and much more slag around the positioner."""
+    for k in range(70):
+        big = k < 30
+        x, y = (R.uniform(-3.5, 5.5), R.uniform(-4.5, 3)) if big else (R.uniform(.2, 2.2), R.uniform(-1.6, 1.6))
+        r = R.uniform(.12, .55) if big else R.uniform(.03, .16)
+        geo.lathe('stain', (x, y, .0006 + k * 1e-5), Z, [(r, 0), (r * .6, .0001)], mats['oil' if k % 3 else 'scorch'], 22)
+    for k in range(900):
+        x, y = R.gauss(.95, .45), R.gauss(0, .8)
+        o = geo.box('grit', (R.uniform(.003, .016), R.uniform(.003, .01), .003), (x, y, .0035), mats['dark' if k % 4 else 'bright'], 0,
+                    Matrix.Rotation(R.uniform(0, 3), 4, 'Z'))
+        o['detail'] = True
+
+
 def library():
     plain = M.plain
     return dict(
@@ -269,6 +350,7 @@ def library():
         hole=plain('hole', (.004, .004, .004), .9), vinyl=plain('red_vinyl', (.11, .006, .003), .22, alpha=.8), white=plain('ink_white', (.7, .7, .68), .55), chalk=plain('chalk', (.24, .26, .23), .95, alpha=.4),
         lamp=plain('lamp_glass', (.8, .8, .75), .3, emit=(1, .93, .82), strength=14), lamp_green=plain('lamp_green', (.02, .3, .08), .3, emit=(.05, 1, .25), strength=3),
         lamp_amber=plain('lamp_amber', (.4, .2, .01), .3, emit=(1, .5, .02), strength=1.5), lamp_off=plain('lamp_dim', (.08, .02, .02), .25),
+        oil=M.stain('oil_stain', (.018, .014, .01), .6, .25), scorch=M.stain('scorch_stain', (.05, .035, .022), .55, .8),
         screen=plain('pendant_glass', (.01, .02, .03), .12, emit=(.1, .25, .4), strength=1.2))
 
 
@@ -277,6 +359,8 @@ def build():
     hall(mats)
     table_and_part(mats)
     dressing(mats)
+    stock(mats)
+    grime(mats)
     fence(-2.0, 2.7, -1.9, mats)                 # front, the one the wide shot looks through
     fence(-1.9, 1.9, 3.0, mats, 'y')             # far end
     fence(-2.0, -.1, 2.0, mats)

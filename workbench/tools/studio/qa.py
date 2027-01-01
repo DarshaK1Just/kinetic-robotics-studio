@@ -190,7 +190,7 @@ def camera(sc):
         sc.at(t)
         sc.camera(eye, target, lens, fstop, tuple(K.fk(sc.cycle.pose(t))[0]))
         deps = bpy.context.evaluated_depsgraph_get()
-        nxt = frames[min(k + 1, len(frames) - 1)][2]
+        nxt = eye if k + 1 in (weld.CUT, len(frames)) else frames[k + 1][2]      # the cut is not a movement
         for s in range(8):
             p = V(eye).lerp(V(nxt), s / 8)
             d = cell_tree.find_nearest(p)[3]
@@ -215,8 +215,8 @@ def camera(sc):
         uv = w2c(sc.s, sc.cam, tip)
         per.append(dict(frame=f, tip_in_frame=bool(.05 < uv.x < .95 and .05 < uv.y < .95), tip_blocked_by=blocker,
                         empty_pct=round(100 * empty / 1296, 1), robot_pct=round(100 * arm_px / 1296, 1)))
-    step = [float((V(frames[i + 1][2]) - V(frames[i][2])).length) * weld.FPS for i in range(len(frames) - 1)]
-    return dict(frames=len(per), swept_samples=len(sweep), min_clearance_m=round(float(min(sweep)), 3), near_clip_m=sc.cam.data.clip_start,
+    step = [float((V(frames[i + 1][2]) - V(frames[i][2])).length) * weld.FPS for i in range(len(frames) - 1) if i + 1 != weld.CUT]
+    return dict(cuts_at=[weld.CUT], frames=len(per), swept_samples=len(sweep), min_clearance_m=round(float(min(sweep)), 3), near_clip_m=sc.cam.data.clip_start,
                 peak_camera_speed_m_s=round(max(step), 3), tip_out_of_frame=[p['frame'] for p in per if not p['tip_in_frame']],
                 tip_blocked={p['frame']: p['tip_blocked_by'] for p in per if p['tip_blocked_by']},
                 max_empty_pct=max(p['empty_pct'] for p in per), robot_pct=[min(p['robot_pct'] for p in per), max(p['robot_pct'] for p in per)])
