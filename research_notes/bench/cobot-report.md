@@ -12,6 +12,7 @@ A collaborative arm picks four screws from a feeder and drives them into a gearb
 | Clear of the part between holes | PASS | 31.5 mm |
 | Camera sees the tool | PASS | Hidden in 0 of 278 frames |
 | Frame integrity | PASS | 278 frames, none black, frozen or jumping |
+| Whole arm in frame | PARTIAL | Top of the elbow touches the frame edge in the last third |
 | Force limiting, person detection, safety rating | UNVERIFIED | Not modelled; no claim that it is safe beside people |
 | Photorealism | FAIL, narrow | Claude's judgement: uniform wall, simple controller, no cables on the bench |
 

@@ -17,7 +17,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Row-travelling frame cleaner | 1 | Yes: solar cleaner |
 | Bed-straddling field machine | 3 | Yes: weeder |
 | Harvest and crop platform | 3 | No |
-| Assistive wheelchair arm | 5 | No |
+| Assistive wheelchair arm | 5 | Yes |
 | Rehabilitation device | 1 | No |
 | Underwater ROV | 6 | Yes: inspection vehicle |
 | Inspection drone | 5 | Yes: six-rotor |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | Yes |
 | Pharma filling line in isolator | new application | Yes |
 
-19 architectures planned, 16 built.
+19 architectures planned, 17 built.
 
 ## Applications
 

@@ -1,0 +1,13 @@
+{
+ "seconds": 9.0,
+ "cup_tilt_deg": 0.0,
+ "peak_cup_speed_m_s": 0.28,
+ "assumed_assistive_speed_limit_m_s": 0.3,
+ "peak_arm_extension": 0.612,
+ "min_arm_or_cup_to_chair_mm": 137,
+ "min_height_over_table_mm": 0.0,
+ "camera_frames_cup_hidden": 0,
+ "hidden_by": [],
+ "person_modelled": false,
+ "method": "scripted kinematics; no person, force limiting, user input or spill physics modelled"
+}
