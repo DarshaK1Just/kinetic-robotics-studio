@@ -6,3 +6,4 @@ cp PROCUREMENT.md public/procurement.md
 cp CATALOG-EVIDENCE.md public/catalog-evidence.md
 mkdir -p public/atlas && cp ../assets/atlas/*.webp public/atlas/
 mkdir -p public/polyhaven && cp -r ../assets/polyhaven/. public/polyhaven/
+mkdir -p public/robots && cp ../assets/robots/*.glb public/robots/
