@@ -62,7 +62,7 @@ export function mergeStatic(scene, pose) {
     if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity) continue;
     // Stay under the labelled part, so hover and tap still name it.
     let anchor = mesh.parent;
-    while (anchor !== scene && !anchor.userData.label) anchor = anchor.parent;
+    while (anchor !== scene && !anchor.userData.label && !anchor.userData.keep) anchor = anchor.parent;
     const key = [
       anchor.uuid, describeMaterial(mesh.material), mesh.castShadow, mesh.receiveShadow,
       mesh.renderOrder, mesh.layers.mask, Boolean(g.index), Object.keys(g.attributes).sort(),

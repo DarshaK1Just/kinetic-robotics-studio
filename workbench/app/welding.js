@@ -1,4 +1,4 @@
-import { mountArm } from './robot-models';
+import { mountArm, swapModel } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -51,23 +51,25 @@ export function welding(scene) {
     box(scene, yellow, 0, 0.003, side * 1.66, 5, 0.005, 0.044);
     box(scene, yellow, side * 2.5, 0.003, 0, 0.044, 0.005, 3.36);
   }
+  const cell = joint(scene);
+  cell.userData.keep = true;
   // Weld curtains, frame, extraction trunk and light battens.
   for (let i = -6; i <= 6; i++) {
     const x = i * 1.24;
-    box(scene, graphite, x, 2.3, -4, 1.235, 4.6, 0.12);
-    box(scene, rubber, x - 0.59, 2.3, -3.89, 0.07, 4.6, 0.14);
-    for (const h of [0.32, 1.72, 3.02]) box(scene, alloy, x, h, -3.91, 1.2, 0.033, 0.055);
+    box(cell, graphite, x, 2.3, -4, 1.235, 4.6, 0.12);
+    box(cell, rubber, x - 0.59, 2.3, -3.89, 0.07, 4.6, 0.14);
+    for (const h of [0.32, 1.72, 3.02]) box(cell, alloy, x, h, -3.91, 1.2, 0.033, 0.055);
     if (i % 2 === 0) {
-      box(scene, graphite, x, 2.67, -3.8, 0.99, 0.115, 0.19);
-      box(scene, white, x, 2.67, -3.695, 0.91, 0.036, 0.025);
+      box(cell, graphite, x, 2.67, -3.8, 0.99, 0.115, 0.19);
+      box(cell, white, x, 2.67, -3.695, 0.91, 0.036, 0.025);
     }
   }
-  for (const h of [2.11, 2.22, 3.45]) box(scene, alloy, 0, h, -3.69, 18, 0.054, 0.061);
+  for (const h of [2.11, 2.22, 3.45]) box(cell, alloy, 0, h, -3.69, 18, 0.054, 0.061);
   for (const x of [-3.45, 3.45]) {
-    box(scene, graphite, x, 0.86, -2.32, 1.1, 1.72, 0.73, 0.032);
-    box(scene, alloy, x, 0.88, -1.93, 1, 1.54, 0.032);
-    for (let j = 0; j < 7; j++) box(scene, rubber, x, 1.38 - j * 0.05, -1.9, 0.57, 0.024, 0.04);
-    box(scene, yellow, x + 0.31, 0.92, -1.89, 0.13, 0.12, 0.045);
+    box(cell, graphite, x, 0.86, -2.32, 1.1, 1.72, 0.73, 0.032);
+    box(cell, alloy, x, 0.88, -1.93, 1, 1.54, 0.032);
+    for (let j = 0; j < 7; j++) box(cell, rubber, x, 1.38 - j * 0.05, -1.9, 0.57, 0.024, 0.04);
+    box(cell, yellow, x + 0.31, 0.92, -1.89, 0.13, 0.12, 0.045);
   }
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = shadowCanvas.height = 128;
@@ -165,12 +167,12 @@ export function welding(scene) {
     ],
     0.044,
   );
-  const torchStart = wrist.children.length;
-  cyl(wrist, graphite, 0, -0.19, 0, 0.1, 0.164);
-  cyl(wrist, steel, 0, -0.282, 0, 0.09, 0.035);
-  cyl(wrist, rubber, 0, -0.354, 0, 0.082, 0.116);
+  const torchHead = joint(wrist);
+  cyl(torchHead, graphite, 0, -0.19, 0, 0.1, 0.164);
+  cyl(torchHead, steel, 0, -0.282, 0, 0.09, 0.035);
+  cyl(torchHead, rubber, 0, -0.354, 0, 0.082, 0.116);
   hose(
-    wrist,
+    torchHead,
     [
       [-0.08, 0.09, -0.1],
       [-0.24, 0.09, -0.08],
@@ -179,15 +181,16 @@ export function welding(scene) {
     ],
     0.03,
   );
-  cyl(wrist, copper, 0, -0.46, 0, 0.042, 0.11, 0.06);
-  cyl(wrist, steel, 0, -0.549, 0, 0.028, 0.07, 0.041);
-  cyl(wrist, copper, 0, -0.59, 0, 0.009, 0.032);
+  cyl(torchHead, copper, 0, -0.46, 0, 0.042, 0.11, 0.06);
+  cyl(torchHead, steel, 0, -0.549, 0, 0.028, 0.07, 0.041);
+  cyl(torchHead, copper, 0, -0.59, 0, 0.009, 0.032);
   // Keep only the torch from the stand-in arm; the KUKA carries it.
-  const torch = new Set(wrist.children.slice(torchStart));
+  const torch = new Set(torchHead.children);
   const standIn = [];
   base.traverse((o) => { if (o.isMesh || o.isLine) standIn.push(o); });
   const aim = mountArm(scene, scene, [-1, -0.174, 0], standIn.filter((o) => !torch.has(o)));
   const bed = joint(scene, 1, 0, 0);
+  bed.userData.keep = true;
   for (const x of [-0.85, 0.85])
     for (const z of [-0.46, 0.46]) {
       box(bed, alloy, x, 0.35, z, 0.12, 0.66, 0.12, 0.007);
@@ -206,6 +209,7 @@ export function welding(scene) {
       cyl(bed, alloy, x, 1.055, s * 0.437, 0.053, 0.048, 0.053, 6);
     }
   }
+  swapModel('robots/cell.glb', { torch: torchHead, table: bed, cell });
   const bead = box(scene, alloy, 0, 0.923, 0, 1, 0.014, 0.026);
   const arc = joint(scene),
     light = add(arc, new T.PointLight(0x9bdaff, 3, 1.9), 0, 0.038);

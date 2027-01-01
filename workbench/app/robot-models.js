@@ -4,26 +4,25 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// The arm's detailed shell is modelled in Blender (tools/arm.py).
-let armModel;
-const loadArm = () => (armModel ??= new GLTFLoader().loadAsync('robots/arm.glb'));
-
-// Swap the code-built shapes for the model, keeping the same joints and paints.
-function dress(holder, M, parts) {
+// Detailed shapes are modelled in Blender (tools/*.py). Each named part of a file
+// replaces the code-built meshes under one group, so joints and motion are unchanged.
+const files = new Map();
+export function swapModel(url, targets, paints) {
   if (typeof window === 'undefined') return;
-  loadArm().then(gltf => {
+  if (!files.has(url)) files.set(url, new GLTFLoader().loadAsync(url));
+  files.get(url).then(gltf => {
     const old = [];
-    holder.traverse(o => { if (o.isMesh) old.push(o); });
+    Object.values(targets).forEach(target => target.traverse(o => { if (o.isMesh) old.push(o); }));
     old.forEach(o => o.removeFromParent());
     const model = gltf.scene.clone(true);
-    for (const [name, target] of Object.entries(parts)) {
+    for (const [name, target] of Object.entries(targets)) {
       for (const mesh of [...model.getObjectByName(name).children]) {
-        mesh.material = M[mesh.material.name];
+        if (paints) mesh.material = paints[mesh.material.name];
         mesh.castShadow = mesh.receiveShadow = true;
         target.add(mesh);
       }
     }
-  }).catch(() => { armModel = undefined; }); // The code-built arm stays.
+  }).catch(() => files.delete(url)); // The code-built shapes stay.
 }
 
 function kit() {
@@ -139,7 +138,7 @@ export function mountArm(scene, parent, base, hide) {
       actuator(wrist, 0.135, 0.34, M.white);
       limb(wrist, M.white, FLANGE - 0.05, 0.095, 0.075);
       disc(wrist, M.steel, 0.095, 0.05, 0, FLANGE - 0.025, 0, 'y');
-      dress(root, M, { base: root, yaw, shoulder, elbow, wrist });
+      swapModel('robots/arm.glb', { base: root, yaw, shoulder, elbow, wrist }, M);
     },
     posed: set => {
       if (!aimed) return;

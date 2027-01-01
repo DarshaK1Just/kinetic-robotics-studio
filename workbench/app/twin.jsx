@@ -217,6 +217,7 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
     canvas.addEventListener('pointercancel', release);
     canvas.addEventListener('pointerleave', () => { hovered = null; tip.classList.remove('on'); });
     let shown = current.current.t, frame, last = 0, opened = 0;
+    let previous = shown, moved = 0;
     const lean = new T.Vector2();
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const paint = () => {
@@ -249,7 +250,9 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
       cone.visible = cone.visible && current.current.fault;
       cone.position.y = Math.max(0, 1 - (now - drop) / 350) * 1.2;
       // A short dip in opacity hides the point where the loop starts again.
-      canvas.style.opacity = String(Math.max(0.12, Math.min(1, shown / 0.03, (1 - shown) / 0.03)));
+      // Only while playing or dragging, so pausing near the loop point is not left dim.
+      if (target !== previous) { previous = target; moved = now; }
+      canvas.style.opacity = now - moved > 200 ? '1' : String(Math.max(0.12, Math.min(1, shown / 0.03, (1 - shown) / 0.03)));
       opened ||= now;
       // The camera glides in from a wider, higher viewpoint when a cell opens.
       const arrive = still.matches ? 0 : Math.pow(1 - Math.min(1, (now - opened) / 1800), 3);
