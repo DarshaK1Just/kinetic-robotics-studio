@@ -6,6 +6,31 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Detailed shapes are modelled in Blender (tools/*.py). Each named part of a file
 // replaces the code-built meshes under one group, so joints and motion are unchanged.
+// Uneven gloss and faint grime, fixed to each part, so no surface looks factory-flat.
+const GRAIN = `
+varying vec3 vWear;
+float wearHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wearNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(wearHash(i), wearHash(i + vec3(1,0,0)), f.x), mix(wearHash(i + vec3(0,1,0)), wearHash(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(wearHash(i + vec3(0,0,1)), wearHash(i + vec3(1,0,1)), f.x), mix(wearHash(i + vec3(0,1,1)), wearHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}`;
+function weather(material) {
+  if (material.userData.weathered || material.emissive?.getHex()) return;
+  material.userData.weathered = true;
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 vWear;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWear = position;');
+    shader.fragmentShader = GRAIN + '\n' + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float blotch = wearNoise(vWear * 7.0) * 0.65 + wearNoise(vWear * 23.0) * 0.35;
+        float speck = wearNoise(vWear * 160.0);
+        diffuseColor.rgb *= 0.84 + 0.24 * blotch + 0.08 * speck;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + (blotch - 0.5) * 0.5 + (speck - 0.5) * 0.18, 0.05, 1.0);`);
+  };
+  material.needsUpdate = true;
+}
+
 const files = new Map();
 export function swapModel(url, targets, paints) {
   if (typeof window === 'undefined') return;
@@ -18,6 +43,7 @@ export function swapModel(url, targets, paints) {
     for (const [name, target] of Object.entries(targets)) {
       for (const mesh of [...model.getObjectByName(name).children]) {
         if (paints) mesh.material = paints[mesh.material.name];
+        weather(mesh.material);
         mesh.castShadow = mesh.receiveShadow = true;
         target.add(mesh);
       }
@@ -30,6 +56,7 @@ function kit() {
   const M = {
     orange: paint(0xff6418),
     white: paint(0xe9ebee, { metalness: 0.1 }),
+    yellow: paint(0xf2b01e),
     black: paint(0x15171a, { roughness: 0.4, clearcoat: 0.5 }),
     steel: new T.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.25, metalness: 0.95 }),
     rubber: new T.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.85 }),

@@ -1,5 +1,6 @@
 import { mountArm, swapModel } from './robot-models';
 import * as T from 'three';
+import { weldEffects } from './weld-fx';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export function welding(scene) {
@@ -210,53 +211,7 @@ export function welding(scene) {
     }
   }
   swapModel('robots/cell.glb', { torch: torchHead, table: bed, cell });
-  const bead = box(scene, alloy, 0, 0.923, 0, 1, 0.014, 0.026);
-  const arc = joint(scene),
-    light = add(arc, new T.PointLight(0x9bdaff, 3, 1.9), 0, 0.038);
-  shape(arc, new T.SphereGeometry(0.038, 16, 12), white);
-  const glowCanvas = document.createElement('canvas');
-  glowCanvas.width = glowCanvas.height = 128;
-  const ctx = glowCanvas.getContext('2d'),
-    grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (const [pos, color] of [
-    [0, '#fff'],
-    [0.1, '#d4f7ff'],
-    [0.28, '#75baff95'],
-    [1, '#3080ff00'],
-  ])
-    grad.addColorStop(pos, color);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 128, 128);
-  const glow = add(
-    arc,
-    new T.Sprite(
-      new T.SpriteMaterial({
-        map: new T.CanvasTexture(glowCanvas),
-        transparent: true,
-        depthWrite: false,
-        blending: T.AdditiveBlending,
-      }),
-    ),
-    0,
-    0.025,
-    0.046,
-  );
-  const sparks = new T.BufferGeometry(),
-    positions = new T.BufferAttribute(new Float32Array(6 * 84), 3);
-  sparks.setAttribute('position', positions);
-  const streaks = add(
-    arc,
-    new T.LineSegments(
-      sparks,
-      new T.LineBasicMaterial({
-        color: 0xffbd64,
-        transparent: true,
-        opacity: 0.91,
-        blending: T.AdditiveBlending,
-      }),
-    ),
-  );
-  streaks.frustumCulled = false;
+  const fx = weldEffects(scene);
   const smooth = (t, a, b) => T.MathUtils.smootherstep(t, a, b);
   return (t, fault, {reach=1,offset=0}={}) => {
     const progress = smooth(t, 0.23, 0.76),
@@ -275,28 +230,8 @@ export function welding(scene) {
     wrist.rotation.z = -a - b;
     // The flange sits just behind the torch, which stays on the wrist point.
     aim(x, 0.925 + 0.606 + lift - 0.15, z);
-    bead.scale.x = Math.max(0.0001, 1.36 * reach * progress);
-    bead.position.x = 0.32 + progress * reach * 0.68;
-    arc.position.x = x;
-    arc.position.y = 0.928;
-    arc.visible = t >= 0.23 && t < 0.76 && !(fault && t >= 0.58);
-    if (!arc.visible) return;
-    glow.scale.setScalar(0.49 + 0.08 * Math.sin(t * 399));
-    light.intensity = 2.2 + 0.4 * Math.cos(t * 522);
-    for (let i = 0; i < 84; i++) {
-      const age = (t * 23 + i * 0.61803) % 1,
-        angle = i * 2.39996;
-      const speed = 0.16 + 0.6 * Math.sin(i * 13.42) ** 4;
-      for (let j = 0; j < 2; j++) {
-        const u = Math.max(0, age - j * 0.061);
-        positions.setXYZ(
-          i * 2 + j,
-          Math.cos(angle) * speed * u,
-          Math.max(0, (0.8 + 0.6 * Math.sin(i)) * u - 1.6 * u * u),
-          Math.sin(angle) * speed * u,
-        );
-      }
-    }
-    positions.needsUpdate = true;
+    const end = t >= 0.76 ? 0.32 + reach * 1.36 : 0.32 + progress * reach * 1.36;
+    const lit = t >= 0.23 && t < 0.76 && !(fault && t >= 0.58);
+    fx(t, x, progress > 0 ? end : 0.32, lit);
   };
 }

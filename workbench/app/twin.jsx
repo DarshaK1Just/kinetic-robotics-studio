@@ -35,7 +35,8 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    // A welding camera exposes for the arc, so that cell is darker than the rest.
+    renderer.toneMappingExposure = task.key === '0-0' ? 0.66 : 0.98;
     const scene = new T.Scene();
     scene.fog = new T.Fog(0x14161a, 14, 31);
     const camera = new T.PerspectiveCamera(35, 1, 0.1, 40);

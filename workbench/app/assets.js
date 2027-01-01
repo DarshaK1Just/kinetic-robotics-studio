@@ -10,7 +10,7 @@ const looks = {
   // The theatre keeps its plain seamless floor; a worn texture would be wrong there.
   theatre: { env: 'surgery', strength: 1.15, props: [] },
   welding: {
-    env: 'empty_warehouse_01', strength: 0.8, floor: 'concrete_floor_worn_001', tile: 3,
+    env: 'empty_warehouse_01', strength: 0.55, floor: 'concrete_floor_worn_001', tile: 3,
     props: [
       ['metal_tool_chest', -2.15, 0, -1.25, 0.6, 1],
       ['Barrel_01', 2.55, 0, -1.35, 0, 1],

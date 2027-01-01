@@ -30,6 +30,15 @@ for s in (-1, 1):
 motor((-.2, .93, -.16), (-1, .18, 0), .12, .2)
 plate('steel', (.012, .06, .16), (-.3, .8, .14), .003)
 
+# Nameplates, axis marks, hazard labels and panel seams.
+for s in (-1, 1):
+    plate('black', (.22, .095, .008), (-.02, .81, s * .405), .003)
+    text('white', 'K6-1400', .036, (-.02, .825, s * .411), (0, 0, s))
+    text('steel', 'PAYLOAD 10 kg  IP65', .015, (-.02, .785, s * .411), (0, 0, s))
+    for dx in (-.115, .075):
+        bolt((dx, .81, s * .409), (0, 0, s), .007)
+    warning((.125, .93, s * .406), (0, 0, s), .05)
+
 # Upper arm: a single cast link with a raised side rib and dress pack.
 start('shoulder')
 joint(.29, .62, 'orange')
@@ -37,8 +46,9 @@ loft('orange', [(0.02, 0, .2, .17, 2.4), (.2, -.012, .155, .14, 3.4), (.55, -.02
                 (.9, -.008, .128, .128, 3.6), (UPPER, 0, .16, .15, 2.2)])
 for s in (-1, 1):
     plate('black', (.085, UPPER * .46, .012), (-.014, UPPER * .52, s * .123), .005)
-    for y in (.34, .52, .70, .86):
+    for y in (.32, .86):
         bolt((-.014, y, s * .129), (0, 0, s), .011)
+    text('white', 'KINETIC', .062, (-.014, .59, s * .131), (0, 0, s), (-s, 0, 0))
 motor((.07, .06, .3), (0, 0, 1), .11, .15)
 hose([(-.17, .1, .17), (-.29, .38, .18), (-.27, .8, .19), (-.2, 1.08, .21), (-.12, UPPER + .06, .25)], .036)
 for y in (.42, .86):

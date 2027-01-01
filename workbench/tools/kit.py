@@ -11,7 +11,7 @@ def P(x, y, z):
 
 MATS = {}
 for name, color in dict(orange=(1, .13, .01), white=(.8, .82, .84), black=(.008, .009, .011),
-                        steel=(.43, .46, .5), rubber=(.004, .004, .005), glow=(1, .2, .02)).items():
+                        steel=(.43, .46, .5), yellow=(.9, .45, .01), rubber=(.004, .004, .005), glow=(1, .2, .02)).items():
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*color, 1)
@@ -175,6 +175,41 @@ def start(name, height=0.0):
     global part
     part = name
     PARTS[name] = []
+
+def text(mat, body, size, at, normal=(0, 0, 1), up=(0, 1, 0)):
+    """Raised lettering on a flat face."""
+    curve = bpy.data.curves.new('text', 'FONT')
+    curve.body, curve.size, curve.extrude = body, size, .0012
+    curve.align_x = curve.align_y = 'CENTER'
+    curve.resolution_u = 3
+    temp = bpy.data.objects.new('text', curve)
+    bpy.context.collection.objects.link(temp)
+    mesh = bpy.data.meshes.new_from_object(temp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(temp)
+    z, y = P(*normal).normalized(), P(*up).normalized()
+    frame3 = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+    mesh.transform(Matrix.Translation(P(*at)) @ frame3)
+    mesh.materials.clear()
+    mesh.materials.append(MATS[mat])
+    o = bpy.data.objects.new(mat, mesh)
+    bpy.context.collection.objects.link(o)
+    PARTS[part].append(o)
+
+def warning(at, normal, size=.07):
+    """A yellow hazard triangle with its exclamation mark."""
+    n = P(*normal).normalized()
+    y = P(0, 1, 0)
+    x = y.cross(n)
+    bm = bmesh.new()
+    c = P(*at)
+    pts = [c + y * size * .62, c - y * size * .38 - x * size * .58, c - y * size * .38 + x * size * .58]
+    low = [bm.verts.new(p) for p in pts]
+    high = [bm.verts.new(p + n * .002) for p in pts]
+    bm.faces.new(high)
+    for i in range(3):
+        bm.faces.new((low[i], low[(i + 1) % 3], high[(i + 1) % 3], high[i]))
+    finish(bm, 'yellow')
+    text('black', '!', size * .6, (at[0] + normal[0] * .0032, at[1] - size * .06, at[2] + normal[2] * .0032), normal)
 
 def export(asset):
     """One mesh per material in each part keeps drawing cheap."""
