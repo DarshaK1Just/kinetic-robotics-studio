@@ -1,0 +1,19 @@
+{
+ "seconds": 6.5,
+ "tote_kg": 6,
+ "robot_kg_assumed": 69.0,
+ "min_balance_margin_mm": 63.1,
+ "hand_to_handle_error_mm": 0.0,
+ "peak_arm_extension": 0.839,
+ "knee_interior_deg": [
+  76.5,
+  134.6
+ ],
+ "elbow_to_chest_mm": 100.0,
+ "tote_base_above_conveyor_mm": 0.0,
+ "knee_to_stand_mm": 16.6,
+ "peak_hand_speed_m_s": 1.02,
+ "camera_frames_tote_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted kinematics; balance is the static centre of mass over the foot rectangle with assumed masses; no dynamics, grip force or joint torque model"
+}
