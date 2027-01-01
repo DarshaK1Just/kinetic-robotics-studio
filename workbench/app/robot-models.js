@@ -32,12 +32,12 @@ function weather(material) {
 }
 
 const files = new Map();
-export function swapModel(url, targets, paints) {
+export function swapModel(url, targets, paints, clear = []) {
   if (typeof window === 'undefined') return;
   if (!files.has(url)) files.set(url, new GLTFLoader().loadAsync(url));
   files.get(url).then(gltf => {
     const old = [];
-    Object.values(targets).forEach(target => target.traverse(o => { if (o.isMesh) old.push(o); }));
+    [...Object.values(targets), ...clear].forEach(target => target.traverse(o => { if (o.isMesh && !o.userData.model) old.push(o); }));
     old.forEach(o => o.removeFromParent());
     const model = gltf.scene.clone(true);
     for (const [name, target] of Object.entries(targets)) {
@@ -45,6 +45,7 @@ export function swapModel(url, targets, paints) {
         if (paints) mesh.material = paints[mesh.material.name];
         weather(mesh.material);
         mesh.castShadow = mesh.receiveShadow = true;
+        mesh.userData.model = true;
         target.add(mesh);
       }
     }
@@ -296,17 +297,18 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
   const { M, group, box, disc, lathe, add } = kit();
   const bottom = radius * 0.55, height = top - bottom;
   parent.userData = { ...parent.userData, label: 'Autonomous mobile robot', robot: true };
-  box(parent, M.black, length * 0.99, height * 0.42, width * 0.86, 0, bottom + height * 0.21, 0, height * 0.16);
-  box(parent, M.orange, length, height * 0.6, width * 0.82, 0, bottom + height * 0.62, 0, height * 0.24);
-  box(parent, M.black, length * 0.9, 0.028, width * 0.76, 0, top - 0.012, 0, 0.012);
+  const hull = group(parent, 0, 0, 0);
+  box(hull, M.black, length * 0.99, height * 0.42, width * 0.86, 0, bottom + height * 0.21, 0, height * 0.16);
+  box(hull, M.orange, length, height * 0.6, width * 0.82, 0, bottom + height * 0.62, 0, height * 0.24);
+  box(hull, M.black, length * 0.9, 0.028, width * 0.76, 0, top - 0.012, 0, 0.012);
   for (const end of [-1, 1]) {
-    box(parent, M.visor, 0.024, height * 0.34, width * 0.6, end * (length / 2 - 0.004), bottom + height * 0.55, 0, 0.011);
+    box(hull, M.visor, 0.024, height * 0.34, width * 0.6, end * (length / 2 - 0.004), bottom + height * 0.55, 0, 0.011);
     for (const z of [-0.2, 0.2])
-      box(parent, M.glow, 0.012, 0.022, width * 0.15, end * (length / 2 + 0.009), bottom + height * 0.55, z * width, 0.005);
+      box(hull, M.glow, 0.012, 0.022, width * 0.15, end * (length / 2 + 0.009), bottom + height * 0.55, z * width, 0.005);
   }
-  for (const side of [-1, 1]) box(parent, M.glow, length * 0.34, 0.011, 0.008, 0, bottom + height * 0.45, side * width * 0.412, 0.003);
+  for (const side of [-1, 1]) box(hull, M.glow, length * 0.34, 0.011, 0.008, 0, bottom + height * 0.45, side * width * 0.412, 0.003);
   // Lidar puck on the front corner, below the deck so loads stay clear.
-  const lidar = group(parent, length / 2 - 0.05, bottom + 0.03, width / 2 - 0.06);
+  const lidar = group(hull, length / 2 - 0.05, bottom + 0.03, width / 2 - 0.06);
   disc(lidar, M.black, 0.05, 0.07, 0, 0, 0, 'y');
   add(lidar, new T.TorusGeometry(0.047, 0.006, 8, 40), M.glow).rotation.x = Math.PI / 2;
   const wheels = [];
@@ -322,6 +324,15 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
       arch.scale.z = 2.2;
       wheels.push(wheel);
     }
+  // The Blender hull is modelled at length 1.16, width 0.786 and top 0.478, from its underside up.
+  const skin = group(parent, 0, bottom, 0);
+  skin.scale.set(length / 1.16, height / 0.395, width / 0.786);
+  swapModel('robots/rover.glb', { body: skin }, M, [hull]);
+  for (const wheel of wheels) {
+    const tyre = group(wheel, 0, 0, 0);
+    tyre.scale.set(radius / 0.151, radius / 0.151, 1);
+    swapModel('robots/rover.glb', { wheel: tyre }, M, [wheel]);
+  }
   return wheels;
 }
 
@@ -329,17 +340,26 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
 export function makeDrone(parent, { x: span, z: depth, y }) {
   const { M, add, group, box, ball, disc, lathe, cable } = kit();
   parent.userData = { ...parent.userData, label: 'Inspection drone', robot: true };
-  ball(parent, M.orange, 0.22, 0, 0.035, 0).scale.set(1.5, 0.5, 0.95);
-  ball(parent, M.black, 0.2, 0, -0.035, 0).scale.set(1.45, 0.45, 0.92);
-  box(parent, M.visor, 0.07, 0.07, 0.2, 0.3, 0.015, 0, 0.03);
-  box(parent, M.black, 0.24, 0.05, 0.17, -0.04, 0.14, 0, 0.022);
-  disc(parent, M.steel, 0.038, 0.03, 0.09, 0.15, 0, 'y');
+  const body = group(parent, 0, 0, 0);
+  ball(body, M.orange, 0.22, 0, 0.035, 0).scale.set(1.5, 0.5, 0.95);
+  ball(body, M.black, 0.2, 0, -0.035, 0).scale.set(1.45, 0.45, 0.92);
+  box(body, M.visor, 0.07, 0.07, 0.2, 0.3, 0.015, 0, 0.03);
+  box(body, M.black, 0.24, 0.05, 0.17, -0.04, 0.14, 0, 0.022);
+  disc(body, M.steel, 0.038, 0.03, 0.09, 0.15, 0, 'y');
+  swapModel('robots/drone.glb', { body }, M);
   const rotors = [];
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
       const end = [sx * span, y - 0.085, sz * depth];
-      cable(parent, [[sx * 0.16, 0.02, sz * 0.09], [sx * span * 0.6, 0.045, sz * depth * 0.6], end], 0.028);
-      lathe(parent, M.black, [[0, -0.05], [0.05, -0.05], [0.066, -0.02], [0.066, 0.04], [0.04, 0.062], [0, 0.062]], ...end);
+      const from = new T.Vector3(sx * 0.16, 0.02, sz * 0.09), reach = new T.Vector3(...end).sub(from);
+      const spar = group(parent, from.x, from.y, from.z);
+      spar.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), reach.clone().normalize());
+      const boom = group(spar, 0, 0, 0), pod = group(parent, ...end);
+      cable(boom, [[0, 0, 0], [0.5, 0, 0], [1, 0, 0]], 0.028);
+      boom.scale.x = reach.length();
+      lathe(pod, M.black, [[0, -0.05], [0.05, -0.05], [0.066, -0.02], [0.066, 0.04], [0.04, 0.062], [0, 0.062]]);
+      swapModel('robots/drone.glb', { boom }, M);
+      swapModel('robots/drone.glb', { pod }, M);
       add(parent, new T.TorusGeometry(0.066, 0.006, 8, 40), sx > 0 ? M.glow : M.steel, ...end).rotation.x = Math.PI / 2;
       const rotor = group(parent, sx * span, y, sz * depth);
       disc(rotor, M.steel, 0.022, 0.036, 0, 0, 0, 'y');
@@ -348,6 +368,7 @@ export function makeDrone(parent, { x: span, z: depth, y }) {
         vane.scale.set(1, 0.035, 0.19);
         vane.rotation.x = blade * 0.14;
       }
+      swapModel('robots/drone.glb', { rotor }, M);
       rotors.push(rotor);
     }
   return rotors;
