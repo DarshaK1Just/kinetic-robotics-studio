@@ -1,0 +1,27 @@
+{
+ "seconds": 5.0,
+ "metres_of_blade": 3.5,
+ "min_rotor_to_blade_m": 3.68,
+ "camera_to_surface_m": [
+  4.39,
+  4.52
+ ],
+ "image_scale_mm_per_px": [
+  0.227,
+  0.234
+ ],
+ "gimbal_pitch_deg": [
+  4.8,
+  8.1
+ ],
+ "gimbal_yaw_deg": [
+  -0.4,
+  0.6
+ ],
+ "within_gimbal_limits": true,
+ "max_aim_error_deg": 0.0,
+ "min_film_camera_to_blade_m": 7.98,
+ "frames_drone_hidden": 0,
+ "method": "rotor rim points against blade vertices; flight dynamics, wind load, GNSS error and rotor wash not modelled",
+ "camera_model": "85 mm lens, 36 mm sensor, 8192 px (assumed)"
+}

@@ -20,14 +20,14 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Assistive wheelchair arm | 5 | No |
 | Rehabilitation device | 1 | No |
 | Underwater ROV | 6 | Yes: inspection vehicle |
-| Inspection drone | 5 | No |
+| Inspection drone | 5 | Yes: six-rotor |
 | Quadruped | 3 | No |
 | Humanoid | 5 | No |
 | Heavy tracked / wheeled machine | 5 | No |
 | Surgical multi-arm system | new application | No |
 | Pharma filling line in isolator | new application | No |
 
-19 architectures planned, 4 built.
+19 architectures planned, 5 built.
 
 ## Applications
 
@@ -65,7 +65,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | sorting | Delta picker | REPLACE | Not rebuilt (old) |
 | substation | Quadruped | REPLACE | Not rebuilt (old) |
 | tending | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
-| turbine | Inspection drone | REPLACE | Not rebuilt (old) |
+| turbine | Inspection drone | REPLACE | Benchmark built; see `drone-report.md` |
 | warehouse | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
 | waterjet | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
 | bonding | Six-axis industrial arm | MERGE | Waits for its parent scene |
@@ -93,7 +93,6 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 
 ## Order of the next batches
 
-1. Inspection drone: 5 scenes.
-2. Warehouse mobile robot: 4 scenes and the base set for logistics.
-3. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit.
-4. Pharma, then surgical: highest accuracy burden.
+1. Warehouse mobile robot: 4 scenes and the base set for logistics.
+2. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit; bridge, power line and roof for the drone.
+3. Pharma, then surgical: highest accuracy burden.
