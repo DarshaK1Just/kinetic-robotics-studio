@@ -1,0 +1,15 @@
+{
+ "seconds": 6.8,
+ "columns_filled": 4,
+ "wells_filled": 32,
+ "well_pitch_mm": 9.0,
+ "well_volume_ul": 214,
+ "min_tip_to_well_wall_mm": 2.77,
+ "min_height_over_plate_while_off_column_mm": 47.6,
+ "min_height_over_trough_wall_mm": 32.0,
+ "tip_depth_in_reagent_mm": 7.0,
+ "peak_x_speed_m_s": 0.77,
+ "camera_frames_tips_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted axes and analytic clearances; liquid handling accuracy, surface tension, droplets and tip wetting not modelled"
+}
