@@ -13,10 +13,12 @@ a helical microfibre brush, clean glass behind it and dusty glass ahead. CC0 san
 | Frame integrity | PASS | 96 frames, none black, frozen or jumping; 0% clipped |
 | Motion shot framing | PASS on second try | First version cut the robot off at the edge and hid the brush |
 | Visible, measurable outcome | PASS | Clean against dusty glass |
-| Photorealism | FAIL | Claude's judgement: sky and modules convince; ground is smooth and flat, no vehicle tracks read, drive housings are plain boxes, dust is thin |
+| Photorealism | FAIL | Claude's judgement: sky and modules convince; ground now has pebbles but no vehicle tracks read, drive housings are plain boxes, dust is thin |
 | Compared side by side with deployment photos | UNVERIFIED | Not done for this scene |
 | Overlap between the robot's own parts, structure loads, power, traction | UNVERIFIED | Not checked |
 | Web version | NOT DONE | Blender only |
+
+Correction: the first version's stones were placed 40 m under the ground by a code mistake; fixed and re-rendered.
 
 Measured: stills 11 to 16 s; motion 2 s a frame, 96 frames in 3 min. 18,286 objects, 1.6 million triangles
 (mostly instanced stones and modules).

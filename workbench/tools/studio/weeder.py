@@ -170,7 +170,7 @@ def field(mats):
 
     clods = []
     for k in range(6):
-        o = geo.lathe(f'clod{k}', (0, 0, -40), Z, [(.001, -.55), (.75, -.3), (1, .1), (.62, .5), (.001, .6)], mats['clod'], 8)
+        o = geo.lathe(f'clod{k}', (0, 0, 0), Z, [(.001, -.55), (.75, -.3), (1, .1), (.62, .5), (.001, .6)], mats['clod'], 8)
         for v in o.data.vertices:
             v.co *= 1 + .5 * noise.noise(v.co * 2.6 + V((k, 2, 0)))
         clods.append(o)
@@ -181,6 +181,8 @@ def field(mats):
         bpy.context.scene.collection.objects.link(o)
         o.location, o.scale = (x, y, height(x, y) + r * .1), (r, r * R.uniform(.7, 1.3), r * R.uniform(.5, .85))
         o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6))
+    for o in clods:
+        bpy.data.objects.remove(o)
     geo.tube('irrigation_main', [(x, -4.38 + .03 * math.sin(x), height(x, -4.38) + .04) for x in range(-30, 31, 3)], .04, mats['pipe'], 10)
     return crop_at, weed_list
 

@@ -214,7 +214,7 @@ def ground(mats):
     bpy.context.scene.collection.objects.link(bpy.data.objects.new('ground', me))
     stones = []
     for k in range(5):
-        o = geo.lathe(f'stone{k}', (0, 0, -40), Z, [(.001, -.5), (.75, -.25), (1, .1), (.6, .45), (.001, .55)], mats['stone'], 7)
+        o = geo.lathe(f'stone{k}', (0, 0, 0), Z, [(.001, -.5), (.75, -.25), (1, .1), (.6, .45), (.001, .55)], mats['stone'], 7)
         for v in o.data.vertices:
             v.co *= 1 + .35 * noise.noise(v.co * 3 + V((k, 0, 0)))
         stones.append(o)
@@ -225,6 +225,8 @@ def ground(mats):
         r = R.uniform(.012, .045) * (3 if i % 90 == 0 else 1)
         o.location, o.scale = (x, y, r * .15), (r, r * R.uniform(.7, 1.4), r * R.uniform(.5, .9))
         o.rotation_euler = (R.uniform(-.3, .3), R.uniform(-.3, .3), R.uniform(0, 6))
+    for o in stones:
+        bpy.data.objects.remove(o)
 
 
 class Scene:

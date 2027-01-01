@@ -19,7 +19,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Harvest and crop platform | 3 | No |
 | Assistive wheelchair arm | 5 | No |
 | Rehabilitation device | 1 | No |
-| Underwater ROV | 6 | No |
+| Underwater ROV | 6 | Yes: inspection vehicle |
 | Inspection drone | 5 | No |
 | Quadruped | 3 | No |
 | Humanoid | 5 | No |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | No |
 | Pharma filling line in isolator | new application | No |
 
-19 architectures planned, 3 built.
+19 architectures planned, 4 built.
 
 ## Applications
 
@@ -53,7 +53,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
 | painting | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | palletising | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
-| pipeline | Underwater ROV | REPLACE | Not rebuilt (old) |
+| pipeline | Underwater ROV | REPLACE | Benchmark built; see `rov-report.md` |
 | plant | Quadruped | REPLACE | Not rebuilt (old) |
 | powerline | Inspection drone | REPLACE | Not rebuilt (old) |
 | printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
@@ -93,8 +93,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 
 ## Order of the next batches
 
-1. Transplanting and crop scouting: reuse the weeder and field.
-2. Underwater ROV: 6 scenes, needs its own photo research.
-3. Inspection drone: 5 scenes.
-4. Warehouse mobile robot: 4 scenes and the base set for logistics.
-5. Pharma, then surgical: highest accuracy burden.
+1. Inspection drone: 5 scenes.
+2. Warehouse mobile robot: 4 scenes and the base set for logistics.
+3. Reuse: transplanting and crop scouting on the weeder field; jacket and hull on the underwater kit.
+4. Pharma, then surgical: highest accuracy burden.

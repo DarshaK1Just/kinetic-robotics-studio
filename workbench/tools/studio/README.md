@@ -12,6 +12,7 @@
 | `qa.py` | Joint, singularity, collision, support and camera checks | Needs the welding names generalised |
 | `solar.py` | Second benchmark: PV row, cleaning robot, desert, its own checks | Pattern for field machines |
 | `weeder.py` | Third benchmark: lettuce beds, hoeing machine, its own checks | Transplanting and scouting scenes |
+| `rov.py` | Fourth benchmark: underwater vehicle, pipeline, water volume, its own checks | Other underwater scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -24,3 +25,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     python3 -m http.server 8791   # then open /workbench/tools/studio/viewer.html
     blender -b -P workbench/tools/studio/solar.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/weeder.py -- stills <dir>   # also motion, qa
+    blender -b -P workbench/tools/studio/rov.py -- stills <dir>   # also motion, qa

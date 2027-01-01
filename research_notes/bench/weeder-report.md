@@ -21,5 +21,7 @@ reach are left lying and the worked soil turns darker. Design follows `research_
 | Soil forces, traction, power, overlap between machine parts | UNVERIFIED | Not checked |
 | Web version | NOT DONE | Blender only |
 
+Correction: the first version's soil clods were hidden under the ground by a code mistake; fixed and re-rendered.
+
 Measured: stills 15 to 20 s; motion about 4 s a frame, 96 frames in 6 min. 33,236 objects, 54.6 million triangles,
 almost all instanced plants and clods.
