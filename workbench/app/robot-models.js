@@ -293,11 +293,12 @@ export function mountHumanoid(scene, rig, hands, floor, hide) {
 }
 
 // Vehicles return their wheel or propeller groups so each scene keeps spinning them.
-export function makeRover(parent, { length, width, top, radius, wx, wz }) {
+export function makeRover(parent, { length, width, top, radius, wx, wz, model = 'rover' }) {
   const { M, group, box, disc, lathe, add } = kit();
   const bottom = radius * 0.55, height = top - bottom;
   parent.userData = { ...parent.userData, label: 'Autonomous mobile robot', robot: true };
   const hull = group(parent, 0, 0, 0);
+  hull.userData.keep = true;
   box(hull, M.black, length * 0.99, height * 0.42, width * 0.86, 0, bottom + height * 0.21, 0, height * 0.16);
   box(hull, M.orange, length, height * 0.6, width * 0.82, 0, bottom + height * 0.62, 0, height * 0.24);
   box(hull, M.black, length * 0.9, 0.028, width * 0.76, 0, top - 0.012, 0, 0.012);
@@ -315,6 +316,7 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
   for (const x of [-wx, wx])
     for (const side of [-1, 1]) {
       const wheel = group(parent, x, radius, side * wz);
+      wheel.userData.keep = true;
       lathe(wheel, M.rubber, [[radius * 0.62, -0.052], [radius * 0.92, -0.058], [radius, -0.035], [radius, 0.035], [radius * 0.92, 0.058], [radius * 0.62, 0.052]]).rotation.x = Math.PI / 2;
       disc(wheel, M.steel, radius * 0.64, 0.104, 0, 0, 0);
       for (let i = 0; i < 5; i++)
@@ -327,11 +329,11 @@ export function makeRover(parent, { length, width, top, radius, wx, wz }) {
   // The Blender hull is modelled at length 1.16, width 0.786 and top 0.478, from its underside up.
   const skin = group(parent, 0, bottom, 0);
   skin.scale.set(length / 1.16, height / 0.395, width / 0.786);
-  swapModel('robots/rover.glb', { body: skin }, M, [hull]);
+  swapModel(`robots/${model}.glb`, { body: skin }, M, [hull]);
   for (const wheel of wheels) {
     const tyre = group(wheel, 0, 0, 0);
     tyre.scale.set(radius / 0.151, radius / 0.151, 1);
-    swapModel('robots/rover.glb', { wheel: tyre }, M, [wheel]);
+    swapModel(`robots/${model}.glb`, { wheel: tyre }, M, [wheel]);
   }
   return wheels;
 }
@@ -341,6 +343,7 @@ export function makeDrone(parent, { x: span, z: depth, y }) {
   const { M, add, group, box, ball, disc, lathe, cable } = kit();
   parent.userData = { ...parent.userData, label: 'Inspection drone', robot: true };
   const body = group(parent, 0, 0, 0);
+  body.userData.keep = true;
   ball(body, M.orange, 0.22, 0, 0.035, 0).scale.set(1.5, 0.5, 0.95);
   ball(body, M.black, 0.2, 0, -0.035, 0).scale.set(1.45, 0.45, 0.92);
   box(body, M.visor, 0.07, 0.07, 0.2, 0.3, 0.015, 0, 0.03);
@@ -357,6 +360,7 @@ export function makeDrone(parent, { x: span, z: depth, y }) {
       const boom = group(spar, 0, 0, 0), pod = group(parent, ...end);
       cable(boom, [[0, 0, 0], [0.5, 0, 0], [1, 0, 0]], 0.028);
       boom.scale.x = reach.length();
+      boom.userData.keep = pod.userData.keep = true;
       lathe(pod, M.black, [[0, -0.05], [0.05, -0.05], [0.066, -0.02], [0.066, 0.04], [0.04, 0.062], [0, 0.062]]);
       swapModel('robots/drone.glb', { boom }, M);
       swapModel('robots/drone.glb', { pod }, M);

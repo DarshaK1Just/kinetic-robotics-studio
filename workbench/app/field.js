@@ -1,4 +1,4 @@
-import { mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
+import { swapModel, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -376,11 +376,16 @@ export function field(scene, task) {
     else box(item, site === 'cells' ? blue : leaf, 0, 0, 0, width, 0.22, 0.28, 0.017);
     const gantry = robot === 'Gantry';
     if (gantry) {
-      for (const x of [-1.78, 1.78]) box(body, trim, x, 1.58, 0, 0.135, 1.78, 1.05);
-      for (const z of [-0.38, 0.38]) box(body, steel, 0, 2.42, z, 3.64, 0.115, 0.12);
+      const frame = group(body, 0, 0, 0);
+      frame.userData.keep = true;
+      for (const x of [-1.78, 1.78]) box(frame, trim, x, 1.58, 0, 0.135, 1.78, 1.05);
+      for (const z of [-0.38, 0.38]) box(frame, steel, 0, 2.42, z, 3.64, 0.115, 0.12);
       carriage = group(body, 0, 2.29, 0);
       box(carriage, orange, 0, 0, 0, 0.42, 0.19, 1.05, 0.04);
-      box(mount, steel, 0, 0.44, 0, 0.094, 0.92, 0.109);
+      const ram = group(mount, 0, 0, 0);
+      ram.userData.keep = carriage.userData.keep = true;
+      box(ram, steel, 0, 0.44, 0, 0.094, 0.92, 0.109);
+      swapModel('robots/gantry.glb', { frame, carriage, column: ram });
       positionArm = (x, y, z) => {
         carriage.position.x = x;
         mount.position.set(x, y, z);
@@ -495,7 +500,7 @@ export function field(scene, task) {
     const radius = transport ? 0.208 : 0.148;
     const length = transport ? 1.34 : 1.026;
     wheels.push(
-      ...makeRover(body, { length: length + 0.03, width: wide * 1.95, top: radius + 0.294, radius, wx: length * 0.33, wz: wide })
+      ...makeRover(body, { length: length + 0.03, width: wide * 1.95, top: radius + 0.294, radius, wx: length * 0.33, wz: wide, model: robot === 'Field robot' ? 'field' : 'rover' })
         .map((wheel) => ({ wheel, radius })),
     );
     if (transport) {

@@ -1,4 +1,4 @@
-import { mountHumanoid, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
+import { swapModel, mountHumanoid, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -500,13 +500,18 @@ export function service(scene, task) {
     const tool = root(rig);
     let move;
     if (bridge) {
+      const stand = root(rig);
       for (const x of [-1.972, 1.972]) {
-        box(rig, silver, x, 1.47, -0.42, 0.122, 1.68, 0.161);
-        box(rig, black, x, 2.299, -0.19, 0.328, 0.243, 0.996, 0.033);
+        box(stand, silver, x, 1.47, -0.42, 0.122, 1.68, 0.161);
+        box(stand, black, x, 2.299, -0.19, 0.328, 0.243, 0.996, 0.033);
       }
-      for (const z of [-0.42, 0.236]) box(rig, silver, 0, 2.31, z, 3.986, 0.129, 0.134);
+      for (const z of [-0.42, 0.236]) box(stand, silver, 0, 2.31, z, 3.986, 0.129, 0.134);
       const slide = root(rig);
-      box(slide, accent, 0, 2.267, -0.105, 0.441, 0.209, 0.936, 0.034);
+      const saddle = root(slide);
+      box(saddle, accent, 0, 2.267, -0.105, 0.441, 0.209, 0.936, 0.034);
+      stand.userData.keep = saddle.userData.keep = true;
+      swapModel('robots/gantry.glb', { sframe: stand });
+      swapModel('robots/gantry.glb', { slide: saddle });
       const lift = box(slide, panel, 0, 1.73, 0, 0.124, 1, 0.137);
       move = (x, y, z) => {
         slide.position.x = x;

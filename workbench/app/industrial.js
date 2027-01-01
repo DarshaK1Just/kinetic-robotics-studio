@@ -1,7 +1,7 @@
 // Industrial demonstrators use metres and a normalized, reversible process clock.
 // Each row selects a tool, trajectory, workpiece and fixture for its process.
 import * as T from 'three';
-import { mountArm, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
+import { swapModel, mountArm, mountQuadruped, makeDrone, makeRover, makeSubmarine } from './robot-models';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const processes = {
@@ -618,23 +618,30 @@ function manipulator(scene, tools) {
 }
 function portal(scene, tools) {
   const { box, cyl, group, C } = tools;
+  const stand = group(scene);
   for (const x of [-2.03, 2.03]) {
     for (const z of [-0.64, 1.02]) {
-      box(scene, C.alloy, x, 1.295, z, 0.168, 2.59, 0.157, 0.016);
-      box(scene, C.dark, x, 0.064, z, 0.33, 0.125, 0.31, 0.021);
-      box(scene, C.steel, x + 0.088, 1.37, z, 0.014, 2.09, 0.046);
+      box(stand, C.alloy, x, 1.295, z, 0.168, 2.59, 0.157, 0.016);
+      box(stand, C.dark, x, 0.064, z, 0.33, 0.125, 0.31, 0.021);
+      box(stand, C.steel, x + 0.088, 1.37, z, 0.014, 2.09, 0.046);
     }
-    box(scene, C.blue, x, 2.52, 0.184, 0.29, 0.205, 2.13, 0.028);
+    box(stand, C.blue, x, 2.52, 0.184, 0.29, 0.205, 2.13, 0.028);
   }
-  const cross = group(scene);
-  box(cross, C.steel, 0, 2.626, 0, 4.36, 0.211, 0.204, 0.017);
-  box(cross, C.dark, 0, 2.629, 0.104, 4.22, 0.062, 0.019);
-  for (const side of [-1, 1]) box(cross, C.orange, side * 2.071, 2.681, 0, 0.246, 0.31, 0.43, 0.034);
-  const head = group(cross);
-  box(head, C.orange, 0, 2.566, 0.096, 0.473, 0.467, 0.42, 0.028);
-  box(head, C.alloy, 0, 2.55, 0.315, 0.23, 0.331, 0.02);
+  const cross = group(scene), rail = group(cross);
+  box(rail, C.steel, 0, 2.626, 0, 4.36, 0.211, 0.204, 0.017);
+  box(rail, C.dark, 0, 2.629, 0.104, 4.22, 0.062, 0.019);
+  for (const side of [-1, 1]) box(rail, C.orange, side * 2.071, 2.681, 0, 0.246, 0.31, 0.43, 0.034);
+  const head = group(cross), skin = group(head);
+  box(skin, C.orange, 0, 2.566, 0.096, 0.473, 0.467, 0.42, 0.028);
+  box(skin, C.alloy, 0, 2.55, 0.315, 0.23, 0.331, 0.02);
   const shaft = cyl(head, C.steel, 0, 1.98, 0, 0.085, 1),
     sleeve = cyl(head, C.dark, 0, 2.263, 0, 0.13, 0.314);
+  stand.userData.keep = skin.userData.keep = true;
+  // The head is swapped before the beam so clearing the beam leaves it alone.
+  swapModel('robots/gantry.glb', { portal: stand });
+  swapModel('robots/gantry.glb', { head: skin });
+  rail.userData.keep = true;
+  swapModel('robots/gantry.glb', { cross: rail });
   return (x, y, z) => {
     head.position.x = x;
     cross.position.z = z;

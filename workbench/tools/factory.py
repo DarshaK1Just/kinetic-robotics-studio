@@ -861,10 +861,395 @@ def roof_survey():
     sun((4, 3.2, 3), 4.5, (1.0, 0.88, 0.7), 1)
     return (-2.0, 2.3, 2.9), (0.2, 0.85, -0.3), 34, 4.0
 
+# ---- Gantry and field-robot helpers ----
+def gantry(x, y, z, base=True):
+    """Gantry over a bed, its ram ending at (x, y, z). Returns nothing; tools hang below."""
+    p = paint_meshes(load_file(f'{ROOT}/assets/robots/gantry.glb'))
+    p['carriage'].location = P(x, 2.29, 0)
+    p['column'].location = P(x, y, z)
+    if base:
+        box(M['cast'], (3.9, 0.09, 1.25), (0, 0.65, 0), 0.015)
+        for dx in (-1.8, 0, 1.8):
+            for dz in (-0.52, 0.52):
+                box(M['black'], (0.11, 0.6, 0.11), (dx, 0.3, dz), 0.015)
+        box(M['yellow'], (3.92, 0.035, 1.27), (0, 0.6, 0), 0.006)
+
+def field(x=0.0, z=0.0, heading=0.0, size=1.35, load=None):
+    p = paint_meshes(load_file(f'{ROOT}/assets/robots/field.glb'))
+    root = link(bpy.data.objects.new('field', None))
+    root.location, root.rotation_euler, root.scale = P(x, 0, z), (0, 0, heading), (size,) * 3
+    p['body'].parent, p['body'].location = root, P(0, 0.083, 0)
+    p['arches'].parent = root
+    for i, (wx, wz) in enumerate(((-0.34, -0.383), (-0.34, 0.383), (0.34, -0.383), (0.34, 0.383))):
+        w = p['wheel'] if i == 0 else copy_part(p['wheel'])
+        w.parent, w.location = root, P(wx, 0.151, wz)
+        w.rotation_mode, w.rotation_euler = 'XYZ', (0, 0.5 * i, 0)
+    if load:
+        load(root)
+    return root
+
+def part(root, mat, size, at, bevel=0.01):
+    o = box(mat, size, at, bevel)
+    o.parent = root
+    if bevel >= 0.04:
+        o.modifiers['bevel'].segments = 8
+        for f in o.data.polygons:
+            f.use_smooth = True
+    return o
+
+def tufts(rows, gap, length, skip=0.0, height=(0.1, 0.24)):
+    meshes = []
+    for i, c in enumerate(((0.05, 0.2, 0.02), (0.12, 0.3, 0.03), (0.2, 0.33, 0.05))):
+        m = material(f'crop{i}', c, 0.6)
+        bm = bmesh.new()
+        for _ in range(14):
+            a, lean, h = random.random() * 6.3, random.uniform(0.03, 0.12), random.uniform(*height)
+            base = Vector((random.gauss(0, 0.025), random.gauss(0, 0.025), 0))
+            tip = base + Vector((math.cos(a) * lean, math.sin(a) * lean, h))
+            side = Vector((-math.sin(a), math.cos(a), 0)) * 0.016
+            mid = base.lerp(tip, 0.55) + Vector((0, 0, 0.03))
+            bm.faces.new([bm.verts.new(v) for v in (base - side * 0.4, base + side * 0.4, mid + side, tip, mid - side)])
+        me = bpy.data.meshes.new('tuft'); bm.to_mesh(me); bm.free(); me.materials.append(m); meshes.append(me)
+    for row in rows:
+        for i in range(int(length / gap)):
+            if abs(row) < skip:
+                continue
+            o = link(bpy.data.objects.new('t', meshes[(i * 7 + int(row * 10)) % 3]))
+            o.location = P(-length / 2 + i * gap + random.uniform(-0.02, 0.02), 0, row + random.uniform(-0.03, 0.03))
+            o.rotation_euler = (0, 0, random.random() * 6.3)
+            o.scale = (random.uniform(0.8, 1.2),) * 3
+
+def gantry_room(turn=2.6):
+    ground(floor_texture())
+    hdri('empty_warehouse_01', 0.5, turn)
+    lamp((-2.5, 4, 2.5), 170, (1.0, 0.9, 0.76), 2)
+    lamp((3.5, 3, 1), 90, (0.6, 0.74, 1.0), 1.5)
+    box(material('wall', (0.06, 0.07, 0.08), 0.6, grain=0.2, scale=4), (14, 4, 0.2), (0, 2, -2.6), 0.01)
+    prop('metal_tool_chest', (-2.9, 0, -1.6), 0.5)
+    prop('steel_frame_shelves_01', (2.9, 0, -2.1), -0.2, 0.1)
+
+# ---- Gantry applications ----
+def printing():
+    gantry_room()
+    at = (0.35, 1.42, 0.05)
+    gantry(*at)
+    clay = material('print', (0.85, 0.32, 0.04), 0.35, grain=0.08, scale=60)
+    for i in range(40):  # a vase built up layer by layer
+        y = 0.72 + i * 0.016
+        r = 0.27 + 0.07 * math.sin(i * 0.17)
+        pts = [(0.35 + r * (1 + 0.07 * math.cos(6 * a + i * 0.12)) * math.cos(a), y, 0.05 + r * (1 + 0.07 * math.cos(6 * a + i * 0.12)) * math.sin(a)) for a in [k * math.tau / 72 for k in range(73)]]
+        for a, b in zip(pts, pts[1:]):
+            rod(clay, a, b, 0.0095)
+    rod(M['steel'], (0.35, 1.42, 0.31), (0.35, 1.38, 0.31), 0.001)
+    rod(M['steel'], at, (0.35, 1.42, 0.31), 0.022)
+    rod(M['cast'], (0.35, 1.46, 0.31), (0.35, 1.38, 0.31), 0.045)
+    rod(M['copper'], (0.35, 1.38, 0.31), (0.35, 1.345, 0.31), 0.016)
+    rod(clay, (0.35, 1.345, 0.31), (0.35, 1.335, 0.31), 0.008)
+    return (3.0, 2.25, 4.1), (0.05, 1.45, 0), 40, 4.5
+
+def routing():
+    gantry_room(1.0)
+    at = (-0.25, 1.12, 0.05)
+    gantry(*at)
+    wood = material('wood', (0.38, 0.19, 0.065), 0.55, grain=0.45, scale=7)
+    box(wood, (2.2, 0.09, 0.9), (0.1, 0.74, 0), 0.006)
+    groove = material('groove', (0.12, 0.055, 0.02), 0.8, grain=0.3)
+    for r in (0.12, 0.2, 0.28):
+        pts = [(0.45 + r * math.cos(k / 48 * math.tau), 0.786, r * math.sin(k / 48 * math.tau)) for k in range(49)]
+        for a, b in zip(pts, pts[1:]):
+            rod(groove, a, b, 0.008)
+    rod(M['black'], (-0.25, 1.14, 0.05), (-0.25, 0.9, 0.05), 0.08)
+    rod(M['steel'], (-0.25, 0.9, 0.05), (-0.25, 0.86, 0.05), 0.04)
+    rod(M['steel'], (-0.25, 0.86, 0.05), (-0.25, 0.775, 0.05), 0.011)
+    for i in range(2600):
+        a, r = random.random() * 6.3, random.random() ** 0.6 * 0.3
+        chunk(wood, (-0.25 + math.cos(a) * r + 0.06, 0.79 + random.random() ** 4 * 0.09, 0.05 + math.sin(a) * r), (random.uniform(0.004, 0.014), 0.0025, random.uniform(0.003, 0.007)))
+    for x in (-0.9, 1.1):
+        for z in (-0.42, 0.42):
+            box(M['orange'], (0.14, 0.05, 0.08), (x, 0.8, z), 0.012)
+            rod(M['steel'], (x, 0.82, z), (x, 0.87, z), 0.018)
+    return (2.2, 2.05, 3.1), (-0.15, 1.28, 0), 44, 3.5
+
+def waterjet():
+    gantry_room(4.0)
+    at = (0.1, 1.12, 0.12)
+    gantry(*at)
+    for i in range(34):
+        box(M['rust'], (0.012, 0.07, 1.1), (-1.6 + i * 0.097, 0.72, 0), 0)
+    box(M['steel'], (2.3, 0.03, 0.9), (0.05, 0.775, 0), 0.004)
+    cut = glow((1.0, 0.42, 0.05), 5)
+    pts = [(0.1 + 0.3 * math.cos(k / 40 * math.tau), 0.793, -0.18 + 0.3 * math.sin(k / 40 * math.tau)) for k in range(11)]
+    for a, b in zip(pts, pts[1:]):
+        rod(cut, a, b, 0.004)
+    rod(M['cast'], (0.1, 1.14, 0.12), (0.1, 0.92, 0.12), 0.04)
+    rod(M['copper'], (0.1, 0.92, 0.12), (0.1, 0.84, 0.12), 0.018)
+    rod(glow((0.5, 0.8, 1.0), 6), (0.1, 0.84, 0.12), (0.1, 0.79, 0.12), 0.004)
+    water = material('drop', (0.5, 0.68, 0.85), 0.05, 0.4, (0.35, 0.55, 0.8), 0.7)
+    for i in range(1100):
+        a, s = random.random() * 6.3, random.random() ** 2
+        ball(water, (0.1 + math.cos(a) * s * 0.42, 0.793 + math.sin(s * 3.1) * random.random() * 0.14, 0.12 + math.sin(a) * s * 0.42), 0.0028, 1, 1)
+    haze((0.1, 0.88, 0.12), (0.8, 0.28, 0.7), 5, wisps=4)
+    return (1.35, 1.5, 1.7), (0.08, 0.95, 0), 55, 3.0
+
+def transplanting():
+    ground(M['concrete'])
+    sky((0.8, 0.82, 0.75), (0.25, 0.45, 0.75), 0.85)
+    at = (-0.3, 1.2, -0.1)
+    gantry(*at)
+    soil = material('soil', (0.045, 0.028, 0.017), 0.95, grain=0.7, scale=35)
+    leaf = [material(f'seed{i}', c, 0.5) for i, c in enumerate(((0.06, 0.26, 0.03), (0.14, 0.36, 0.05)))]
+    for i in range(20):
+        for j in range(7):
+            x, z = -1.5 + i * 0.16, -0.48 + j * 0.16
+            box(M['black'], (0.14, 0.09, 0.14), (x, 0.74, z), 0.012)
+            box(soil, (0.115, 0.02, 0.115), (x, 0.788, z), 0.004)
+            if i < 12 or (i == 12 and j < 3):
+                for k in range(4):
+                    a = k * 1.57 + random.random()
+                    o = ball(leaf[k % 2], (x + math.cos(a) * 0.028, 0.825 + random.random() * 0.02, z + math.sin(a) * 0.028), 0.028, 0.25, 2)
+                    o.scale = (1, 0.55, 0.18); o.rotation_euler = (0, random.uniform(-0.5, 0.1), -a)
+                rod(leaf[0], (x, 0.79, z), (x, 0.825, z), 0.004)
+    rod(M['steel'], (-0.3, 1.2, -0.1), (-0.3, 1.08, -0.1), 0.035)
+    box(M['orange'], (0.2, 0.06, 0.09), (-0.3, 1.07, -0.1), 0.015)
+    for dx in (-0.06, 0.06):
+        rod(M['steel'], (-0.3 + dx, 1.04, -0.1), (-0.3 + dx * 0.4, 0.9, -0.1), 0.009)
+    box(soil, (0.07, 0.07, 0.07), (-0.3, 0.9, -0.1), 0.014)
+    for k in range(4):
+        o = ball(leaf[k % 2], (-0.3 + math.cos(k * 1.57) * 0.03, 0.96, -0.1 + math.sin(k * 1.57) * 0.03), 0.034, 0.25, 2)
+        o.scale = (1, 0.55, 0.18); o.rotation_euler = (0, -0.3, -k * 1.57)
+    sun((-3, 4, 2.5), 4.0, (1.0, 0.92, 0.75), 2)
+    return (2.8, 2.5, 4.0), (-0.1, 1.4, 0), 40, 4.5
+
+def lab_gantry():
+    ground(material('vinyl', (0.55, 0.57, 0.58), 0.15, grain=0.05, scale=3))
+    hdri('hospital_room', 0.55, 2.0)
+    at = (0.1, 1.28, 0.02)
+    gantry(*at)
+    box(M['white'], (3.2, 0.03, 1.05), (0, 0.71, 0), 0.006)
+    glass = material('vial', (0.75, 0.85, 0.9), 0.03)
+    glass.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.92
+    liquids = [material(f'liq{i}', c, 0.1, 0, c, 0.25) for i, c in enumerate(((0.02, 0.25, 0.9), (0.9, 0.08, 0.04), (0.95, 0.6, 0.02), (0.05, 0.6, 0.2)))]
+    for rack in range(-3, 4):
+        box(M['paint'], (0.34, 0.07, 0.62), (rack * 0.42, 0.76, 0), 0.012)
+        for i in range(4):
+            for j in range(8):
+                x, z = rack * 0.42 - 0.12 + i * 0.08, -0.25 + j * 0.072
+                if rack == 0 and i == 1 and j == 4:
+                    continue
+                rod(liquids[(rack + j // 3) % 4], (x, 0.8, z), (x, 0.83 + random.random() * 0.03, z), 0.018)
+                rod(glass, (x, 0.795, z), (x, 0.89, z), 0.023)
+                rod(M['black'], (x, 0.89, z), (x, 0.908, z), 0.025)
+    box(M['white'], (0.22, 0.12, 0.14), (0.1, 1.24, 0.02), 0.03)
+    for dx in (-0.035, 0.035):
+        box(M['steel'], (0.01, 0.16, 0.025), (0.1 + dx, 1.12, 0.02), 0.003)
+    rod(liquids[0], (0.1, 1.02, 0.02), (0.1, 1.08, 0.02), 0.018)
+    rod(glass, (0.1, 1.01, 0.02), (0.1, 1.12, 0.02), 0.023)
+    rod(M['black'], (0.1, 1.12, 0.02), (0.1, 1.14, 0.02), 0.025)
+    return (1.15, 1.55, 1.55), (0.05, 0.98, 0), 58, 2.8
+
+def sorting():
+    gantry_room(5.2)
+    at = (0.2, 1.35, 0.0)
+    gantry(*at)
+    box(M['rubber'], (3.6, 0.03, 0.8), (0, 0.72, 0), 0.006)
+    for z in (-0.43, 0.43):
+        box(M['steel'], (3.7, 0.08, 0.04), (0, 0.74, z), 0.008)
+    colours = [material(f'fruit{i}', c, 0.28, 0, grain=0.25, scale=14) for i, c in enumerate(((0.85, 0.25, 0.01), (0.6, 0.02, 0.01), (0.35, 0.5, 0.02)))]
+    for i in range(34):
+        x, z = -1.65 + i * 0.1, random.uniform(-0.3, 0.3)
+        if abs(x - 0.2) > 0.12:
+            ball(colours[i % 3], (x, 0.79, z), random.uniform(0.045, 0.058), 0.92, 4)
+    rod(M['white'], (0.2, 1.35, 0), (0.2, 1.24, 0), 0.06)
+    for k in range(4):
+        a = k * 1.57 + 0.6
+        rod(M['steel'], (0.2 + math.cos(a) * 0.05, 1.25, math.sin(a) * 0.05), (0.2 + math.cos(a) * 0.1, 1.15, math.sin(a) * 0.1), 0.01)
+        rod(M['rubber'], (0.2 + math.cos(a) * 0.1, 1.15, math.sin(a) * 0.1), (0.2 + math.cos(a) * 0.052, 1.07, math.sin(a) * 0.052), 0.014)
+    ball(colours[0], (0.2, 1.08, 0), 0.056, 0.95, 4)
+    for x in (-1.0, 1.3):
+        box(M['card'], (0.5, 0.22, 0.36), (x, 0.82, -0.85), 0.012)
+    return (2.9, 2.2, 4.1), (0.05, 1.42, 0), 40, 4.0
+
+# ---- Field-robot applications ----
+def weeding():
+    sky((0.85, 0.7, 0.48), (0.14, 0.34, 0.7), 0.9)
+    ground(M['dirt'])
+    tufts([z * 0.62 + 0.31 for z in range(-14, 10)], 0.17, 18, skip=0.15)
+    def load(root):
+        part(root, M['white'], (0.5, 0.2, 0.44), (-0.1, 0.59, 0), 0.06)
+        part(root, M['cell'], (0.7, 0.02, 0.6), (-0.08, 0.72, 0), 0.006)
+    field(0, 0, 0.12, 1.3, load)
+    for i in range(240):
+        chunk(M['dirt'], (random.uniform(-2, 2), 0.02, random.gauss(0, 0.16)), (random.uniform(0.02, 0.07),) * 3)
+    sun((3.5, 2.2, 3), 5.0, (1.0, 0.78, 0.5), 1)
+    return (2.5, 1.15, 2.3), (-0.1, 0.38, 0), 42, 3.2
+
+def orchard():
+    sky((0.72, 0.8, 0.85), (0.18, 0.4, 0.75), 0.85)
+    ground(M['dirt'])
+    tufts([z * 0.14 for z in range(-6, 7)], 0.15, 14, skip=0.55, height=(0.04, 0.1))
+    bark = material('bark', (0.07, 0.04, 0.022), 0.9, grain=0.5, scale=25)
+    leaves = []
+    for i, c in enumerate(((0.035, 0.17, 0.025), (0.08, 0.27, 0.035), (0.02, 0.1, 0.02))):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+        bmesh.ops.scale(bm, vec=(0.06, 0.035, 0.008), verts=bm.verts)
+        me = bpy.data.meshes.new('leaf'); bm.to_mesh(me); bm.free(); me.materials.append(material(f'ol{i}', c, 0.55)); leaves.append(me)
+    apple = material('apple', (0.6, 0.03, 0.01), 0.25, grain=0.3, scale=18)
+    for z in (-1.55, 1.85):
+        for x in [i * 1.5 - 4.5 for i in range(9)]:
+            if z > 0 and -0.5 < x < 4:
+                continue
+            rod(bark, (x, 0, z), (x, 0.9, z), 0.06)
+            for k in range(5):
+                rod(bark, (x, 0.65 + k * 0.08, z), (x + random.uniform(-0.4, 0.4), 1.2 + random.random() * 0.4, z + random.uniform(-0.25, 0.25)), 0.022)
+            for i in range(750):
+                o = link(bpy.data.objects.new('l', leaves[i % 3]))
+                o.location = P(x + random.gauss(0, 0.28), 1.25 + random.gauss(0, 0.27), z + random.gauss(0, 0.22))
+                o.rotation_euler = (random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(0, 6))
+            for i in range(16):
+                ball(apple, (x + random.gauss(0, 0.3), 1.15 + random.gauss(0, 0.22), z + (0.3 if z < 0 else -0.3)), 0.042, 0.92, 3)
+    def load(root):
+        part(root, M['white'], (0.56, 0.3, 0.46), (-0.12, 0.65, 0), 0.12)
+        part(root, M['black'], (0.09, 0.07, 0.09), (-0.12, 0.83, 0), 0.02)
+        for s in (-1, 1):
+            part(root, M['steel'], (0.04, 0.55, 0.04), (-0.48, 0.74, s * 0.28), 0.008)
+    field(0, 0.1, 0.06, 1.25, load)
+    for s in (-1, 1):
+        for i in range(800):
+            d = random.random() ** 0.7
+            ball(material('spray', (0.8, 0.88, 0.92), 0.4, 0, (0.75, 0.85, 0.95), 0.25) if i == 0 and s == -1 else bpy.data.materials['spray'],
+                 (-0.62 - d * 0.25 + random.gauss(0, 0.05 + d * 0.12), 0.8 + random.gauss(0, 0.04 + d * 0.2), 0.1 + s * (0.34 + d * 0.75)), 0.0035, 1, 1)
+    sun((4, 3, 3), 4.5, (1.0, 0.88, 0.66), 1.5)
+    return (2.8, 1.25, 2.2), (-0.25, 0.65, -0.1), 40, 3.5
+
+def haulage():
+    sky((0.72, 0.52, 0.34), (0.16, 0.3, 0.55), 0.85)
+    ground(M['dirt'])
+    for z, h in ((-7, 3.4), (-12, 6.5)):
+        rockwall(0, z, 0, 34, h)
+    for i in range(700):
+        x, z = random.uniform(-7, 7), random.uniform(-5, 3)
+        if abs(z) > 0.9 or abs(x) > 1.6:
+            chunk(M['rock'], (x, 0.02, z), (random.random() ** 3 * 0.34 + 0.02,) * 3)
+    for z in (-0.5, 0.5):
+        box(M['rock'], (9, 0.012, 0.2), (-5.4, 0.006, z), 0)
+    def load(root):
+        for s in (-1, 1):
+            o = part(root, M['orange'], (0.92, 0.26, 0.05), (-0.1, 0.6, s * 0.34), 0.012)
+        for x in (-0.57, 0.37):
+            part(root, M['orange'], (0.05, 0.26, 0.72), (x, 0.6, 0), 0.012)
+        for i in range(190):
+            chunk(M['rock'], (0, 0, 0), (random.uniform(0.06, 0.15),) * 3).parent = root
+            o = scene.collection.objects[-1]
+            o.location = P(random.uniform(-0.5, 0.3), 0.55 + random.random() * 0.24, random.uniform(-0.26, 0.26))
+    field(0, 0, 0.18, 1.5, load)
+    haze((-2.1, 0.5, 0.35), (2.8, 1.2, 1.8), 2.2, (0.75, 0.55, 0.38), 3)
+    sun((3.5, 2.0, 3.5), 5.5, (1.0, 0.75, 0.48), 1.5)
+    return (3.2, 1.35, 2.9), (-0.35, 0.6, 0), 42, 4.0
+
+def snow():
+    sky((0.38, 0.45, 0.58), (0.06, 0.1, 0.22), 0.9)
+    white = material('snow', (0.8, 0.84, 0.9), 0.45, grain=0.08, scale=8)
+    ground(white)
+    path = material('path', (0.07, 0.075, 0.085), 0.25, grain=0.35, scale=6)
+    box(path, (6, 0.012, 1.5), (-2.6, 0.006, 0), 0)
+    for i in range(520):
+        x, z = random.uniform(-5, 5), random.choice((-1, 1)) * random.uniform(0.85, 1.5)
+        chunk(white, (x, random.uniform(0, 0.06), z), (random.uniform(0.1, 0.3), random.uniform(0.05, 0.14), random.uniform(0.1, 0.26)), 0.35)
+    for i in range(420):
+        chunk(white, (random.gauss(0.95, 0.1), abs(random.gauss(0, 0.1)), random.gauss(0, 0.4)), (random.uniform(0.02, 0.11),) * 3, 0.35)
+    blade = []
+    def load(root):
+        for i in range(11):
+            k = (i - 5) / 5
+            o = part(root, M['orange'], (0.05, 0.26, 0.105), (0.72 - k * k * 0.07, 0.17, k * 0.46), 0.008)
+        part(root, M['steel'], (0.05, 0.03, 1.0), (0.69, 0.045, 0), 0.004)
+        for s in (-1, 1):
+            part(root, M['black'], (0.2, 0.05, 0.05), (0.62, 0.17, s * 0.22), 0.008)
+        part(root, M['yellow'], (0.07, 0.07, 0.07), (-0.2, 0.54, 0), 0.02)
+    field(0, 0, 0.05, 1.3, load)
+    for x in (-3, 1.5, 5):
+        rod(M['black'], (x, 0, -2.4), (x, 2.6, -2.4), 0.045)
+        ball(glow((1.0, 0.72, 0.35), 12), (x, 2.68, -2.4), 0.11)
+        lamp((x, 2.5, -2.3), 90, (1.0, 0.7, 0.34), 0.12, (x, 0, -2), 'POINT')
+    for i in range(2600):
+        ball(white, (random.uniform(-3.5, 3.5), random.uniform(0, 2.6), random.uniform(-2.5, 2.8)), random.uniform(0.002, 0.007), 1, 1)
+    sun((3, 2.5, 3), 1.8, (0.75, 0.84, 1.0), 3)
+    return (2.9, 1.1, 2.3), (0.05, 0.4, 0), 42, 3.0
+
+def line_marking():
+    sky((0.9, 0.62, 0.4), (0.12, 0.3, 0.66), 0.9)
+    ground(material('turf', (0.035, 0.11, 0.018), 0.85, grain=0.6, scale=45))
+    tufts([z * 0.09 for z in range(-28, 24)], 0.11, 7, height=(0.012, 0.04))
+    paint = material('line', (0.82, 0.84, 0.8), 0.6, grain=0.15, scale=30)
+    box(paint, (6, 0.046, 0.11), (-3.45, 0.022, 0), 0)
+    pts = [(1.8 + 2.4 * math.cos(k / 40 * math.pi + math.pi / 2), 0.03, -2.4 + 2.4 * math.sin(k / 40 * math.pi + math.pi / 2)) for k in range(41)]
+    for a, b in zip(pts, pts[1:]):
+        rod(paint, a, b, 0.03)
+    def load(root):
+        part(root, M['white'], (0.36, 0.26, 0.36), (-0.22, 0.63, 0), 0.08)
+        part(root, M['black'], (0.07, 0.3, 0.07), (-0.56, 0.24, 0), 0.01)
+        part(root, M['steel'], (0.11, 0.05, 0.16), (-0.58, 0.095, 0), 0.012)
+    field(0.1, 0, 0.0, 1.25, load)
+    for i in range(700):
+        ball(paint, (-0.64 + random.gauss(0, 0.03), random.uniform(0.03, 0.11), random.gauss(0, 0.035)), 0.003, 1, 1)
+    for x in range(-8, 12, 4):
+        for row in range(5):
+            box(M['concrete'], (3.8, 0.35, 0.7), (x, 0.2 + row * 0.42, -9 - row * 0.7), 0.02)
+    for x in (-7, 9):
+        rod(M['steel'], (x, 0, -12), (x, 8, -12), 0.12)
+        box(glow((1, 0.95, 0.85), 8), (1.4, 0.6, 0.15), (x, 8, -11.9), 0.02)
+    sun((-4, 1.8, 3), 5.5, (1.0, 0.72, 0.42), 1)
+    return (-2.9, 1.2, 2.4), (-0.1, 0.32, 0), 40, 3.2
+
+def forestry():
+    sky((0.6, 0.72, 0.66), (0.2, 0.34, 0.5), 0.7)
+    ground(material('litter', (0.07, 0.048, 0.022), 0.95, grain=0.7, scale=7))
+    bark = material('bark', (0.065, 0.038, 0.022), 0.9, grain=0.65, scale=16)
+    trunks = []
+    for i in range(150):
+        x, z = random.uniform(-14, 14), random.uniform(-18, 3)
+        if (abs(x) < 2.6 and z > -2.4) or (x > 0 and z > -1):
+            continue
+        r = random.uniform(0.07, 0.24)
+        top = x + random.uniform(-0.25, 0.25)
+        rod(bark, (x, 0, z), (top, 9, z), r)
+        for k in range(5):
+            y = random.uniform(1.6, 6)
+            rod(bark, (x, y, z), (x + random.uniform(-1.1, 1.1), y + random.uniform(0.1, 0.7), z + random.uniform(-0.6, 0.6)), r * 0.16)
+        trunks.append((x, z, r))
+    tufts([z * 0.23 - 3 for z in range(26)], 0.21, 12, height=(0.06, 0.3))
+    def load(root):
+        part(root, M['white'], (0.3, 0.18, 0.3), (-0.12, 0.6, 0), 0.06)
+        scene_rod = rod(M['steel'], (-0.12, 0.66, 0), (-0.12, 0.98, 0), 0.02); scene_rod.parent = root
+        part(root, M['black'], (0.13, 0.12, 0.13), (-0.12, 1.04, 0), 0.04)
+    field(0, 0.1, 0.25, 1.3, load)
+    beam = glow((0.1, 0.9, 0.4), 10)
+    near = sorted((t for t in trunks if -4 < t[0] < 1.5 and -6 < t[1] < -2), key=lambda t: -t[1])[:4]
+    for x, z, r in near:
+        for i in range(520):
+            a = random.uniform(0.15, 2.99)
+            ball(beam, (x + math.cos(a) * (r + 0.012), random.uniform(0.1, 2.6), z + math.sin(a) * (r + 0.012)), 0.006, 1, 1)
+    sprig = []
+    for i, c in enumerate(((0.03, 0.14, 0.02), (0.07, 0.22, 0.03))):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+        bmesh.ops.scale(bm, vec=(0.13, 0.07, 0.015), verts=bm.verts)
+        me = bpy.data.meshes.new('sprig'); bm.to_mesh(me); bm.free(); me.materials.append(material(f'sprig{i}', c, 0.6)); sprig.append(me)
+    for x, z, r in trunks:
+        if z < -3:
+            for i in range(60):
+                o = link(bpy.data.objects.new('s', sprig[i % 2]))
+                o.location = P(x + random.gauss(0, 0.6), random.uniform(1.9, 4.2), z + random.gauss(0, 0.5))
+                o.rotation_euler = (random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(0, 6))
+    haze((0, 2.0, -6), (26, 5, 10), 0.16, (0.72, 0.82, 0.74), 2)
+    sun((-2.5, 4.5, 1.5), 6.5, (1.0, 0.86, 0.6), 0.8)
+    return (2.7, 1.15, 2.5), (-0.3, 0.6, -0.2), 38, 3.2
+
 RECIPES = [palletising, grinding, painting, tending, bonding, electronics,
            substation, mine, plant, rubble, warehouse, solar,
            fulfilment, hospital_delivery, line_feeding, greenhouse, server_room, cleaning,
-           turbine, bridge, powerline, stockcount, crop_scout, roof_survey]
+           turbine, bridge, powerline, stockcount, crop_scout, roof_survey,
+           printing, routing, waterjet, transplanting, lab_gantry, sorting,
+           weeding, orchard, haulage, snow, line_marking, forestry]
 
 for number, recipe in enumerate(RECIPES):
     if ONLY and recipe.__name__ not in ONLY:
