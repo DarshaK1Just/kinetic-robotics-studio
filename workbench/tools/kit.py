@@ -11,7 +11,7 @@ def P(x, y, z):
 
 MATS = {}
 for name, color in dict(orange=(1, .13, .01), white=(.8, .82, .84), black=(.008, .009, .011),
-                        steel=(.43, .46, .5), yellow=(.9, .45, .01), rubber=(.004, .004, .005), glow=(1, .2, .02)).items():
+                        steel=(.43, .46, .5), yellow=(.9, .45, .01), visor=(.004, .006, .01), rubber=(.004, .004, .005), glow=(1, .2, .02)).items():
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*color, 1)

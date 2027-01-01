@@ -190,6 +190,7 @@ export function mountQuadruped(scene, rig, legs, hipHeight, hide) {
     hide,
     label: 'Four-legged inspection robot',
     build: (root, { M, group, box, ball, disc, actuator, limb }, joint) => {
+      const parts = { body: root };
       box(root, M.orange, 0.86, 0.2, 0.34, 0, 0.04, 0, 0.09);
       box(root, M.black, 0.62, 0.1, 0.36, -0.02, -0.04, 0, 0.04);
       box(root, M.black, 0.44, 0.06, 0.24, -0.06, 0.165, 0, 0.025);
@@ -208,7 +209,10 @@ export function mountQuadruped(scene, rig, legs, hipHeight, hide) {
         actuator(calf, 0.052, 0.09, M.black);
         limb(calf, M.black, LEG - 0.03, 0.036, 0.022, false);
         ball(calf, M.rubber, 0.044, 0, -LEG + 0.01, 0);
+        parts['thigh_' + name] = thigh;
+        parts['calf_' + name] = calf;
       }
+      swapModel('robots/quad.glb', parts, M);
     },
     posed: set => {
       for (const { hip, knee } of legs) {
