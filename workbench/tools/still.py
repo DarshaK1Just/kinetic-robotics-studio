@@ -29,7 +29,7 @@ def chain(name, parent, at, angle=0.0):
 
 # Same pose as the site, half way along the seam.
 x, tip = 1.0, 0.925
-base = (-1.0, -0.174, 0.0)
+base = (-0.45, -0.174, 0.0)
 r, dy = x - base[0], tip + 0.606 - 0.15 + FLANGE - base[1] - SHOULDER
 bend = math.acos(max(-1, min(1, (r * r + dy * dy - UPPER ** 2 - FORE ** 2) / (2 * UPPER * FORE))))
 lean = math.atan2(r, dy) - math.atan2(FORE * math.sin(bend), UPPER + FORE * math.cos(bend))

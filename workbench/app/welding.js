@@ -90,7 +90,7 @@ export function welding(scene) {
     const o = add(scene, new T.Mesh(new T.PlaneGeometry(w, d), shade), x, 0.006, z);
     o.rotation.x = -pi / 2;
   }
-  shadow(-1, 0, 2.45, 2.45);
+  shadow(-0.45, 0, 2.45, 2.45);
   shadow(1, 0, 3.2, 2.25);
   for (const x of [0.15, 1.85]) for (const z of [-0.46, 0.46]) shadow(x, z, 0.6, 0.6);
   const base = joint(scene, -1.0, 0, 0);
@@ -189,7 +189,7 @@ export function welding(scene) {
   const torch = new Set(torchHead.children);
   const standIn = [];
   base.traverse((o) => { if (o.isMesh || o.isLine) standIn.push(o); });
-  const aim = mountArm(scene, scene, [-1, -0.174, 0], standIn.filter((o) => !torch.has(o)));
+  const aim = mountArm(scene, scene, [-0.45, -0.174, 0], standIn.filter((o) => !torch.has(o)));
   const bed = joint(scene, 1, 0, 0);
   bed.userData.keep = true;
   for (const x of [-0.85, 0.85])
