@@ -1,0 +1,19 @@
+{
+ "seconds": 30,
+ "travel_m": 6.0,
+ "crop_plants_in_rows": 440,
+ "min_knife_to_stem_mm": 71.0,
+ "knife_speed_peak_m_s": 0.53,
+ "blade_underside_below_soil_mm": 6,
+ "tyre_lowest_point_to_ground_mm": [
+  -1.0,
+  0.6
+ ],
+ "tyre_clear_of_bed_edge_mm": 153.4,
+ "lowest_rigid_part_above_canopy_mm": 85.0,
+ "lowest_part": "carriage_block",
+ "closest_tool_part_to_a_stem_inside_canopy_height_mm": 80.6,
+ "closest_part": "gauge_arm",
+ "camera_frames_into_ground": 0,
+ "method": "knife tips against stem points and mesh vertices against the height field; leaf contact, soil forces and part overlap not tested"
+}

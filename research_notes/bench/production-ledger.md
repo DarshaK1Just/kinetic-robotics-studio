@@ -15,7 +15,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Gantry / CNC machine | 3 | No |
 | Mobile robot (AMR) | 4 | No |
 | Row-travelling frame cleaner | 1 | Yes: solar cleaner |
-| Bed-straddling field machine | 3 | No |
+| Bed-straddling field machine | 3 | Yes: weeder |
 | Harvest and crop platform | 3 | No |
 | Assistive wheelchair arm | 5 | No |
 | Rehabilitation device | 1 | No |
@@ -27,7 +27,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | Surgical multi-arm system | new application | No |
 | Pharma filling line in isolator | new application | No |
 
-19 architectures planned, 2 built.
+19 architectures planned, 3 built.
 
 ## Applications
 
@@ -35,7 +35,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 |---|---|---|---|
 | welding | Six-axis industrial arm | BENCHMARK | Benchmark built; see `welding-report.md` |
 | solar | Row-travelling frame cleaner | BENCHMARK | Benchmark built; see `solar-report.md` |
-| weeding | Bed-straddling field machine | BENCHMARK | Not rebuilt (old) |
+| weeding | Bed-straddling field machine | BENCHMARK | Benchmark built; see `weeder-report.md` |
 | bridge | Inspection drone | REPLACE | Not rebuilt (old) |
 | care_meal | Assistive wheelchair arm | REPLACE | Not rebuilt (old) |
 | care_rehab | Rehabilitation device | REPLACE | Not rebuilt (old) |
@@ -93,7 +93,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 
 ## Order of the next batches
 
-1. Agriculture weeder: 3 scenes share it.
+1. Transplanting and crop scouting: reuse the weeder and field.
 2. Underwater ROV: 6 scenes, needs its own photo research.
 3. Inspection drone: 5 scenes.
 4. Warehouse mobile robot: 4 scenes and the base set for logistics.
