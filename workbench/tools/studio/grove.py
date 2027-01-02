@@ -278,6 +278,88 @@ class Orchard(H.Glasshouse):
                 'bin': ((-.02, -.62, 1.24), (-.32, 0, .82), 50, 5.6, H.CYCLE * 1.9)}
 
 
+def weather(mat, mud=0.0, dust=0.0, chips=0.0, mud_colour=(.06, .038, .02)):
+    """Wear laid over a finished material: mud thrown up from the ground, dust on top faces, paint chipped to steel."""
+    N, L = mat.node_tree.nodes, mat.node_tree.links
+    P = N['Principled BSDF']
+
+    def layer(socket, value, fac):
+        inp = P.inputs[socket]
+        a = inp.links[0].from_socket if inp.is_linked else (tuple(inp.default_value)[:3] if socket == 'Base Color' else inp.default_value)
+        if socket == 'Base Color':
+            L.new(M._mix(N, L, a, value, fac), inp)
+        else:
+            n = N.new('ShaderNodeMix')
+            n.data_type = 'FLOAT'
+            L.new(fac, n.inputs[0])
+            if inp.is_linked:
+                L.new(a, n.inputs[2])
+            else:
+                n.inputs[2].default_value = a
+            n.inputs[3].default_value = value
+            L.new(n.outputs[0], inp)
+
+    def times(a, b):
+        n = N.new('ShaderNodeMath')
+        n.operation = 'MULTIPLY'
+        L.new(a, n.inputs[0])
+        L.new(b, n.inputs[1])
+        return n.outputs[0]
+    geom = N.new('ShaderNodeNewGeometry')
+    pos, nor = N.new('ShaderNodeSeparateXYZ'), N.new('ShaderNodeSeparateXYZ')
+    L.new(geom.outputs['Position'], pos.inputs[0])
+    L.new(geom.outputs['Normal'], nor.inputs[0])
+    if chips:
+        f = M._ramp(N, L, M._noise(N, L, 17, 9, .72), .64 - .05 * chips, .67 - .05 * chips)
+        layer('Base Color', (.09, .055, .035), f)
+        layer('Roughness', .55, f)
+    if dust:
+        f = times(M._ramp(N, L, nor.outputs['Z'], .55, .95, 0, dust), M._ramp(N, L, M._noise(N, L, 3.5, 8, .7), .35, .7))
+        layer('Base Color', (.23, .17, .1), f)
+        layer('Roughness', .85, f)
+    if mud:
+        low = M._ramp(N, L, pos.outputs['Z'], .15, mud, 1.0, 0.0)
+        splash = N.new('ShaderNodeMath')
+        splash.operation = 'ADD'
+        L.new(low, splash.inputs[0])
+        L.new(M._ramp(N, L, M._noise(N, L, 9, 10, .75), .38, .68, -.7, .55), splash.inputs[1])
+        f = M._ramp(N, L, splash.outputs[0], .35, .62)
+        layer('Base Color', mud_colour, f)
+        layer('Roughness', .7, f)
+
+
+def sawn_end(name):
+    """A sawn face: growth rings round the pith, uneven colour and drying cracks."""
+    mat = M.plain(name, (.5, .3, .12), .75)
+    N, L = mat.node_tree.nodes, mat.node_tree.links
+    P = N['Principled BSDF']
+    tc, sep = N.new('ShaderNodeTexCoord'), N.new('ShaderNodeSeparateXYZ')
+    L.new(tc.outputs['Object'], sep.inputs[0])
+
+    def math_(op, a, b=None):
+        n = N.new('ShaderNodeMath')
+        n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if hasattr(v, 'node'):
+                L.new(v, n.inputs[i])
+            else:
+                n.inputs[i].default_value = v
+        return n.outputs[0]
+    y, z = sep.outputs['Y'], sep.outputs['Z']
+    r = math_('SQRT', math_('ADD', math_('POWER', y, 2.0), math_('POWER', z, 2.0)))
+    r = math_('ADD', r, math_('MULTIPLY', M._noise(N, L, 16, 5), .05))
+    rings = M._ramp(N, L, math_('SINE', math_('MULTIPLY', r, 430.0)), .2, 1.0, 0, .7)
+    base = M._mix(N, L, (.52, .34, .15), (.24, .12, .045), rings)
+    base = M._mix(N, L, base, (.2, .11, .05), M._ramp(N, L, r, .015, .05, 1, 0))       # heartwood
+    base = M._mix(N, L, base, (.16, .12, .08), M._ramp(N, L, M._noise(N, L, 14, 6), .5, .7, 0, .8))
+    angle = math_('ARCTAN2', z, y)
+    cracks = math_('MULTIPLY', M._ramp(N, L, math_('SINE', math_('MULTIPLY', angle, 5.0)), .985, 1.0), M._ramp(N, L, r, .02, .09, 1, 0))
+    L.new(M._mix(N, L, base, (.05, .03, .015), cracks), P.inputs['Base Color'])
+    return mat
+
+
 # ------------------------------------------------------------------ forestry
 LOG_L, LOG_R, WOOD_KG_M3 = 2.4, .11, 800
 PIVOT, BOOM, STICK, HANG = V((.25, 0, 2.15)), 1.85, 1.65, .5
@@ -329,23 +411,42 @@ class Forwarder(Stage):
     def __init__(self):
         super().__init__()
         heavy.sky(self.s, 'meadow_2', 60, .75)
+        haze = M.plain('haze', (0, 0, 0), 1)
+        N, L = haze.node_tree.nodes, haze.node_tree.links
+        N.remove(N['Principled BSDF'])
+        vol = N.new('ShaderNodeVolumePrincipled')
+        vol.inputs['Color'].default_value = (.8, .8, .74, 1)
+        vol.inputs['Density'].default_value, vol.inputs['Anisotropy'].default_value = .0065, .55
+        L.new(vol.outputs[0], N['Material Output'].inputs['Volume'])
+        box('forest_haze', (60, 60, 9), (0, 0, 4.4), haze, 0)
 
     def build(self):
         R = random.Random(12)
         plain = M.plain
         m = self.m = dict(
-            soil=M.scanned('brown_mud_02', 2.2, value=.6, saturation=.8), bark=rough('spruce_bark', (.045, .028, .018), 28, .02),
-            end=rough('cut_end', (.5, .3, .12), 60, .002, (.62, .42, .2), .7), ring=plain('growth_ring', (.25, .13, .05), .8),
+            soil=M.scanned('brown_mud_02', 2.2, value=.5, saturation=.95), bark=rough('spruce_bark', (.035, .022, .014), 34, .03, (.16, .11, .07)),
+            end=sawn_end('cut_end'), peeled=rough('peeled_wood', (.3, .17, .07), 40, .004, (.52, .34, .15), .65), moss=rough('mossy_bark', (.025, .03, .008), 45, .03, (.09, .12, .02)),
+            needles=plain('needle_litter', (.16, .08, .025), .9), stone=rough('stone', (.08, .075, .065), 14, .02), fern=H.leaf_material('fern', (.04, .1, .015)),
             green=M.paint('forwarder_paint', (.72, .36, .008), .34, wear=.9, grime=1.2), dark=M.paint('dark_paint', (.018, .019, .021), .42, wear=.8),
             steel=M.metal('crane_steel', (.28, .29, .3), .4, grime=1.0), chrome=plain('chrome', (.7, .72, .74), .12, metallic=1.0),
             rubber=plain('tyre', (.012, .012, .013), .85), glass=plain('cab_glass', (.25, .34, .38), .02, transmission=1.0),
             glow=plain('glow', (1, 1, 1), .3, emit=(1, .95, .85), strength=3), amber=plain('amber', (.8, .25, .01), .2, emit=(1, .35, .02), strength=1))
         needle = [H.leaf_material('needle_a', (.012, .045, .014)), H.leaf_material('needle_b', (.022, .065, .018))]
         grass = H.leaf_material('forest_grass', (.07, .11, .018))
-        slab('ground', -40, 40, -40, 40, m['soil'])
+        log_bark = m['log_bark'] = rough('log_bark', (.04, .025, .015), 34, .03, (.17, .115, .07))
+        N, L = log_bark.node_tree.nodes, log_bark.node_tree.links
+        colour = N['Principled BSDF'].inputs['Base Color']
+        next(n for n in N if n.bl_idname == 'ShaderNodeMapping').inputs['Scale'].default_value = (7, 42, 42)      # furrows run along the stem
+        torn = M._ramp(N, L, M._noise(N, L, 5.5, 11, .74), .6, .635)                # ragged patches where bark tore away
+        L.new(M._mix(N, L, colour.links[0].from_socket, (.4, .24, .1), torn), colour)
+        self.ground(m)
         tufts = [blades('tuft', grass, 22, .16, i) for i in range(4)]
         for mesh in tufts:
-            strew('grass', mesh, 500, lambda R: (R.uniform(-11, 9), R.choice((R.uniform(-9, -3.0), R.uniform(1.7, 9)))), 0, R)
+            strew('grass', mesh, 650, lambda R: (R.uniform(-11, 9), R.choice((R.uniform(-9, -3.0), R.uniform(1.7, 9)))), 0, R, .45, 1.5)
+        ferns = [self.fern(m['fern'], i) for i in range(3)]
+        for mesh in ferns:
+            strew('fern', mesh, 70, lambda R: (R.uniform(-13, 9), R.choice((R.uniform(-9, -3.4), R.uniform(2.0, 9)))), 0, R, .6, 1.3)
+        self.litter(m, R)
         # spruces: branches with needles, set in whorls on tapered trunks
         boughs = [self.bough(needle[i % 2], m['bark'], i) for i in range(5)]
         spots = []
@@ -354,11 +455,16 @@ class Forwarder(Stage):
             if all(math.hypot(x - a, y - b) > 1.5 for a, b in spots):
                 spots.append((x, y))
         trunk = self.log_mesh(1.0, 1.0, m['bark'], m['end'], taper=.12)
+        mossy = self.log_mesh(1.0, 1.0, m['moss'], m['end'], taper=.14)
         for x, y in spots:
-            h = R.uniform(6, 11)
-            o = link('trunk', trunk)
-            o.location, o.scale = (x, y, h / 2), (h, h * .019, h * .019)
-            o.rotation_euler = (0, -math.pi / 2, R.uniform(0, 6.28))
+            h = R.uniform(5, 11.5)
+            o = link('trunk', mossy if R.random() < .3 else trunk)
+            fat = h * .019 * R.uniform(.7, 1.35)
+            o.location, o.scale = (x, y, h / 2), (h, fat, fat)
+            o.rotation_euler = (0, -math.pi / 2 + R.uniform(-.035, .035), R.uniform(0, 6.28))
+            for _ in range(R.randint(5, 12)):                                  # dead stubs below the green crown
+                a, zz, ln = R.uniform(0, 6.28), h * R.uniform(.04, .3), R.uniform(.12, .55)
+                geo.cyl('dead_limb', (x, y, zz), (x + ln * math.cos(a), y + ln * math.sin(a), zz - ln * R.uniform(-.1, .45)), R.uniform(.006, .016), m['bark'], 5, 0)
             z = h * R.uniform(.18, .3)
             while z < h - .2:
                 size = (h - z) * .3 + .25
@@ -380,12 +486,12 @@ class Forwarder(Stage):
             x, y = R.uniform(-9, 7), R.choice((R.uniform(-6, -2.8), R.uniform(-1.6, 2.6)))
             a, ln = R.uniform(0, 6.28), R.uniform(.12, .55)
             geo.cyl('brash', (x, y, .012), (x + ln * math.cos(a), y + ln * math.sin(a), .012 + R.uniform(0, .05)), R.uniform(.005, .018), m['bark'], 5, 0)
-        logmesh = self.log_mesh(LOG_L, LOG_R, m['bark'], m['end'], taper=.06)
+        stems = [self.stem(m, LOG_R * k, i) for i, k in enumerate((1.0, .92, 1.07, .86, 1.03, .95, 1.1))]
 
         def log(name, at):
-            o = link(name, logmesh)
+            o = link(name, stems[0] if name == 'held_log' else R.choice(stems))
             o.location = at
-            o.rotation_euler = (R.uniform(0, 6.28), 0, 0)
+            o.rotation_euler = (R.uniform(0, 6.28), 0, 0 if name == 'held_log' else R.choice((0, math.pi)))
             return o
         for x in (-2.0, -.5):
             geo.cyl('bearer', (x, -2.75, .095), (x, -1.4, .095), .095, m['bark'], 16, .01)
@@ -399,10 +505,102 @@ class Forwarder(Stage):
                 self.load.append(log('load_log', (-1.25 + R.uniform(-.1, .1), y, 1.01 + row * .2)))
         self.vehicle(m)
         self.grab(m)
+        for _ in range(240):                                                   # bark and chips caught in the bunk
+            at = (R.uniform(-2.0, -.5), R.uniform(-.7, .7), .905 + R.uniform(0, .02))
+            box('chip', (R.uniform(.02, .09), R.uniform(.008, .025), .006), at, m[R.choice(('bark', 'bark', 'peeled'))], .001, R.uniform(0, 3))
+        weather(m['green'], mud=1.35, dust=.75, chips=.8)
+        weather(m['dark'], mud=1.25, dust=.8, chips=.5)
+        weather(m['steel'], mud=1.15, dust=.5)
+        weather(m['rubber'], mud=1.0, dust=.6)
+        weather(m['glass'], mud=1.35)
         data = bpy.data.lights.new('sun', 'SUN')
         data.energy, data.angle, data.color = 3.4, math.radians(.8), (1, .88, .7)
         link('sun', data).rotation_euler = (math.radians(50), math.radians(-30), math.radians(-8))
         area('fill', (-1.0, -6, 3.0), 60, 3.0, (-1, 0, 1.4), (.85, .92, 1))
+
+    def ground(self, m):
+        """Churned forest floor with two ruts running back from the wheels."""
+        x0, x1, y0, y1, cell = -16.0, 11.0, -11.0, 10.0, .045
+        nx, ny = int((x1 - x0) / cell) + 1, int((y1 - y0) / cell) + 1
+
+        def height(x, y):
+            z = .035 * noise.noise(V((x * 1.3, y * 1.3, 0))) + .016 * noise.noise(V((x * 5, y * 5, 2)))
+            edge = min(1.0, min(x - x0, x1 - x, y - y0, y1 - y) / 1.5)
+            rut = abs(abs(y) - .82)
+            behind = ease(min(1.0, max(0.0, (-2.6 - x) / .6)))
+            z -= behind * (.085 * math.exp(-(rut / .24)**2) - .04 * math.exp(-((rut - .36) / .09)**2))
+            if behind and rut < .22:
+                z += behind * .012 * (1 if int(x * 7 + rut * 5) % 2 else -1)       # tread print
+            under = max(0.0, 1 - rut / .3) * (1 if -2.8 < x < 2.1 else 0)
+            return (z * (1 - under) - .012 * under) * edge
+        verts = [(x0 + i * cell, y0 + j * cell, height(x0 + i * cell, y0 + j * cell)) for j in range(ny) for i in range(nx)]
+        faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
+        me = mesh_from('ground', verts, faces, [m['soil']])
+        uv = me.uv_layers.new(name='UVMap')                               # in metres, as slab() lays it
+        for loop in me.loops:
+            uv.data[loop.index].uv = verts[loop.vertex_index][:2]
+        link('ground', me)
+        for a, b, c, d in ((-60, x0, -60, 60), (x1, 60, -60, 60), (x0, x1, -60, y0), (x0, x1, y1, 60)):
+            slab('ground_far', a, b, c, d, m['soil'])
+
+    def litter(self, m, R):
+        needle = mesh_from('dry_needle', [(-.035, -.002, 0), (.035, 0, .004), (-.035, .002, 0)], [(0, 1, 2)], [m['needles']])
+        for _ in range(9000):
+            o = link('needle', needle)
+            o.location = (R.gauss(-1, 3.6), R.gauss(-1.2, 3.0), R.uniform(.004, .035))
+            o.rotation_euler = (R.uniform(-.3, .3), R.uniform(-.3, .3), R.uniform(0, 6.28))
+            o.scale = (R.uniform(.6, 1.6),) * 3
+        stones = [heavy.shard('stone', m['stone'], 70 + i) for i in range(4)]
+        for _ in range(700):
+            o = link('stone', R.choice(stones))
+            o.location = (R.gauss(-1, 4), R.gauss(-1, 3.6), R.uniform(-.005, .012))
+            o.rotation_euler = (R.uniform(0, 6), R.uniform(0, 6), R.uniform(0, 6))
+            s = R.uniform(.008, .028) * (2.6 if R.random() < .03 else 1)
+            o.scale = (s, s * R.uniform(.7, 1.3), s * .6)
+
+    def fern(self, mat, seed):
+        R = random.Random(90 + seed)
+        verts, faces = [], []
+        for k in range(11):
+            a = k * math.tau / 11 + R.uniform(-.2, .2)
+            d, side = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+            length, rise = R.uniform(.25, .45), R.uniform(.5, 1.1)
+            for i in range(1, 14):
+                u = i / 14
+                p = d * length * u + Z * length * rise * (u - u * u * .9)
+                w = length * .2 * (1 - u)
+                for s in (-1, 1):
+                    n = len(verts)
+                    verts += [p, p + side * s * w + d * .035 - Z * .012, p + d * length * .055]
+                    faces.append((n, n + 1, n + 2))
+        return mesh_from('fern', verts, faces, [mat], smooth=False)
+
+    def stem(self, m, radius, seed, seg=36, rings=60):
+        """A felled stem: slight sweep, knots, branch stubs and patches where the bark has been torn off."""
+        R = random.Random(200 + seed)
+        bend = (R.uniform(-.012, .012), R.uniform(-.012, .012))
+        knots = [(R.uniform(-1.1, 1.1), R.uniform(0, 6.28), R.uniform(.012, .03)) for _ in range(7)]
+        verts, faces, index = [], [], []
+        for i in range(rings + 1):
+            x = -LOG_L / 2 + LOG_L * i / rings
+            u = i / rings
+            r = radius * (1 - .09 * (u - .5) * 2)
+            for k in range(seg):
+                a = math.tau * k / seg
+                p = V((math.cos(a) * 3, math.sin(a) * 3, x * 4))
+                n = 1 + .07 * noise.noise(p + V((seed, 0, 0))) + .035 * noise.noise(p * 3.1)
+                bump = sum(h * math.exp(-(((x - kx) / .035)**2 + (math.atan2(math.sin(a - ka), math.cos(a - ka)) / .25)**2)) for kx, ka, h in knots)
+                rr = r * n + bump
+                off = math.sin(math.pi * u)
+                verts.append(V((x, rr * math.cos(a) + bend[0] * off, rr * math.sin(a) + bend[1] * off)))
+        for i in range(rings):
+            for k in range(seg):
+                a, b = i * seg + k, i * seg + (k + 1) % seg
+                faces.append((a, b, b + seg, a + seg))
+                index.append(0)
+        faces += [tuple(range(seg - 1, -1, -1)), tuple(rings * seg + k for k in range(seg))]
+        index += [1, 1]
+        return mesh_from(f'stem_{seed}', verts, faces, [m['log_bark'], m['end']], index, smooth=False)
 
     def log_mesh(self, length, radius, bark, end, taper=0.0, seg=28, rings=14):
         """A stem along x, centred, with ragged bark and sawn ends."""
@@ -521,6 +719,7 @@ class Forwarder(Stage):
         self.stick = mine(rod('stick_arm', STICK, .07, .05, m['green'], 16))
         self.pins = [mine(geo.cyl('pin', (0, -.13, 0), (0, .13, 0), .055, m['steel'], 24, .006)) for _ in range(3)]
         self.rams = [(mine(rod('barrel', 1.0, .045, .045, m['dark'], 16)), mine(rod('piston', 1.0, .024, .024, m['chrome'], 12))) for _ in range(2)]
+        self.hoses = [mine(rod('hose', 1.0, .0095, .0095, m['rubber'], 10)) for _ in range(8)]
         hang = self.hang = geo.empty('grapple', (0, 0, 0))                    # origin at the centre of the held log
         mine(geo.cyl('link', (0, 0, .33), (0, 0, HANG), .032, m['steel'], 16, .004), hang)
         mine(geo.cyl('rotator', (0, 0, .24), (0, 0, .34), .085, m['dark'], 32, .012), hang)
@@ -548,6 +747,12 @@ class Forwarder(Stage):
             for o, start, end in ((barrel, a, a + d * .62), (piston, a + d * .35, b)):
                 aim_rod(o, start, end)
                 o.scale = (1, 1, (end - start).length)
+        for i, hose in enumerate(self.hoses):
+            side = across @ V((0, (-.082 if i % 2 else .082) + (.022 if i % 4 > 1 else 0), 0))
+            a, b = ((PIVOT, elbow), (elbow, wrist))[i // 4]
+            a, b = a.lerp(b, .06) + side + Z * .045, a.lerp(b, .93) + side + Z * .045
+            aim_rod(hose, a, b)
+            hose.scale = (1, 1, (b - a).length)
         self.hang.location = p
         for j, s in self.jaws:
             j.rotation_euler = (s * .6 * opening, 0, 0)
@@ -587,7 +792,7 @@ class Forwarder(Stage):
             t = f / 24
             self.at(t)
             eye = self.camera_at(f / (FT * 24 - 1), t)[0]
-            name = self.first_hit(eye, grapple(t)[0] + Z * .22, through=('rotator', 'grapple_head', 'jaw', 'jaw_bar', 'link', 'held_log'), stop_short=.16)
+            name = self.first_hit(eye, grapple(t)[0] + Z * .22, through=('rotator', 'grapple_head', 'jaw', 'jaw_bar', 'link', 'held_log', 'forest_haze'), stop_short=.16)
             if name:
                 hidden.append((f, name))
         return dict(seconds=FT, log_kg=round(mass), peak_crane_extension=round(max(frac), 3), max_load_radius_m=round(reach, 2),
