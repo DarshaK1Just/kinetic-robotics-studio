@@ -1,0 +1,35 @@
+{
+ "seconds": 6.0,
+ "min_rotor_clearance_m": 1.77,
+ "required_clearance_m": 1.5,
+ "peak_speed_m_s": 1.45,
+ "gimbal_pitch_deg": [
+  -74,
+  -71
+ ],
+ "gimbal_yaw_deg": [
+  0,
+  12
+ ],
+ "gimbal_limits": {
+  "pitch": [
+   -90,
+   35
+  ],
+  "yaw": [
+   -180,
+   180
+  ]
+ },
+ "distance_to_target_m": [
+  2.61,
+  2.66
+ ],
+ "mm_per_pixel": 0.137,
+ "inspection_view_blocked_frames": 0,
+ "blocked_by": [],
+ "film_camera_drone_hidden_frames": 0,
+ "hidden_by": [],
+ "min_drone_width_share_of_frame": 0.4,
+ "method": "scripted flight; no wind, aerodynamics, positioning error, obstacle sensing or defect detection"
+}

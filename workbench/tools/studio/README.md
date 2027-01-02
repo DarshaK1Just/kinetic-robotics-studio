@@ -29,6 +29,7 @@
 | `wheelchair.py` | Seventeenth benchmark: wheelchair-mounted arm fetching a cup | Care scenes |
 | `rehab.py` | Eighteenth benchmark: tabletop arm rehabilitation device | Rehabilitation scenes |
 | `harvest.py` | Nineteenth benchmark: greenhouse tomato picker | Harvest and crop scenes |
+| `flight.py` | Bridge bearing, power line and roof solar inspection flights with the drone | Inspection scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -57,3 +58,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/wheelchair.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/rehab.py -- stills <dir>   # also motion, qa
     blender -b -P workbench/tools/studio/harvest.py -- stills <dir>   # also motion, qa
+    SCENE=bridge blender -b -P workbench/tools/studio/flight.py -- stills <dir>   # or powerline, roof; also motion, qa

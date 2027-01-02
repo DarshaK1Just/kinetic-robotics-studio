@@ -36,7 +36,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | welding | Six-axis industrial arm | BENCHMARK | Benchmark built; see `welding-report.md` |
 | solar | Row-travelling frame cleaner | BENCHMARK | Benchmark built; see `solar-report.md` |
 | weeding | Bed-straddling field machine | BENCHMARK | Benchmark built; see `weeder-report.md` |
-| bridge | Inspection drone | REPLACE | Not rebuilt (old) |
+| bridge | Inspection drone | REPLACE | Benchmark built; see `bridge-report.md` |
 | care_meal | Assistive wheelchair arm | REPLACE | Not rebuilt (old) |
 | care_rehab | Rehabilitation device | REPLACE | Benchmark built; see `rehab-report.md` |
 | cleaning | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
@@ -55,10 +55,10 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | palletising | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | pipeline | Underwater ROV | REPLACE | Benchmark built; see `rov-report.md` |
 | plant | Quadruped | REPLACE | Benchmark built; see `quadruped-report.md` |
-| powerline | Inspection drone | REPLACE | Not rebuilt (old) |
+| powerline | Inspection drone | REPLACE | Benchmark built; see `powerline-report.md` |
 | printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
 | reef | Underwater ROV | REPLACE | Not rebuilt (old) |
-| roof_survey | Inspection drone | REPLACE | Not rebuilt (old) |
+| roof_survey | Inspection drone | REPLACE | Benchmark built; see `roof-report.md` |
 | routing | Gantry / CNC machine | REPLACE | Benchmark built; see `cnc-report.md` |
 | rubble | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | server_room | Quadruped | REPLACE | Not rebuilt (old) |
