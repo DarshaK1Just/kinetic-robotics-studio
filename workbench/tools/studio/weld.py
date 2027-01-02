@@ -165,7 +165,7 @@ def main():
     sc = Scene()
     stats = {}
     if mode == 'motion':
-        sc.engine(960, 540, 64, .02)
+        sc.engine(1920, 1080, 64, .02)
         sc.lighting('day')
         first, last = (int(rest[0]), int(rest[1])) if rest else (0, MOTION)
         frames = list(motion_frames(sc.cycle))

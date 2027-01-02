@@ -416,7 +416,7 @@ def main():
         print('QA', json.dumps(res))
         return
     if mode == 'motion':
-        sc.engine(960, 540, 64)
+        sc.engine(1920, 1080, 64)
         frames = list(motion_frames(sc))
         first, last = (int(rest[0]), int(rest[1])) if rest else (0, len(frames))
         for f, t, eye, look, lens in frames:

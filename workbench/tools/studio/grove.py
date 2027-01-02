@@ -278,56 +278,6 @@ class Orchard(H.Glasshouse):
                 'bin': ((-.02, -.62, 1.24), (-.32, 0, .82), 50, 5.6, H.CYCLE * 1.9)}
 
 
-def weather(mat, mud=0.0, dust=0.0, chips=0.0, mud_colour=(.06, .038, .02)):
-    """Wear laid over a finished material: mud thrown up from the ground, dust on top faces, paint chipped to steel."""
-    N, L = mat.node_tree.nodes, mat.node_tree.links
-    P = N['Principled BSDF']
-
-    def layer(socket, value, fac):
-        inp = P.inputs[socket]
-        a = inp.links[0].from_socket if inp.is_linked else (tuple(inp.default_value)[:3] if socket == 'Base Color' else inp.default_value)
-        if socket == 'Base Color':
-            L.new(M._mix(N, L, a, value, fac), inp)
-        else:
-            n = N.new('ShaderNodeMix')
-            n.data_type = 'FLOAT'
-            L.new(fac, n.inputs[0])
-            if inp.is_linked:
-                L.new(a, n.inputs[2])
-            else:
-                n.inputs[2].default_value = a
-            n.inputs[3].default_value = value
-            L.new(n.outputs[0], inp)
-
-    def times(a, b):
-        n = N.new('ShaderNodeMath')
-        n.operation = 'MULTIPLY'
-        L.new(a, n.inputs[0])
-        L.new(b, n.inputs[1])
-        return n.outputs[0]
-    geom = N.new('ShaderNodeNewGeometry')
-    pos, nor = N.new('ShaderNodeSeparateXYZ'), N.new('ShaderNodeSeparateXYZ')
-    L.new(geom.outputs['Position'], pos.inputs[0])
-    L.new(geom.outputs['Normal'], nor.inputs[0])
-    if chips:
-        f = M._ramp(N, L, M._noise(N, L, 17, 9, .72), .64 - .05 * chips, .67 - .05 * chips)
-        layer('Base Color', (.09, .055, .035), f)
-        layer('Roughness', .55, f)
-    if dust:
-        f = times(M._ramp(N, L, nor.outputs['Z'], .55, .95, 0, dust), M._ramp(N, L, M._noise(N, L, 3.5, 8, .7), .35, .7))
-        layer('Base Color', (.23, .17, .1), f)
-        layer('Roughness', .85, f)
-    if mud:
-        low = M._ramp(N, L, pos.outputs['Z'], .15, mud, 1.0, 0.0)
-        splash = N.new('ShaderNodeMath')
-        splash.operation = 'ADD'
-        L.new(low, splash.inputs[0])
-        L.new(M._ramp(N, L, M._noise(N, L, 9, 10, .75), .38, .68, -.7, .55), splash.inputs[1])
-        f = M._ramp(N, L, splash.outputs[0], .35, .62)
-        layer('Base Color', mud_colour, f)
-        layer('Roughness', .7, f)
-
-
 def sawn_end(name):
     """A sawn face: growth rings round the pith, uneven colour and drying cracks."""
     mat = M.plain(name, (.5, .3, .12), .75)
@@ -508,11 +458,11 @@ class Forwarder(Stage):
         for _ in range(240):                                                   # bark and chips caught in the bunk
             at = (R.uniform(-2.0, -.5), R.uniform(-.7, .7), .905 + R.uniform(0, .02))
             box('chip', (R.uniform(.02, .09), R.uniform(.008, .025), .006), at, m[R.choice(('bark', 'bark', 'peeled'))], .001, R.uniform(0, 3))
-        weather(m['green'], mud=1.35, dust=.75, chips=.8)
-        weather(m['dark'], mud=1.25, dust=.8, chips=.5)
-        weather(m['steel'], mud=1.15, dust=.5)
-        weather(m['rubber'], mud=1.0, dust=.6)
-        weather(m['glass'], mud=1.35)
+        M.weather(m['green'], mud=1.35, dust=.75, chips=.8)
+        M.weather(m['dark'], mud=1.25, dust=.8, chips=.5)
+        M.weather(m['steel'], mud=1.15, dust=.5)
+        M.weather(m['rubber'], mud=1.0, dust=.6)
+        M.weather(m['glass'], mud=1.35)
         data = bpy.data.lights.new('sun', 'SUN')
         data.energy, data.angle, data.color = 3.4, math.radians(.8), (1, .88, .7)
         link('sun', data).rotation_euler = (math.radians(50), math.radians(-30), math.radians(-8))

@@ -223,6 +223,7 @@ class Mine(Dig):
         rock = M.scanned('brown_mud_dry', 1.3, tint=(.55, .6, .68), value=1.1, saturation=.25, bump=2.0, rough=(.55, .9))
         broken = M.scanned('brown_mud_02', .45, tint=(.75, .78, .85), value=1.4, saturation=.2, bump=1.2, rough=(.5, .85))
         m = self.m = plant_materials(rock, broken)
+        M.weather_plant(m, (.03, .028, .026), (.17, .16, .15))
         self.machine(m)
         p = E.planar((E.DUMP_T[0] + E.DUMP_T[1]) / 2)
         self.load_at = E.world((p[3].x - .25, 0), p[5])
@@ -333,6 +334,7 @@ class Rubble(Dig):
         bar = M.metal('rebar', (.11, .055, .03), .6, grime=1.2)
         plaster = M.paint('old_plaster', (.3, .23, .15), .8, wear=1.8, grime=2.0)
         m = self.m = plant_materials(dust, conc)
+        M.weather_plant(m, (.13, .11, .085), (.42, .38, .31))
         self.machine(m)
         self.scatter(conc, 260, 2.3, 4.6, -1.3, 1.0, .05, .17, 5)
         self.scatter(conc, 520, -2.8, 5.8, -3.4, 4.7, .02, .11, 6)
@@ -427,6 +429,7 @@ class Haulage(Stage):
         stone = M.scanned('brown_mud_02', .5, value=1.6, saturation=.35, bump=1.2, rough=(.75, 1.0))
         bench = M.scanned('brown_mud_dry', 2.5, value=1.25, saturation=.55, bump=2.2, rough=(.8, 1.0))
         m = self.m = plant_materials(road, stone)
+        M.weather_plant(m, (.1, .072, .045), (.34, .27, .18))
         CELL = .12
         nx, ny = int(30 / CELL) + 1, int(56 / CELL) + 1
         verts = []

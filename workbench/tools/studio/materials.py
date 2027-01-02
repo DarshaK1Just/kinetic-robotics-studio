@@ -175,3 +175,64 @@ def plain(name, colour, rough=.5, metallic=0.0, emit=None, strength=0.0, alpha=1
         P.inputs['Emission Strength'].default_value = strength
     _cache[name] = m
     return m
+
+
+def weather(mat, mud=0.0, dust=0.0, chips=0.0, mud_colour=(.06, .038, .02), dust_colour=(.23, .17, .1)):
+    """Wear laid over a finished material: mud thrown up from the ground, dust on top faces, paint chipped to steel."""
+    N, L = mat.node_tree.nodes, mat.node_tree.links
+    P = N['Principled BSDF']
+
+    def layer(socket, value, fac):
+        inp = P.inputs[socket]
+        a = inp.links[0].from_socket if inp.is_linked else (tuple(inp.default_value)[:3] if socket == 'Base Color' else inp.default_value)
+        if socket == 'Base Color':
+            L.new(_mix(N, L, a, value, fac), inp)
+        else:
+            n = N.new('ShaderNodeMix')
+            n.data_type = 'FLOAT'
+            L.new(fac, n.inputs[0])
+            if inp.is_linked:
+                L.new(a, n.inputs[2])
+            else:
+                n.inputs[2].default_value = a
+            n.inputs[3].default_value = value
+            L.new(n.outputs[0], inp)
+
+    def times(a, b):
+        n = N.new('ShaderNodeMath')
+        n.operation = 'MULTIPLY'
+        L.new(a, n.inputs[0])
+        L.new(b, n.inputs[1])
+        return n.outputs[0]
+    geom = N.new('ShaderNodeNewGeometry')
+    pos, nor = N.new('ShaderNodeSeparateXYZ'), N.new('ShaderNodeSeparateXYZ')
+    L.new(geom.outputs['Position'], pos.inputs[0])
+    L.new(geom.outputs['Normal'], nor.inputs[0])
+    if chips:
+        f = _ramp(N, L, _noise(N, L, 17, 9, .72), .64 - .05 * chips, .67 - .05 * chips)
+        layer('Base Color', (.09, .055, .035), f)
+        layer('Roughness', .55, f)
+    if dust:
+        f = times(_ramp(N, L, nor.outputs['Z'], .55, .95, 0, dust), _ramp(N, L, _noise(N, L, 3.5, 8, .7), .35, .7))
+        layer('Base Color', dust_colour, f)
+        layer('Roughness', .85, f)
+    if mud:
+        low = _ramp(N, L, pos.outputs['Z'], .15, mud, 1.0, 0.0)
+        splash = N.new('ShaderNodeMath')
+        splash.operation = 'ADD'
+        L.new(low, splash.inputs[0])
+        L.new(_ramp(N, L, _noise(N, L, 9, 10, .75), .38, .68, -.7, .55), splash.inputs[1])
+        f = _ramp(N, L, splash.outputs[0], .35, .62)
+        layer('Base Color', mud_colour, f)
+        layer('Roughness', .7, f)
+
+
+def weather_plant(m, mud_colour, dust_colour, mud=1.0):
+    """Site wear for the excavator and dumper materials."""
+    site = dict(mud_colour=mud_colour, dust_colour=dust_colour)
+    weather(m['yellow'], mud=mud + .15, dust=.85, chips=.9, **site)
+    weather(m['dark'], mud=mud, dust=.85, chips=.5, **site)
+    weather(m['bucket'], mud=mud + .3, dust=.6, chips=1.0, **site)
+    weather(m['track'], mud=mud, dust=.7, **site)
+    if 'rubber' in m:
+        weather(m['rubber'], mud=mud, dust=.7, **site)

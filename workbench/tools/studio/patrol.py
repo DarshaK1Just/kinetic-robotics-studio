@@ -550,7 +550,7 @@ def patrol(name):
         return
     frames = list(Q.motion_frames(sc))
     if mode in ('motion', 'peek'):
-        sc.engine(*((960, 540, 64) if mode == 'motion' else (640, 360, 40)))
+        sc.engine(*((1920, 1080, 64) if mode == 'motion' else (640, 360, 40)))
         n = len(frames)
         pick = None if mode == 'motion' else {0, n // 3, 2 * n // 3, n - 1}
         first, last = (int(rest[0]), int(rest[1])) if rest else (0, n)

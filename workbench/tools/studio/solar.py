@@ -422,7 +422,7 @@ def main():
         print('QA', json.dumps(res))
         return
     if mode == 'motion':
-        sc.engine(960, 540, 64)
+        sc.engine(1920, 1080, 64)
         first, last = (int(rest[0]), int(rest[1])) if rest else (0, 4 * FPS)
         for f, t, eye, target, lens in motion_frames(sc):
             if first <= f < last:

@@ -374,7 +374,7 @@ export default function Twin({clock,task,tool,onJog,onRelease,onBlock,settings,o
     <div ref={host} className="twin" role="img" aria-label={task.title+' interactive 3D workcell'}>
       <span>
         3D graphics are not available in this browser right now. Restart the browser and reload this
-        page. The process steps and controls still work.
+        page. The process steps and controls still work, and Film shows the rendered scene.
       </span>
     </div>
   );

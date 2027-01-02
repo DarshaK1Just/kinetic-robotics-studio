@@ -374,6 +374,7 @@ class Site(Stage):
             glass=plain('cab_glass', (.25, .34, .38), .02, transmission=1.0), glow=plain('glow', (1, 1, 1), .3, emit=(1, .95, .85), strength=3),
             amber=plain('amber', (.8, .25, .01), .2, emit=(1, .35, .02), strength=.8), pipe=M.paint('site_pipe', (.35, .08, .02), .6, grime=1),
             barrier=M.paint('barrier', (.75, .11, .01), .5, grime=.8), white=plain('band', (.7, .7, .68), .5))
+        M.weather_plant(m, (.09, .055, .03), (.3, .22, .13))
         self.ground = Ground(m['soil'])
         # ground out to the horizon around the dug patch
         for name, x0, x1, y0, y1 in (('far', -600, -3.0, -600, 600), ('far', 6.0, 600, -600, 600), ('far', -3.0, 6.0, -600, -3.6), ('far', -3.0, 6.0, 4.98, 600)):

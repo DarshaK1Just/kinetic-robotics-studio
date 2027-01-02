@@ -545,7 +545,7 @@ def main():
         print('QA', json.dumps(res))
         return
     if mode == 'motion':
-        sc.engine(960, 540, 64)
+        sc.engine(1920, 1080, 64)
         fill = bpy.data.objects.new('camera_fill', bpy.data.lights.new('camera_fill', 'AREA'))   # light from the filming vehicle
         fill.data.energy, fill.data.size, fill.data.color = 22, .35, (.92, .97, 1)
         sc.s.collection.objects.link(fill)

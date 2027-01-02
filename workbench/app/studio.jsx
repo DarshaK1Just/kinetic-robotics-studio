@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import Twin from './twin';
+import FilmLoop, { filmFor, has3D } from './lab';
 import {rates,sectorSpec} from './specs';
 import {describe} from './models';
 import Catalog from './catalog';
@@ -85,6 +86,8 @@ export default function Studio({ groups, profiles, sourcing }) {
     [tab, setTab] = useState('Simulation');
   const [tool,setTool]=useState('Jog');
   const [settings,setSettings]=useState({reach:1,offset:0});
+  const [medium,setMedium]=useState('Film');
+  const live=()=>{if(has3D())setMedium('Live 3D')};
   const [returnURL,setReturnURL]=useState('#/home');
   const [projects, setProjects] = useState({}),
     [loaded, setLoaded] = useState(false),
@@ -197,7 +200,7 @@ export default function Studio({ groups, profiles, sourcing }) {
     const next=phases.find(name=>name.toLowerCase().replace(' ','-')===route)||'Home';
     if(id&&cases.some(c=>c.key===id))setSelected(id);
     setPage(next);setFlash('');setRunning(false);setView('orbit');setTool('Jog');
-    setSettings({reach:1,offset:0});setFault(false);seek(.47);setTab('Simulation');
+    setSettings({reach:1,offset:0});setFault(false);setMedium('Film');seek(.47);setTab('Simulation');
     requestAnimationFrame(()=>window.scrollTo({top:history.state?.y||0,behavior:'instant'}));
   }
   useEffect(()=>{
@@ -294,6 +297,8 @@ export default function Studio({ groups, profiles, sourcing }) {
   function catalogChoice(value){
     routeTo('#/applications'+(value==='All sectors'?'':'?sector='+encodeURIComponent(value)));
   }
+  const available = tab === 'Simulation' && page === 'Studio' ? filmFor(active) : null;
+  const film = medium === 'Film' ? available : null;
   const stageState = hold ? 'Held' : position >= 1 ? 'Cycle complete' : running ? 'Running' : 'Paused';
   return (
     <>
@@ -363,8 +368,10 @@ export default function Studio({ groups, profiles, sourcing }) {
                         <i />
                         {stageState}
                       </span>
+                      {available && <span className="medium" role="group" aria-label="View">{['Film','Live 3D'].map(v=><button key={v} aria-pressed={(v==='Film')===Boolean(film)} onClick={()=>setMedium(v)}>{v}</button>)}</span>}
                     </div>
                     <div className="scene">
+                      {film ? <FilmLoop key={film.id} film={film} playing={running} speed={speed} /> : <>
                       <Twin
                         task={active} clock={clock} tool={tool} onJog={jog} onRelease={()=>setRunning(true)} onBlock={value=>{setFault(value);if(value&&position>0.58)seek(0.3);setRunning(true);}} settings={settings} onOffset={offset=>setSettings(s=>({...s,offset}))}
                         t={position}
@@ -391,6 +398,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                       <div className="sceneHint">
                         <span>{stages[stage]}</span>{tool==='Orbit'?'Drag to orbit · scroll to zoom':'Tap a part to inspect · tap the floor to block · drag to move'}
                       </div>
+                      </>}
                     </div>
                     <div className="transport">
                       <button
@@ -426,6 +434,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                           aria-label="Inject blocked station"
                           checked={fault}
                           onChange={(e) => {
+                            live();
                             setFault(e.target.checked);
                             setRunning(true);
                             if (e.target.checked && position > 0.58) seek(0.58);
@@ -436,9 +445,9 @@ export default function Studio({ groups, profiles, sourcing }) {
                     </div>
                     <div className="tuning">
                     <label>{active.key==='0-0'?'Seam length':active.key==='50-0'?'Approach distance':active.group==='Flatbed UV printing'?'Image width':'Travel scale'}<output>{Math.round(settings.reach*100)}%</output>
-                    <input type="range" min=".7" max={active.key==='0-0'||active.group==='Flatbed UV printing'?1:1.2} step=".01" value={settings.reach} onChange={e=>setSettings({...settings,reach:+e.target.value})}/></label>
+                    <input type="range" min=".7" max={active.key==='0-0'||active.group==='Flatbed UV printing'?1:1.2} step=".01" value={settings.reach} onChange={e=>{live();setSettings({...settings,reach:+e.target.value});}}/></label>
                     <label>{active.key==='0-0'?'Torch lift':active.key==='50-0'?'Approach offset':active.group==='Flatbed UV printing'?'Feed offset':'Path offset'}<output>{settings.offset.toFixed(2)}</output>
-                    <input type="range" min="-.4" max=".4" step=".01" value={settings.offset} onChange={e=>setSettings({...settings,offset:+e.target.value})}/></label>
+                    <input type="range" min="-.4" max=".4" step=".01" value={settings.offset} onChange={e=>{live();setSettings({...settings,offset:+e.target.value});}}/></label>
                     <button onClick={()=>setSettings({reach:1,offset:0})}>Reset adjustments</button>
                     </div><div className="steps">
                       <h3>Process sequence</h3>
@@ -447,6 +456,7 @@ export default function Studio({ groups, profiles, sourcing }) {
                           key={s}
                           aria-current={stage === i ? 'step' : undefined}
                           onClick={() => {
+                            live();
                             seek(Math.min(phaseStarts[i] + 0.01, fault ? 0.58 : 1));
                             setRunning(true);
                           }}
