@@ -3,6 +3,14 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'cleaning', title: 'Station floor scrubbing', task: 'Scrubs a concourse and stops for a suitcase.', stills: ['arrive', 'stopped', 'detail'],
+    passed: 'Stops short, clear of floor', open: 'Cleaning and detection are not simulated.' },
+  { id: 'hospital', title: 'Hospital delivery', task: 'Carries a locked cabinet down a ward corridor.', stills: ['arrive', 'stopped', 'detail'],
+    passed: 'Stops short on assumed braking', open: 'No sensor model; 91 mm margin is narrow.' },
+  { id: 'substation', title: 'Substation rounds', task: 'Walks to a breaker gas gauge and looks up at it.', stills: ['site', 'reading', 'robot_camera'],
+    passed: 'Foot contact, gauge in view', open: 'Nothing reads the dial; layout is invented.' },
+  { id: 'serverroom', title: 'Server room rounds', task: 'Walks a cold aisle and checks the pressure gauge.', stills: ['site', 'reading', 'robot_camera'],
+    passed: 'Foot contact, gauge in view', open: 'Nothing reads the dial; no controller.' },
   { id: 'paint', title: 'Spray painting', task: 'Sprays a crowned cabinet panel in four passes.', stills: ['booth', 'gun', 'panel'],
     passed: 'Standoff, joint limits, clearance', open: 'No film build, overspray or booth airflow.' },
   { id: 'grind', title: 'Weld grinding', task: 'Takes the raised bead off a butt weld with a flap disc.', stills: ['cell', 'grinding', 'finish'],
@@ -69,7 +77,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Twenty-nine scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Thirty-three scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (

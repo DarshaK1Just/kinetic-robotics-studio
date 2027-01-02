@@ -1,0 +1,14 @@
+{
+ "seconds": 6.0,
+ "speed_m_s": 0.8,
+ "deceleration_m_s2": 0.5,
+ "reaction_s": 0.1,
+ "detection_field_m": 1.0,
+ "stopping_distance_m": 0.72,
+ "remaining_gap_m": 0.091,
+ "side_clearance_m": 1.006,
+ "lowest_point_mm": 0.0,
+ "camera_frames_robot_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted braking and bounding boxes; no physics, sensor model or navigation software"
+}
