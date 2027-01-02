@@ -44,15 +44,15 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | fishfarm | Underwater ROV | REPLACE | Benchmark built; see `fishfarm-report.md` |
 | forestry | Harvest and crop platform | REPLACE | Not rebuilt (old) |
 | greenhouse | Harvest and crop platform | REPLACE | Benchmark built; see `harvest-report.md` |
-| grinding | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| grinding | Six-axis industrial arm | REPLACE | Benchmark built; see `grind-report.md` |
 | haulage | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | hospital_delivery | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
 | hull | Underwater ROV | REPLACE | Benchmark built; see `hull-report.md` |
 | lab_gantry | Cartesian robot | REPLACE | Benchmark built; see `pipettor-report.md` |
 | mine | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
-| painting | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
-| palletising | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| painting | Six-axis industrial arm | REPLACE | Benchmark built; see `paint-report.md` |
+| palletising | Six-axis industrial arm | REPLACE | Benchmark built; see `palletise-report.md` |
 | pipeline | Underwater ROV | REPLACE | Benchmark built; see `rov-report.md` |
 | plant | Quadruped | REPLACE | Benchmark built; see `quadruped-report.md` |
 | powerline | Inspection drone | REPLACE | Benchmark built; see `powerline-report.md` |
@@ -64,7 +64,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | server_room | Quadruped | REPLACE | Not rebuilt (old) |
 | sorting | Delta picker | REPLACE | Benchmark built; see `delta-report.md` |
 | substation | Quadruped | REPLACE | Not rebuilt (old) |
-| tending | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
+| tending | Six-axis industrial arm | REPLACE | Benchmark built; see `tending-report.md` |
 | turbine | Inspection drone | REPLACE | Benchmark built; see `drone-report.md` |
 | warehouse | Mobile robot (AMR) | REPLACE | Benchmark built; see `amr-report.md` |
 | waterjet | Gantry / CNC machine | REPLACE | Not rebuilt (old) |

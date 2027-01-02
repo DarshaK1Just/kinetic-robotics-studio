@@ -31,6 +31,7 @@
 | `harvest.py` | Nineteenth benchmark: greenhouse tomato picker | Harvest and crop scenes |
 | `flight.py` | Bridge bearing, power line and roof solar inspection flights with the drone | Inspection scenes |
 | `dive.py` | Fish farm net, reef transect and ship hull dives with the underwater vehicle | Underwater scenes |
+| `handling.py` | Palletising, machine tending, weld grinding and spray painting with the six-axis arm | Arm application scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -61,3 +62,4 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     blender -b -P workbench/tools/studio/harvest.py -- stills <dir>   # also motion, qa
     SCENE=bridge blender -b -P workbench/tools/studio/flight.py -- stills <dir>   # or powerline, roof; also motion, qa
     SCENE=fishfarm blender -b -P workbench/tools/studio/dive.py -- stills <dir>   # or reef, hull; also motion, qa
+    SCENE=palletise blender -b -P workbench/tools/studio/handling.py -- stills <dir>   # or tending, grind, paint; also motion, qa

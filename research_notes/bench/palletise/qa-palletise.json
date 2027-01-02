@@ -1,0 +1,18 @@
+{
+ "seconds": 14.4,
+ "max_tool_error_mm": 0.001,
+ "min_joint_limit_margin_deg": 25.3,
+ "peak_joint_speed_share_of_max": 0.96,
+ "arm_intersection_samples": 0,
+ "first_intersections": [],
+ "samples": 116,
+ "film_camera_tool_hidden_of_sampled": [
+  0,
+  172
+ ],
+ "hidden_by": [],
+ "method": "scripted tool path solved kinematically; no dynamics, payload, gripping force, cutting or spray physics",
+ "cartons_placed": 3,
+ "cycle_s": 4.8,
+ "placement_error_mm": 0.0
+}

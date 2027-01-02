@@ -1,0 +1,22 @@
+{
+ "seconds": 7.0,
+ "max_tool_error_mm": 0.001,
+ "min_joint_limit_margin_deg": 73.2,
+ "peak_joint_speed_share_of_max": 0.2,
+ "arm_intersection_samples": 0,
+ "first_intersections": [],
+ "samples": 57,
+ "film_camera_tool_hidden_of_sampled": [
+  0,
+  84
+ ],
+ "hidden_by": [],
+ "method": "scripted tool path solved kinematically; no dynamics, payload, gripping force, cutting or spray physics",
+ "seam_mm": 600,
+ "feed_mm_per_s": 111,
+ "disc_lean_deg": 14,
+ "disc_edge_above_plate_mm": [
+  1.0,
+  1.0
+ ]
+}

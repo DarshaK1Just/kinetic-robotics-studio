@@ -1,0 +1,22 @@
+{
+ "seconds": 8.0,
+ "max_tool_error_mm": 0.001,
+ "min_joint_limit_margin_deg": 71.4,
+ "peak_joint_speed_share_of_max": 0.78,
+ "arm_intersection_samples": 0,
+ "first_intersections": [],
+ "samples": 65,
+ "film_camera_tool_hidden_of_sampled": [
+  0,
+  96
+ ],
+ "hidden_by": [],
+ "method": "scripted tool path solved kinematically; no dynamics, payload, gripping force, cutting or spray physics",
+ "passes": 4,
+ "row_pitch_mm": 220,
+ "nozzle_to_panel_mm": [
+  220,
+  220
+ ],
+ "peak_gun_speed_m_s": 1.36
+}

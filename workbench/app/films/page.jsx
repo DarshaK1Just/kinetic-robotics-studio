@@ -3,6 +3,14 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'paint', title: 'Spray painting', task: 'Sprays a crowned cabinet panel in four passes.', stills: ['booth', 'gun', 'panel'],
+    passed: 'Standoff, joint limits, clearance', open: 'No film build, overspray or booth airflow.' },
+  { id: 'grind', title: 'Weld grinding', task: 'Takes the raised bead off a butt weld with a flap disc.', stills: ['cell', 'grinding', 'finish'],
+    passed: 'Contact geometry, clearance', open: 'No contact force or measured finish.' },
+  { id: 'tending', title: 'Machine tending', task: 'Unloads a finished part from a vise and loads a blank.', stills: ['cell', 'vise', 'tray'],
+    passed: 'Joint limits, clearance', open: 'Vise, fingers and door do not move.' },
+  { id: 'palletise', title: 'Palletising', task: 'Stacks cartons from a conveyor onto a pallet.', stills: ['cell', 'pick', 'place'],
+    passed: 'Joint limits and speed, clearance', open: 'Carton mass and vacuum grip are not modelled.' },
   { id: 'hull', title: 'Ship hull inspection', task: 'Lights fouling, weld seams and anodes under a moored ship.', stills: ['hull', 'fouling', 'vehicle'],
     passed: 'Clearance on assumed rule, camera view', open: 'No hull measurement, current or tether drag.' },
   { id: 'reef', title: 'Reef transect', task: 'Follows a laid tape over a patch reef.', stills: ['transect', 'coral', 'vehicle'],
@@ -61,7 +69,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Twenty-five scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Twenty-nine scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (
