@@ -35,6 +35,8 @@
 | `patrol.py` | Server room and substation rounds with the quadruped; hospital delivery and floor scrubbing on the mobile base | Patrol and service scenes |
 | `heavy.py` | Underground loading and rubble clearing with the excavator; quarry haulage with a driverless dumper | Heavy machine scenes |
 | `meal.py` | Meal assistance with the wheelchair arm | Assistive scene |
+| `gantry.py` | Large-format printing and waterjet cutting | Gantry machine scenes |
+| `grove.py` | Orchard picking and log loading | Crop and timber scenes |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -69,3 +71,5 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     SCENE=serverroom blender -b -P workbench/tools/studio/patrol.py -- stills <dir>   # or substation, hospital, cleaning; also motion, qa
     SCENE=mine blender -b -P workbench/tools/studio/heavy.py -- stills <dir>   # or rubble, haulage; also motion, qa
     blender -b -P workbench/tools/studio/meal.py -- stills <dir>
+    SCENE=printing blender -b -P workbench/tools/studio/gantry.py -- stills <dir>   # or waterjet
+    SCENE=orchard blender -b -P workbench/tools/studio/grove.py -- stills <dir>     # or forestry

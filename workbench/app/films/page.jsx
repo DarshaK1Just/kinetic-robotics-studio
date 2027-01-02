@@ -3,6 +3,14 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'forestry', title: 'Log loading', task: 'A driverless forwarder sets a log on its load.', stills: ['clearing', 'grab', 'bunk'],
+    passed: 'Stake clearance, crane reach', open: 'No detection, hydraulics or terrain model.' },
+  { id: 'orchard', title: 'Orchard picking', task: 'Takes apples from a trellised row into a bin.', stills: ['row', 'pick', 'bin'],
+    passed: 'Grasp point, clears unripe fruit', open: 'No fruit detection; one frame blocked.' },
+  { id: 'waterjet', title: 'Waterjet cutting', task: 'Cuts sprockets from steel plate over a water tank.', stills: ['machine', 'jet', 'parts'],
+    passed: 'Path on plate, clears clamps', open: 'No cutting physics; shown 6.7 times faster.' },
+  { id: 'printing', title: 'Large-format printing', task: 'Lays polymer beads on a fluted planter.', stills: ['machine', 'nozzle', 'part'],
+    passed: 'Head clears the print, real time', open: 'No extrusion, cooling or warping model.' },
   { id: 'meal', title: 'Meal assistance', task: 'Scoops from a bowl and holds the spoon at mouth height.', stills: ['room', 'scoop', 'offer'],
     passed: 'Speed on assumed limit, clearance', open: 'No person, mouth detection or force limit.' },
   { id: 'haulage', title: 'Quarry haulage', task: 'Backs a driverless dumper to an edge and tips.', stills: ['road', 'tip', 'quarry'],
@@ -85,7 +93,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Thirty-seven scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Forty-one scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (

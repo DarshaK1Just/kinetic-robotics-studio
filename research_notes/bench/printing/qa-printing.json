@@ -1,0 +1,14 @@
+{
+ "seconds": 9.0,
+ "layer_mm": 4.5,
+ "bead_mm": 8.200000000000001,
+ "layers_shown": 1.55,
+ "layers_total": 92,
+ "peak_nozzle_speed_mm_s": 254,
+ "time_compression": 1.0,
+ "height_so_far_mm": 287,
+ "lowest_non_nozzle_part_above_print_mm": 20.5,
+ "camera_frames_nozzle_hidden": 0,
+ "hidden_by": [],
+ "method": "layers drawn along the programmed path; extrusion, cooling, adhesion, warping and support not modelled"
+}

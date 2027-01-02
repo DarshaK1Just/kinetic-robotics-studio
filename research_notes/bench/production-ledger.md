@@ -42,7 +42,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | cleaning | Mobile robot (AMR) | REPLACE | Benchmark built; see `cleaning-report.md` |
 | electronics | SCARA | REPLACE | Benchmark built; see `scara-report.md` |
 | fishfarm | Underwater ROV | REPLACE | Benchmark built; see `fishfarm-report.md` |
-| forestry | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| forestry | Harvest and crop platform | REPLACE | Benchmark built; see `forestry-report.md` |
 | greenhouse | Harvest and crop platform | REPLACE | Benchmark built; see `harvest-report.md` |
 | grinding | Six-axis industrial arm | REPLACE | Benchmark built; see `grind-report.md` |
 | haulage | Heavy tracked / wheeled machine | REPLACE | Benchmark built; see `haulage-report.md` |
@@ -50,13 +50,13 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | hull | Underwater ROV | REPLACE | Benchmark built; see `hull-report.md` |
 | lab_gantry | Cartesian robot | REPLACE | Benchmark built; see `pipettor-report.md` |
 | mine | Heavy tracked / wheeled machine | REPLACE | Benchmark built; see `mine-report.md` |
-| orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
+| orchard | Harvest and crop platform | REPLACE | Benchmark built; see `orchard-report.md` |
 | painting | Six-axis industrial arm | REPLACE | Benchmark built; see `paint-report.md` |
 | palletising | Six-axis industrial arm | REPLACE | Benchmark built; see `palletise-report.md` |
 | pipeline | Underwater ROV | REPLACE | Benchmark built; see `rov-report.md` |
 | plant | Quadruped | REPLACE | Benchmark built; see `quadruped-report.md` |
 | powerline | Inspection drone | REPLACE | Benchmark built; see `powerline-report.md` |
-| printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| printing | Gantry / CNC machine | REPLACE | Benchmark built; see `printing-report.md` |
 | reef | Underwater ROV | REPLACE | Benchmark built; see `reef-report.md` |
 | roof_survey | Inspection drone | REPLACE | Benchmark built; see `roof-report.md` |
 | routing | Gantry / CNC machine | REPLACE | Benchmark built; see `cnc-report.md` |
@@ -67,7 +67,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | tending | Six-axis industrial arm | REPLACE | Benchmark built; see `tending-report.md` |
 | turbine | Inspection drone | REPLACE | Benchmark built; see `drone-report.md` |
 | warehouse | Mobile robot (AMR) | REPLACE | Benchmark built; see `amr-report.md` |
-| waterjet | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
+| waterjet | Gantry / CNC machine | REPLACE | Benchmark built; see `waterjet-report.md` |
 | bonding | Six-axis industrial arm | MERGE | Waits for its parent scene |
 | care_drink | Assistive wheelchair arm | MERGE | Waits for its parent scene |
 | care_kitchen | Assistive wheelchair arm | MERGE | Waits for its parent scene |

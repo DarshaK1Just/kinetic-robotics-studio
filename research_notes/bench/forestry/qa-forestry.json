@@ -1,0 +1,14 @@
+{
+ "seconds": 12.0,
+ "log_kg": 73,
+ "peak_crane_extension": 0.832,
+ "max_load_radius_m": 2.58,
+ "min_log_over_stake_tops_mm": 360,
+ "log_to_load_gap_on_landing_mm": 1,
+ "static_tipping_margin": 0.96,
+ "assumed_vehicle_kg": 3500,
+ "peak_grapple_speed_m_s": 2.02,
+ "camera_frames_grapple_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted crane; log position is known; no detection, grip force, hydraulics, terrain or ground pressure modelled"
+}

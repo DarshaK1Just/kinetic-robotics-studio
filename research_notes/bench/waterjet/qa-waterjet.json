@@ -1,0 +1,14 @@
+{
+ "seconds": 9.0,
+ "plate_mm": 6.0,
+ "standoff_mm": 2.5,
+ "path_margin_inside_plate_mm": 57,
+ "gap_between_parts_mm": 60,
+ "nearest_clamp_mm": 370,
+ "feed_shown_mm_s": 33.5,
+ "assumed_real_feed_mm_s": 5.0,
+ "time_compression": 6.7,
+ "camera_frames_jet_hidden": 0,
+ "hidden_by": [],
+ "method": "programmed path only; jet taper, lag, pressure, abrasive flow and part drop-out not modelled"
+}
