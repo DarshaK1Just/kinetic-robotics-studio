@@ -33,6 +33,8 @@
 | `dive.py` | Fish farm net, reef transect and ship hull dives with the underwater vehicle | Underwater scenes |
 | `handling.py` | Palletising, machine tending, weld grinding and spray painting with the six-axis arm | Arm application scenes |
 | `patrol.py` | Server room and substation rounds with the quadruped; hospital delivery and floor scrubbing on the mobile base | Patrol and service scenes |
+| `heavy.py` | Underground loading and rubble clearing with the excavator; quarry haulage with a driverless dumper | Heavy machine scenes |
+| `meal.py` | Meal assistance with the wheelchair arm | Assistive scene |
 | `export.py`, `viewer.html` | Web GLB and parity and frame-rate page | Mostly as is |
 
 Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.py` still assume the welding scene.
@@ -65,3 +67,5 @@ Honest state: this is modular, not yet generic. `weld.py`, `qa.py` and `export.p
     SCENE=fishfarm blender -b -P workbench/tools/studio/dive.py -- stills <dir>   # or reef, hull; also motion, qa
     SCENE=palletise blender -b -P workbench/tools/studio/handling.py -- stills <dir>   # or tending, grind, paint; also motion, qa
     SCENE=serverroom blender -b -P workbench/tools/studio/patrol.py -- stills <dir>   # or substation, hospital, cleaning; also motion, qa
+    SCENE=mine blender -b -P workbench/tools/studio/heavy.py -- stills <dir>   # or rubble, haulage; also motion, qa
+    blender -b -P workbench/tools/studio/meal.py -- stills <dir>

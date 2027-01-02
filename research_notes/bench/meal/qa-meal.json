@@ -1,0 +1,13 @@
+{
+ "seconds": 10.0,
+ "spoon_tilt_deg": 0.0,
+ "peak_spoon_speed_m_s": 0.246,
+ "assumed_assistive_speed_limit_m_s": 0.3,
+ "peak_arm_extension": 0.586,
+ "min_arm_to_chair_mm": 169,
+ "min_spoon_to_dish_wall_mm": 10.9,
+ "camera_frames_spoon_hidden": 0,
+ "hidden_by": [],
+ "person_modelled": false,
+ "method": "scripted kinematics; no person, mouth detection, force limiting, user input or food physics modelled"
+}

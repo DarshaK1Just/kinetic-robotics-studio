@@ -3,6 +3,14 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'meal', title: 'Meal assistance', task: 'Scoops from a bowl and holds the spoon at mouth height.', stills: ['room', 'scoop', 'offer'],
+    passed: 'Speed on assumed limit, clearance', open: 'No person, mouth detection or force limit.' },
+  { id: 'haulage', title: 'Quarry haulage', task: 'Backs a driverless dumper to an edge and tips.', stills: ['road', 'tip', 'quarry'],
+    passed: 'Tyres stay behind the edge', open: 'No vehicle, granular or ground model.' },
+  { id: 'rubble', title: 'Rubble clearing', task: 'Moves broken concrete beside a damaged building.', stills: ['site', 'clear', 'dump'],
+    passed: 'Tipping estimate, clearance', open: 'No survivor detection or debris physics.' },
+  { id: 'mine', title: 'Underground loading', task: 'Loads broken rock into a driverless dumper.', stills: ['heading', 'dig', 'load'],
+    passed: 'Bucket clears the dumper', open: 'No rock mechanics; the drift is invented.' },
   { id: 'cleaning', title: 'Station floor scrubbing', task: 'Scrubs a concourse and stops for a suitcase.', stills: ['arrive', 'stopped', 'detail'],
     passed: 'Stops short, clear of floor', open: 'Cleaning and detection are not simulated.' },
   { id: 'hospital', title: 'Hospital delivery', task: 'Carries a locked cabinet down a ward corridor.', stills: ['arrive', 'stopped', 'detail'],
@@ -77,7 +85,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Thirty-three scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Thirty-seven scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (

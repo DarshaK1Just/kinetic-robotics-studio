@@ -1,0 +1,15 @@
+{
+ "seconds": 10.0,
+ "reverse_distance_m": 6.75,
+ "peak_speed_m_s": 2.75,
+ "tip_angle_deg": 52,
+ "closest_tyre_to_edge_m": 0.421,
+ "tyre_lowest_mm": 1.1,
+ "lumps_over_the_edge": [
+  411,
+  420
+ ],
+ "camera_frames_truck_hidden": 0,
+ "hidden_by": [],
+ "method": "scripted drive and tip; lumps follow set paths, with no granular, tyre, ground strength or navigation model"
+}
