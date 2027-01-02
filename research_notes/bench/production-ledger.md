@@ -41,13 +41,13 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | care_rehab | Rehabilitation device | REPLACE | Benchmark built; see `rehab-report.md` |
 | cleaning | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
 | electronics | SCARA | REPLACE | Benchmark built; see `scara-report.md` |
-| fishfarm | Underwater ROV | REPLACE | Not rebuilt (old) |
+| fishfarm | Underwater ROV | REPLACE | Benchmark built; see `fishfarm-report.md` |
 | forestry | Harvest and crop platform | REPLACE | Not rebuilt (old) |
 | greenhouse | Harvest and crop platform | REPLACE | Benchmark built; see `harvest-report.md` |
 | grinding | Six-axis industrial arm | REPLACE | Not rebuilt (old) |
 | haulage | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | hospital_delivery | Mobile robot (AMR) | REPLACE | Not rebuilt (old) |
-| hull | Underwater ROV | REPLACE | Not rebuilt (old) |
+| hull | Underwater ROV | REPLACE | Benchmark built; see `hull-report.md` |
 | lab_gantry | Cartesian robot | REPLACE | Benchmark built; see `pipettor-report.md` |
 | mine | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |
 | orchard | Harvest and crop platform | REPLACE | Not rebuilt (old) |
@@ -57,7 +57,7 @@ References for each industry are in `research_notes/ledger/`; per-scene faults a
 | plant | Quadruped | REPLACE | Benchmark built; see `quadruped-report.md` |
 | powerline | Inspection drone | REPLACE | Benchmark built; see `powerline-report.md` |
 | printing | Gantry / CNC machine | REPLACE | Not rebuilt (old) |
-| reef | Underwater ROV | REPLACE | Not rebuilt (old) |
+| reef | Underwater ROV | REPLACE | Benchmark built; see `reef-report.md` |
 | roof_survey | Inspection drone | REPLACE | Benchmark built; see `roof-report.md` |
 | routing | Gantry / CNC machine | REPLACE | Benchmark built; see `cnc-report.md` |
 | rubble | Heavy tracked / wheeled machine | REPLACE | Not rebuilt (old) |

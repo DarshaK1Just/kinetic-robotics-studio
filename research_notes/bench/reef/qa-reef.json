@@ -1,0 +1,20 @@
+{
+ "seconds": 6.0,
+ "min_envelope_clearance_m": 0.43,
+ "required_clearance_m": 0.25,
+ "min_tether_clearance_m": 1.32,
+ "peak_speed_m_s": 0.72,
+ "distance_to_target_m": [
+  0.91,
+  1.07
+ ],
+ "inspection_view_blocked_frames": 2,
+ "blocked_by": [
+  "fish"
+ ],
+ "film_camera_vehicle_hidden_frames": 0,
+ "hidden_by": [],
+ "film_camera_target_hidden_frames": 0,
+ "target_hidden_by": [],
+ "method": "scripted path; no hydrodynamics, current, thrust, tether drag, sonar or defect detection"
+}

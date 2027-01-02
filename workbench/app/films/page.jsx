@@ -3,6 +3,12 @@ import './films.css';
 export const metadata = { title: 'Kinetic | Robot films', description: 'Blender-rendered robot scenes, each with its checks and limits.' };
 
 const films = [
+  { id: 'hull', title: 'Ship hull inspection', task: 'Lights fouling, weld seams and anodes under a moored ship.', stills: ['hull', 'fouling', 'vehicle'],
+    passed: 'Clearance on assumed rule, camera view', open: 'No hull measurement, current or tether drag.' },
+  { id: 'reef', title: 'Reef transect', task: 'Follows a laid tape over a patch reef.', stills: ['transect', 'coral', 'vehicle'],
+    passed: 'Clearance on assumed rule', open: 'Coral is invented, not scanned; a fish crosses two frames.' },
+  { id: 'fishfarm', title: 'Fish farm net check', task: 'Moves along a salmon pen net to a torn patch.', stills: ['pen', 'tear', 'vehicle'],
+    passed: 'Clearance on assumed rule, camera view', open: 'Tear is faint in the film; nothing detects it.' },
   { id: 'roof', title: 'Roof solar survey', task: 'Flies over a panel array with one soiled and one cracked panel.', stills: ['site', 'fault', 'crack'],
     passed: 'Clearance on assumed rule, camera view', open: 'Nothing detects the faults; no thermal camera.' },
   { id: 'powerline', title: 'Power line inspection', task: 'Photographs an insulator string on a transmission tower.', stills: ['site', 'drone', 'string'],
@@ -55,7 +61,7 @@ export default function Films() {
       <a href="./">← Kinetic Robotics Studio</a>
       <h1>Robot films</h1>
       <p className="lead">
-        Twenty-two scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
+        Twenty-five scenes rendered in Blender. They are visualisations with scripted motion, not footage of real machines, and none yet passes our
         photorealism check.
       </p>
       {films.map((f) => (
